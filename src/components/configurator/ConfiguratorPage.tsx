@@ -91,52 +91,43 @@ export const ConfiguratorPage = () => {
 
     setLoading(true);
     try {
-      // NOTE: For Storefront API, we need real Shopify Variant IDs (GIDs).
-      // The current IDs (e.g. "white-flower") will likely fail unless they are valid GIDs.
-      // You must update your src/data/products.ts to include real `shopifyVariantId` or similar.
-      // For demonstration, we are passing the existing 'id'. 
-
       const items = [
         // Base Bracelet / Wrist Size
         {
-          merchandiseId: selectedWristSize.shopifyVariantId || selectedWristSize.id,
+          title: `Custom Bracelet - Base`,
           quantity: 1,
-          attributes: [
-            { key: "Type", value: "Base Bracelet" },
-            { key: "Size", value: `${selectedWristSize.label} (${selectedWristSize.cm}cm)` }
-          ]
+          price: BASE_PRICE.toString(),
+          properties: [
+            { name: "Wrist Size", value: `${selectedWristSize.label} (${selectedWristSize.cm}cm)` },
+          ],
         },
         // Charms
         ...selectedCharms.map((charm) => ({
-          merchandiseId: charm.shopifyVariantId || charm.id,
+          title: `Charm - ${charm.name}`,
           quantity: 1,
-          attributes: [
-            { key: "Name", value: charm.name },
-            { key: "Category", value: charm.category },
-            { key: "Color", value: charm.color || "N/A" },
+          price: (charm.salePrice || charm.price).toString(),
+          properties: [
+            { name: "Category", value: charm.category },
+            { name: "Color", value: charm.color || "N/A" },
           ],
         })),
         // Beads
         ...selectedBeads.map((bead) => ({
-          merchandiseId: bead.shopifyVariantId || bead.id,
+          title: `Bead - ${bead.name}`,
           quantity: 1,
-          attributes: [
-            { key: "Name", value: bead.name },
-            { key: "Type", value: bead.type },
-            { key: "Color", value: bead.color || "N/A" },
+          price: (bead.salePrice || bead.price).toString(),
+          properties: [
+            { name: "Type", value: bead.type },
+            { name: "Color", value: bead.color || "N/A" },
           ],
         })),
       ];
 
-      const checkoutUrl = await createCheckoutSession(items);
-      if (checkoutUrl) {
-        window.location.href = checkoutUrl;
-      } else {
-        throw new Error("No checkout URL returned");
-      }
+      const invoiceUrl = await createCheckoutSession(items);
+      window.location.href = invoiceUrl;
     } catch (error) {
       console.error(error);
-      toast.error("Failed to initiate checkout. Check console for details.");
+      toast.error("Failed to initiate checkout. Please try again.");
       setLoading(false);
     }
   };
