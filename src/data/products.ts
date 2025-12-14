@@ -1,4 +1,4 @@
-import { Charm, ThreadSize } from "@/types/configurator";
+import { Charm, Bead, ThreadSize, WristSize } from "@/types/configurator";
 
 export const threadSizes: ThreadSize[] = [
   {
@@ -31,44 +31,63 @@ export const threadSizes: ThreadSize[] = [
   },
 ];
 
+export const wristSizes: WristSize[] = [
+  { id: "xxs", label: "XXS", cm: 15 },
+  { id: "xs", label: "XS", cm: 16 },
+  { id: "s", label: "S", cm: 17 },
+  { id: "m", label: "M", cm: 18 },
+  { id: "l", label: "L", cm: 19 },
+  { id: "xl", label: "XL", cm: 20 },
+];
+
 export const charms: Charm[] = [
-  // Letters
-  { id: "a", name: "Letter A", image: "🅰️", price: 15, category: "letters" },
-  { id: "b", name: "Letter B", image: "🅱️", price: 15, category: "letters" },
-  { id: "c", name: "Letter C", image: "©️", price: 15, category: "letters" },
-  { id: "d", name: "Letter D", image: "🇩", price: 15, category: "letters" },
-  { id: "e", name: "Letter E", image: "🇪", price: 15, category: "letters" },
-  { id: "f", name: "Letter F", image: "🇫", price: 15, category: "letters" },
-  
+  // Daisy Flowers
+  { id: "daisy-white", name: "Daisy Flower (White)", image: "🌼", price: 6, category: "flowers", color: "white" },
+  { id: "daisy-green", name: "Daisy Flower (Green)", image: "🌼", price: 6, category: "flowers", color: "green" },
+  { id: "daisy-blue", name: "Daisy Flower (Blue)", image: "🌼", price: 6, category: "flowers", salePrice: 3.99, color: "blue" },
+  { id: "daisy-light-blue", name: "Daisy Flower (Light Blue)", image: "🌼", price: 6, category: "flowers", color: "lightblue" },
+  { id: "daisy-orange", name: "Daisy Flower (Orange)", image: "🌼", price: 6, category: "flowers", color: "orange" },
+  { id: "daisy-yellow", name: "Daisy Flower (Yellow)", image: "🌼", price: 6, category: "flowers", soldOut: true, color: "yellow" },
+
   // Symbols
-  { id: "heart", name: "Heart", image: "💛", price: 18, category: "symbols" },
-  { id: "star", name: "Star", image: "⭐", price: 18, category: "symbols" },
-  { id: "moon", name: "Moon", image: "🌙", price: 20, category: "symbols" },
-  { id: "sun", name: "Sun", image: "☀️", price: 20, category: "symbols" },
-  { id: "infinity", name: "Infinity", image: "♾️", price: 22, category: "symbols" },
-  { id: "butterfly", name: "Butterfly", image: "🦋", price: 22, category: "symbols" },
-  
-  // Gemstones
-  { id: "diamond", name: "Diamond", image: "💎", price: 35, category: "gemstones" },
-  { id: "ruby", name: "Ruby", image: "❤️‍🔥", price: 32, category: "gemstones" },
-  { id: "emerald", name: "Emerald", image: "💚", price: 32, category: "gemstones" },
-  { id: "sapphire", name: "Sapphire", image: "💙", price: 32, category: "gemstones" },
-  { id: "amethyst", name: "Amethyst", image: "💜", price: 28, category: "gemstones" },
-  { id: "topaz", name: "Topaz", image: "🧡", price: 28, category: "gemstones" },
-  
+  { id: "heart", name: "Heart", image: "💛", price: 6, category: "symbols" },
+  { id: "star", name: "Star", image: "⭐", price: 6, category: "symbols" },
+  { id: "moon", name: "Moon", image: "🌙", price: 6, category: "symbols" },
+  { id: "sun", name: "Sun", image: "☀️", price: 6, category: "symbols" },
+  { id: "butterfly", name: "Butterfly", image: "🦋", price: 6, category: "symbols" },
+
   // Pendants
-  { id: "lock", name: "Lock", image: "🔒", price: 25, category: "pendants" },
-  { id: "key", name: "Key", image: "🔑", price: 25, category: "pendants" },
-  { id: "crown", name: "Crown", image: "👑", price: 30, category: "pendants" },
-  { id: "evil-eye", name: "Evil Eye", image: "🧿", price: 28, category: "pendants" },
-  { id: "clover", name: "Clover", image: "🍀", price: 22, category: "pendants" },
-  { id: "feather", name: "Feather", image: "🪶", price: 24, category: "pendants" },
+  { id: "evil-eye", name: "Evil Eye", image: "🧿", price: 6, category: "pendants" },
+  { id: "clover", name: "Clover", image: "🍀", price: 6, category: "pendants" },
+];
+
+export const beads: Bead[] = [
+  // Glass Beads
+  { id: "glass-orange", name: "6mm Glass Bead (Orange)", image: "🟠", price: 2, type: "glass", color: "orange" },
+  { id: "glass-light-blue", name: "6mm Glass Bead (Light Blue)", image: "🔵", price: 2, type: "glass", color: "lightblue" },
+  { id: "glass-blue", name: "6mm Glass Bead (Blue)", image: "🔵", price: 2, type: "glass", color: "blue" },
+
+  // Enamelled Beads
+  { id: "enamel-blue", name: "Enamelled Bead (Blue)", image: "🔵", price: 2, type: "enamelled", color: "blue" },
+  { id: "enamel-yellow", name: "Enamelled Bead (Yellow)", image: "🟡", price: 2, type: "enamelled", color: "yellow" },
+
+  // Rondelle Beads
+  { id: "rondelle-red", name: "Enamelled Rondelle Bead (Red)", image: "🔴", price: 1, type: "rondelle", soldOut: true, color: "red" },
+  { id: "rondelle-blue", name: "Enamelled Rondelle Bead (Blue)", image: "🟣", price: 1, type: "rondelle", color: "purple" },
 ];
 
 export const categories = [
   { id: "all", name: "All" },
-  { id: "letters", name: "Letters" },
+  { id: "flowers", name: "Flowers" },
   { id: "symbols", name: "Symbols" },
-  { id: "gemstones", name: "Gemstones" },
   { id: "pendants", name: "Pendants" },
 ];
+
+export const beadTypes = [
+  { id: "all", name: "All" },
+  { id: "glass", name: "Glass" },
+  { id: "enamelled", name: "Enamelled" },
+  { id: "rondelle", name: "Rondelle" },
+];
+
+export const BASE_PRICE = 6;

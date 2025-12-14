@@ -3,7 +3,27 @@ export interface Charm {
   name: string;
   image: string;
   price: number;
-  category: 'letters' | 'symbols' | 'gemstones' | 'pendants';
+  category: 'flowers' | 'letters' | 'symbols' | 'gemstones' | 'pendants';
+  soldOut?: boolean;
+  salePrice?: number;
+  color?: string;
+}
+
+export interface Bead {
+  id: string;
+  name: string;
+  image: string;
+  price: number;
+  type: 'glass' | 'enamelled' | 'rondelle';
+  soldOut?: boolean;
+  salePrice?: number;
+  color?: string;
+}
+
+export interface WristSize {
+  id: string;
+  label: string;
+  cm: number;
 }
 
 export interface ThreadSize {
@@ -17,6 +37,8 @@ export interface ThreadSize {
 export interface BraceletConfig {
   thread: ThreadSize | null;
   charms: Charm[];
+  beads: Bead[];
+  wristSize: WristSize | null;
   totalPrice: number;
 }
 
@@ -26,3 +48,6 @@ export interface SlotPosition {
   x: number;
   y: number;
 }
+
+export type ProductType = 'charm' | 'bead';
+export type Product = Charm | Bead;
