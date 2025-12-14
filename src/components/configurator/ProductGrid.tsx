@@ -31,11 +31,11 @@ export const ProductGrid = ({
     activeFilter === "all"
       ? items
       : items.filter((item) => {
-          if (type === "charms") {
-            return (item as Charm).category === activeFilter;
-          }
-          return (item as Bead).type === activeFilter;
-        });
+        if (type === "charms") {
+          return (item as Charm).category === activeFilter;
+        }
+        return (item as Bead).type === activeFilter;
+      });
 
   const isSelected = (item: Charm | Bead) =>
     selectedItems.some((i) => i.id === item.id);
@@ -100,7 +100,7 @@ export const ProductGrid = ({
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.8 }}
                 transition={{ delay: index * 0.03 }}
-                className="relative"
+                className="relative h-full"
               >
                 {/* Add/Remove Button */}
                 {!isSoldOut && (
@@ -140,7 +140,7 @@ export const ProductGrid = ({
                 {/* Product Card */}
                 <div
                   className={cn(
-                    "bg-white rounded-2xl border-2 p-4 transition-all duration-300",
+                    "bg-white rounded-2xl border-2 p-4 transition-all duration-300 h-full flex flex-col justify-between",
                     selected
                       ? "border-[#1a1a4e] shadow-xl"
                       : "border-gray-100 shadow-md hover:shadow-lg",
@@ -152,7 +152,7 @@ export const ProductGrid = ({
                     <img
                       src={item.image}
                       alt={item.name}
-                      className="w-16 h-16 object-contain"
+                      className="w-full h-full object-contain p-2"
                     />
                   </div>
 
@@ -186,9 +186,7 @@ export const ProductGrid = ({
       </motion.div>
 
       {/* Sort Info */}
-      <p className="text-center text-[#1a1a4e] text-sm font-medium">
-        Sort automatically by best-sellers if possible
-      </p>
+
     </div>
   );
 };

@@ -16,13 +16,13 @@ export const WristSizeSelector = ({
       <h3 className="text-xl font-bold text-[#1a1a4e] uppercase tracking-wide text-center">
         Your Wrist Size
       </h3>
-      <div className="flex flex-wrap justify-center gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         {wristSizes.map((size) => (
           <button
             key={size.id}
             onClick={() => onSelect(size)}
             className={cn(
-              "px-4 py-3 rounded-lg border-2 transition-all duration-300 min-w-[100px]",
+              "px-4 py-3 rounded-lg border-2 transition-all duration-300 w-full",
               "text-sm font-medium",
               selected?.id === size.id
                 ? "bg-[#1a1a4e] text-white border-[#1a1a4e] shadow-lg"
