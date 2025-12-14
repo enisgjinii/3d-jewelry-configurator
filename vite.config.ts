@@ -10,6 +10,10 @@ export default defineConfig(({ mode }) => ({
     port: 8080,
   },
   plugins: [react(), mode === "development" && componentTagger()].filter(Boolean),
+  define: {
+    "process.env.SHOPIFY_DOMAIN": JSON.stringify(process.env.SHOPIFY_DOMAIN),
+    "process.env.SHOPIFY_ACCESS_TOKEN": JSON.stringify(process.env.SHOPIFY_ACCESS_TOKEN),
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

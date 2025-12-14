@@ -1,7 +1,10 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { ShoppingBag, Sparkles } from "lucide-react";
+import { ShoppingBag, Sparkles, Loader2 } from "lucide-react";
 import { ThreadSize, Charm } from "@/types/configurator";
+import { createCheckoutSession } from "@/lib/shopify";
+import { toast } from "sonner";
 
 interface PriceSummaryProps {
   thread: ThreadSize | null;
@@ -9,11 +12,49 @@ interface PriceSummaryProps {
 }
 
 export const PriceSummary = ({ thread, charms }: PriceSummaryProps) => {
+  const [loading, setLoading] = useState(false);
   const threadPrice = thread?.price || 0;
   const charmsPrice = charms.reduce((sum, charm) => sum + charm.price, 0);
   const totalPrice = threadPrice + charmsPrice;
 
   const isComplete = thread !== null && charms.length > 0;
+
+  const handleCheckout = async () => {
+    if (!thread) return;
+
+    setLoading(true);
+    try {
+      const items = [
+        // Thread Item
+        {
+          title: `Custom Bracelet - ${thread.name}`,
+          quantity: 1,
+          price: thread.price.toString(),
+          properties: [
+            { name: "Type", value: "Thread" },
+            { name: "Size", value: thread.diameter },
+          ],
+        },
+        // Charm Items
+        ...charms.map((charm) => ({
+          title: `Charm - ${charm.name}`,
+          quantity: 1,
+          price: charm.price.toString(),
+          properties: [
+            { name: "Category", value: charm.category },
+            { name: "Color", value: charm.color || "N/A" },
+          ],
+        })),
+      ];
+
+      const invoiceUrl = await createCheckoutSession(items);
+      window.location.href = invoiceUrl;
+    } catch (error) {
+      console.error(error);
+      toast.error("Failed to initiate checkout. Please try again.");
+      setLoading(false);
+    }
+  };
 
   return (
     <motion.div
@@ -73,10 +114,19 @@ export const PriceSummary = ({ thread, charms }: PriceSummaryProps) => {
         variant="gold"
         size="lg"
         className="w-full"
-        disabled={!isComplete}
+        disabled={!isComplete || loading}
+        onClick={handleCheckout}
       >
-        <ShoppingBag className="w-5 h-5" />
-        {isComplete ? "Add to Cart" : "Complete Your Bracelet"}
+        {loading ? (
+          <Loader2 className="w-5 h-5 animate-spin" />
+        ) : (
+          <ShoppingBag className="w-5 h-5" />
+        )}
+        {loading
+          ? "Processing..."
+          : isComplete
+            ? "Add to Cart"
+            : "Complete Your Bracelet"}
       </Button>
 
       {!isComplete && (
