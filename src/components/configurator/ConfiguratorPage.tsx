@@ -91,43 +91,65 @@ export const ConfiguratorPage = () => {
 
     setLoading(true);
     try {
-      const items = [
-        // Base Bracelet / Wrist Size
-        {
-          title: `Custom Bracelet - Base`,
-          quantity: 1,
-          price: BASE_PRICE.toString(),
-          properties: [
-            { name: "Wrist Size", value: `${selectedWristSize.label} (${selectedWristSize.cm}cm)` },
-          ],
-        },
-        // Charms
-        ...selectedCharms.map((charm) => ({
-          title: `Charm - ${charm.name}`,
-          quantity: 1,
-          price: (charm.salePrice || charm.price).toString(),
-          properties: [
-            { name: "Category", value: charm.category },
-            { name: "Color", value: charm.color || "N/A" },
-          ],
-        })),
-        // Beads
-        ...selectedBeads.map((bead) => ({
-          title: `Bead - ${bead.name}`,
-          quantity: 1,
-          price: (bead.salePrice || bead.price).toString(),
-          properties: [
-            { name: "Type", value: bead.type },
-            { name: "Color", value: bead.color || "N/A" },
-          ],
-        })),
+      const baseVariantId = selectedWristSize.shopifyVariantId;
+
+      if (!baseVariantId || !baseVariantId.startsWith("gid://")) {
+        throw new Error("Base Bracelet ID is missing or invalid in products.ts. Please use the Debugger to update it.");
+      }
+
+      // 1. Prepare Base Item Attributes
+      const baseAttributes = [
+        { key: "Type", value: "Base Bracelet" },
+        { key: "Size", value: `${selectedWristSize.label} (${selectedWristSize.cm}cm)` }
       ];
 
-      const invoiceUrl = await createCheckoutSession(items);
-      window.location.href = invoiceUrl;
-    } catch (error) {
+      // 2. Identify "Virtual" items (Charms/Beads without Shopify IDs)
+      // These will be added as text attributes to the Base Bracelet (FREE)
+      const virtualCharms = selectedCharms.filter(c => !c.shopifyVariantId);
+      const virtualBeads = selectedBeads.filter(b => !b.shopifyVariantId);
+
+      virtualCharms.forEach((charm, index) => {
+        baseAttributes.push({ key: `Charm ${index + 1}`, value: `${charm.name} (${charm.color || 'Standard'})` });
+      });
+
+      virtualBeads.forEach((bead, index) => {
+        baseAttributes.push({ key: `Bead ${index + 1}`, value: `${bead.name} (${bead.color || 'Standard'})` });
+      });
+
+      // 3. Construct Line Items
+      const items = [
+        // Base Item (with virtual items as attributes)
+        {
+          merchandiseId: baseVariantId,
+          quantity: 1,
+          attributes: baseAttributes
+        },
+        // Real Items (Charms/Beads WITH Shopify IDs)
+        ...selectedCharms
+          .filter(c => c.shopifyVariantId)
+          .map(charm => ({
+            merchandiseId: charm.shopifyVariantId!,
+            quantity: 1,
+            attributes: [{ key: "Category", value: charm.category }]
+          })),
+        ...selectedBeads
+          .filter(b => b.shopifyVariantId)
+          .map(bead => ({
+            merchandiseId: bead.shopifyVariantId!,
+            quantity: 1,
+            attributes: [{ key: "Type", value: bead.type }]
+          }))
+      ];
+
+      const checkoutUrl = await createCheckoutSession(items);
+      if (checkoutUrl) {
+        window.location.href = checkoutUrl;
+      } else {
+        throw new Error("No checkout URL returned");
+      }
+    } catch (error: any) {
       console.error(error);
-      toast.error("Failed to initiate checkout. Please try again.");
+      toast.error(error.message || "Failed to initiate checkout");
       setLoading(false);
     }
   };
