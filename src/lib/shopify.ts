@@ -7,15 +7,15 @@ interface LineItem {
 }
 
 export async function createCheckoutSession(items: LineItem[]) {
-    const domain = import.meta.env.SHOPIFY_DOMAIN;
-    const accessToken = import.meta.env.SHOPIFY_ACCESS_TOKEN;
+    const domain = import.meta.env.VITE_SHOPIFY_DOMAIN;
+    const accessToken = import.meta.env.VITE_SHOPIFY_ACCESS_TOKEN;
 
     if (!domain) {
-        console.error("Shopify Domain is missing. Checked: import.meta.env.SHOPIFY_DOMAIN");
+        console.error("Shopify Domain is missing. Checked: import.meta.env.VITE_SHOPIFY_DOMAIN");
         throw new Error("Shopify Domain is missing in configuration");
     }
     if (!accessToken) {
-        console.error("Shopify Access Token is missing. Checked: import.meta.env.SHOPIFY_ACCESS_TOKEN");
+        console.error("Shopify Access Token is missing. Checked: import.meta.env.VITE_SHOPIFY_ACCESS_TOKEN");
         throw new Error("Shopify Access Token is missing in configuration");
     }
 
