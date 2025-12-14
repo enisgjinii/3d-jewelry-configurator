@@ -94,26 +94,37 @@ export const ConfiguratorPage = () => {
       const baseVariantId = selectedWristSize.shopifyVariantId;
 
       if (!baseVariantId || !baseVariantId.startsWith("gid://")) {
-        throw new Error("Base Bracelet ID is missing or invalid in products.ts. Please use the Debugger to update it.");
+        throw new Error(
+          "Base Bracelet ID is missing or invalid in products.ts. Please use the Debugger to update it.",
+        );
       }
 
       // 1. Prepare Base Item Attributes
       const baseAttributes = [
         { key: "Type", value: "Base Bracelet" },
-        { key: "Size", value: `${selectedWristSize.label} (${selectedWristSize.cm}cm)` }
+        {
+          key: "Size",
+          value: `${selectedWristSize.label} (${selectedWristSize.cm}cm)`,
+        },
       ];
 
       // 2. Identify "Virtual" items (Charms/Beads without Shopify IDs)
       // These will be added as text attributes to the Base Bracelet (FREE)
-      const virtualCharms = selectedCharms.filter(c => !c.shopifyVariantId);
-      const virtualBeads = selectedBeads.filter(b => !b.shopifyVariantId);
+      const virtualCharms = selectedCharms.filter((c) => !c.shopifyVariantId);
+      const virtualBeads = selectedBeads.filter((b) => !b.shopifyVariantId);
 
       virtualCharms.forEach((charm, index) => {
-        baseAttributes.push({ key: `Charm ${index + 1}`, value: `${charm.name} (${charm.color || 'Standard'})` });
+        baseAttributes.push({
+          key: `Charm ${index + 1}`,
+          value: `${charm.name} (${charm.color || "Standard"})`,
+        });
       });
 
       virtualBeads.forEach((bead, index) => {
-        baseAttributes.push({ key: `Bead ${index + 1}`, value: `${bead.name} (${bead.color || 'Standard'})` });
+        baseAttributes.push({
+          key: `Bead ${index + 1}`,
+          value: `${bead.name} (${bead.color || "Standard"})`,
+        });
       });
 
       // 3. Construct Line Items
@@ -122,23 +133,23 @@ export const ConfiguratorPage = () => {
         {
           merchandiseId: baseVariantId,
           quantity: 1,
-          attributes: baseAttributes
+          attributes: baseAttributes,
         },
         // Real Items (Charms/Beads WITH Shopify IDs)
         ...selectedCharms
-          .filter(c => c.shopifyVariantId)
-          .map(charm => ({
+          .filter((c) => c.shopifyVariantId)
+          .map((charm) => ({
             merchandiseId: charm.shopifyVariantId!,
             quantity: 1,
-            attributes: [{ key: "Category", value: charm.category }]
+            attributes: [{ key: "Category", value: charm.category }],
           })),
         ...selectedBeads
-          .filter(b => b.shopifyVariantId)
-          .map(bead => ({
+          .filter((b) => b.shopifyVariantId)
+          .map((bead) => ({
             merchandiseId: bead.shopifyVariantId!,
             quantity: 1,
-            attributes: [{ key: "Type", value: bead.type }]
-          }))
+            attributes: [{ key: "Type", value: bead.type }],
+          })),
       ];
 
       const checkoutUrl = await createCheckoutSession(items);
@@ -147,9 +158,10 @@ export const ConfiguratorPage = () => {
       } else {
         throw new Error("No checkout URL returned");
       }
-    } catch (error: any) {
+    } catch (error) {
       console.error(error);
-      toast.error(error.message || "Failed to initiate checkout");
+      const message = error instanceof Error ? error.message : "Failed to initiate checkout";
+      toast.error(message);
       setLoading(false);
     }
   };
@@ -283,7 +295,11 @@ export const ConfiguratorPage = () => {
             ) : (
               <ShoppingBag className="w-5 h-5 mr-2" />
             )}
-            {loading ? "Processing..." : isComplete ? "Add to Cart" : "Complete Your Bracelet"}
+            {loading
+              ? "Processing..."
+              : isComplete
+                ? "Add to Cart"
+                : "Complete Your Bracelet"}
           </Button>
           {!isComplete && (
             <p className="text-xs text-gray-400 text-center mt-2">

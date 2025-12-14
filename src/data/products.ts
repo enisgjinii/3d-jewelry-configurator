@@ -36,12 +36,42 @@ export const threadSizes: ThreadSize[] = [
 ];
 
 export const wristSizes: WristSize[] = [
-  { id: "xxs", shopifyVariantId: "gid://shopify/ProductVariant/40170267705446", label: "XXS", cm: 15 },
-  { id: "xs", shopifyVariantId: "gid://shopify/ProductVariant/40170267705446", label: "XS", cm: 16 },
-  { id: "s", shopifyVariantId: "gid://shopify/ProductVariant/40170267705446", label: "S", cm: 17 },
-  { id: "m", shopifyVariantId: "gid://shopify/ProductVariant/40170267738214", label: "M", cm: 18 },
-  { id: "l", shopifyVariantId: "gid://shopify/ProductVariant/40170267738214", label: "L", cm: 19 },
-  { id: "xl", shopifyVariantId: "gid://shopify/ProductVariant/40170267738214", label: "XL", cm: 20 },
+  {
+    id: "xxs",
+    shopifyVariantId: "gid://shopify/ProductVariant/40170267705446",
+    label: "XXS",
+    cm: 15,
+  },
+  {
+    id: "xs",
+    shopifyVariantId: "gid://shopify/ProductVariant/40170267705446",
+    label: "XS",
+    cm: 16,
+  },
+  {
+    id: "s",
+    shopifyVariantId: "gid://shopify/ProductVariant/40170267705446",
+    label: "S",
+    cm: 17,
+  },
+  {
+    id: "m",
+    shopifyVariantId: "gid://shopify/ProductVariant/40170267738214",
+    label: "M",
+    cm: 18,
+  },
+  {
+    id: "l",
+    shopifyVariantId: "gid://shopify/ProductVariant/40170267738214",
+    label: "L",
+    cm: 19,
+  },
+  {
+    id: "xl",
+    shopifyVariantId: "gid://shopify/ProductVariant/40170267738214",
+    label: "XL",
+    cm: 20,
+  },
 ];
 
 export const charms: Charm[] = [

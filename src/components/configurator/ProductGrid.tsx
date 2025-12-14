@@ -31,11 +31,11 @@ export const ProductGrid = ({
     activeFilter === "all"
       ? items
       : items.filter((item) => {
-        if (type === "charms") {
-          return (item as Charm).category === activeFilter;
-        }
-        return (item as Bead).type === activeFilter;
-      });
+          if (type === "charms") {
+            return (item as Charm).category === activeFilter;
+          }
+          return (item as Bead).type === activeFilter;
+        });
 
   const isSelected = (item: Charm | Bead) =>
     selectedItems.some((i) => i.id === item.id);
@@ -186,7 +186,6 @@ export const ProductGrid = ({
       </motion.div>
 
       {/* Sort Info */}
-
     </div>
   );
 };
