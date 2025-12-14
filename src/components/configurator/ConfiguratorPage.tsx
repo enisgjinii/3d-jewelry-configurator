@@ -84,7 +84,7 @@ export const ConfiguratorPage = () => {
   return (
     <div className="min-h-screen bg-[#f8f5f0]">
       {/* Main Content */}
-      <main className="container mx-auto px-4 py-8">
+      <main className="container mx-auto px-2 md:px-4 py-4 md:py-8">
         <div className="grid lg:grid-cols-2 gap-8">
           {/* Left Column - Bracelet Preview */}
           <motion.div
@@ -92,7 +92,7 @@ export const ConfiguratorPage = () => {
             animate={{ opacity: 1, x: 0 }}
             className="order-1"
           >
-            <div className="bg-white rounded-3xl p-6 shadow-xl sticky top-8">
+            <div className="bg-white rounded-3xl p-4 md:p-6 shadow-xl sticky top-8">
               <BraceletPreview
                 charms={selectedCharms}
                 beads={selectedBeads}

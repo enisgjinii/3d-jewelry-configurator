@@ -85,7 +85,7 @@ export const BraceletPreview = ({
       <motion.div
         initial={{ scale: 0.8, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        className="relative w-[320px] h-[320px]"
+        className="relative w-[320px] h-[320px] scale-[0.85] sm:scale-100 origin-center"
       >
         {/* The circular bracelet */}
         <div className="absolute inset-0 rounded-full border-4 border-gray-300" />
