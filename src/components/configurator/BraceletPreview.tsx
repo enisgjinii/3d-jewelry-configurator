@@ -24,7 +24,11 @@ export const BraceletPreview = ({
   const { formatPrice } = useCurrency();
   // Combine all items for display
   const allItems = [
-    ...charms.map((c, i) => ({ ...c, type: "charm" as const, originalIndex: i })),
+    ...charms.map((c, i) => ({
+      ...c,
+      type: "charm" as const,
+      originalIndex: i,
+    })),
     ...beads.map((b, i) => ({ ...b, type: "bead" as const, originalIndex: i })),
   ];
 
@@ -86,8 +90,6 @@ export const BraceletPreview = ({
         {/* The circular bracelet */}
         <div className="absolute inset-0 rounded-full border-4 border-gray-300" />
 
-
-
         {/* Items on bracelet */}
         <AnimatePresence mode="popLayout">
           {allItems.map((item, index) => {
@@ -115,9 +117,7 @@ export const BraceletPreview = ({
                   }
                 }}
               >
-                <div
-                  className="w-full h-full rounded-full flex items-center justify-center transition-all duration-300 filter drop-shadow-md hover:drop-shadow-xl"
-                >
+                <div className="w-full h-full rounded-full flex items-center justify-center transition-all duration-300 filter drop-shadow-md hover:drop-shadow-xl">
                   <img
                     src={item.image}
                     alt={item.name}
@@ -125,7 +125,10 @@ export const BraceletPreview = ({
                   />
                 </div>
                 {/* Remove button on hover */}
-                <div className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-red-500 text-white opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center z-20 shadow-sm" style={{ transform: `rotate(${-pos.rotation}deg)` }}>
+                <div
+                  className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-red-500 text-white opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center z-20 shadow-sm"
+                  style={{ transform: `rotate(${-pos.rotation}deg)` }}
+                >
                   <Minus className="w-3 h-3" />
                 </div>
               </motion.div>
@@ -137,12 +140,8 @@ export const BraceletPreview = ({
         {allItems.length === 0 && (
           <div className="absolute inset-0 flex items-center justify-center">
             <div className="text-center">
-              <p className="text-gray-400 text-sm">
-                Add charms or beads
-              </p>
-              <p className="text-gray-300 text-xs mt-1">
-                Click + on any item
-              </p>
+              <p className="text-gray-400 text-sm">Add charms or beads</p>
+              <p className="text-gray-300 text-xs mt-1">Click + on any item</p>
             </div>
           </div>
         )}

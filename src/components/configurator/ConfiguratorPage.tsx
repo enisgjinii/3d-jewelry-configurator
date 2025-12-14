@@ -18,7 +18,9 @@ export const ConfiguratorPage = () => {
   const [activeTab, setActiveTab] = useState<"charms" | "beads">("charms");
   const [selectedCharms, setSelectedCharms] = useState<Charm[]>([]);
   const [selectedBeads, setSelectedBeads] = useState<Bead[]>([]);
-  const [selectedWristSize, setSelectedWristSize] = useState<WristSize | null>(null);
+  const [selectedWristSize, setSelectedWristSize] = useState<WristSize | null>(
+    null,
+  );
 
   const totalItems = selectedCharms.length + selectedBeads.length;
 
@@ -69,11 +71,11 @@ export const ConfiguratorPage = () => {
   // Calculate total price
   const charmsPrice = selectedCharms.reduce(
     (sum, charm) => sum + (charm.salePrice || charm.price),
-    0
+    0,
   );
   const beadsPrice = selectedBeads.reduce(
     (sum, bead) => sum + (bead.salePrice || bead.price),
-    0
+    0,
   );
   const totalPrice = BASE_PRICE + charmsPrice + beadsPrice;
 
@@ -122,7 +124,9 @@ export const ConfiguratorPage = () => {
             {/* Product Grid */}
             <ProductGrid
               type={activeTab}
-              selectedItems={activeTab === "charms" ? selectedCharms : selectedBeads}
+              selectedItems={
+                activeTab === "charms" ? selectedCharms : selectedBeads
+              }
               onAddItem={handleAddItem}
               onRemoveItem={handleRemoveItem}
               maxItems={MAX_ITEMS}
@@ -180,10 +184,14 @@ export const ConfiguratorPage = () => {
           <div className="space-y-1 text-sm text-gray-500 mb-4">
             <p>Base: {formatPrice(BASE_PRICE)}</p>
             {selectedCharms.length > 0 && (
-              <p>Charms ({selectedCharms.length}): {formatPrice(charmsPrice)}</p>
+              <p>
+                Charms ({selectedCharms.length}): {formatPrice(charmsPrice)}
+              </p>
             )}
             {selectedBeads.length > 0 && (
-              <p>Beads ({selectedBeads.length}): {formatPrice(beadsPrice)}</p>
+              <p>
+                Beads ({selectedBeads.length}): {formatPrice(beadsPrice)}
+              </p>
             )}
           </div>
           <Button

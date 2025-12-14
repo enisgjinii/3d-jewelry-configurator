@@ -3,7 +3,7 @@ export interface Charm {
   name: string;
   image: string;
   price: number;
-  category: 'flowers' | 'letters' | 'symbols' | 'gemstones' | 'pendants';
+  category: "flowers" | "letters" | "symbols" | "gemstones" | "pendants";
   soldOut?: boolean;
   salePrice?: number;
   color?: string;
@@ -14,7 +14,7 @@ export interface Bead {
   name: string;
   image: string;
   price: number;
-  type: 'glass' | 'enamelled' | 'rondelle';
+  type: "glass" | "enamelled" | "rondelle";
   soldOut?: boolean;
   salePrice?: number;
   color?: string;
@@ -49,5 +49,5 @@ export interface SlotPosition {
   y: number;
 }
 
-export type ProductType = 'charm' | 'bead';
+export type ProductType = "charm" | "bead";
 export type Product = Charm | Bead;

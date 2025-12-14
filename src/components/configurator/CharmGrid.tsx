@@ -10,12 +10,17 @@ interface CharmGridProps {
   currentCount: number;
 }
 
-export const CharmGrid = ({ onAddCharm, maxCharms, currentCount }: CharmGridProps) => {
+export const CharmGrid = ({
+  onAddCharm,
+  maxCharms,
+  currentCount,
+}: CharmGridProps) => {
   const [activeCategory, setActiveCategory] = useState("all");
-  
-  const filteredCharms = activeCategory === "all" 
-    ? charms 
-    : charms.filter(c => c.category === activeCategory);
+
+  const filteredCharms =
+    activeCategory === "all"
+      ? charms
+      : charms.filter((c) => c.category === activeCategory);
 
   const canAdd = currentCount < maxCharms;
 
@@ -27,7 +32,7 @@ export const CharmGrid = ({ onAddCharm, maxCharms, currentCount }: CharmGridProp
           {currentCount}/{maxCharms} slots
         </span>
       </div>
-      
+
       {/* Category Tabs */}
       <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
         {categories.map((cat) => (
@@ -38,7 +43,7 @@ export const CharmGrid = ({ onAddCharm, maxCharms, currentCount }: CharmGridProp
               "px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all duration-300",
               activeCategory === cat.id
                 ? "bg-gold text-primary-foreground"
-                : "bg-secondary text-muted-foreground hover:text-foreground hover:bg-secondary/80"
+                : "bg-secondary text-muted-foreground hover:text-foreground hover:bg-secondary/80",
             )}
           >
             {cat.name}
@@ -47,10 +52,7 @@ export const CharmGrid = ({ onAddCharm, maxCharms, currentCount }: CharmGridProp
       </div>
 
       {/* Charms Grid */}
-      <motion.div 
-        className="grid grid-cols-4 sm:grid-cols-6 gap-3"
-        layout
-      >
+      <motion.div className="grid grid-cols-4 sm:grid-cols-6 gap-3" layout>
         <AnimatePresence mode="popLayout">
           {filteredCharms.map((charm, index) => (
             <motion.button
@@ -63,9 +65,9 @@ export const CharmGrid = ({ onAddCharm, maxCharms, currentCount }: CharmGridProp
               disabled={!canAdd}
               className={cn(
                 "group relative aspect-square rounded-xl glass-card flex flex-col items-center justify-center gap-1 transition-all duration-300",
-                canAdd 
-                  ? "hover:border-gold/50 hover:shadow-lg hover:shadow-gold/10 hover:-translate-y-1 cursor-pointer" 
-                  : "opacity-50 cursor-not-allowed"
+                canAdd
+                  ? "hover:border-gold/50 hover:shadow-lg hover:shadow-gold/10 hover:-translate-y-1 cursor-pointer"
+                  : "opacity-50 cursor-not-allowed",
               )}
             >
               <span className="text-2xl">{charm.image}</span>

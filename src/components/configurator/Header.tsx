@@ -18,13 +18,22 @@ export const Header = () => {
 
         {/* Navigation - Desktop */}
         <nav className="hidden md:flex items-center gap-8">
-          <a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+          <a
+            href="#"
+            className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+          >
             Collections
           </a>
-          <a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+          <a
+            href="#"
+            className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+          >
             Configurator
           </a>
-          <a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+          <a
+            href="#"
+            className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+          >
             About
           </a>
         </nav>
