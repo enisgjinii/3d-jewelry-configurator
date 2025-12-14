@@ -31,11 +31,11 @@ export const ProductGrid = ({
     activeFilter === "all"
       ? items
       : items.filter((item) => {
-          if (type === "charms") {
-            return (item as Charm).category === activeFilter;
-          }
-          return (item as Bead).type === activeFilter;
-        });
+        if (type === "charms") {
+          return (item as Charm).category === activeFilter;
+        }
+        return (item as Bead).type === activeFilter;
+      });
 
   const isSelected = (item: Charm | Bead) =>
     selectedItems.some((i) => i.id === item.id);
@@ -75,13 +75,6 @@ export const ProductGrid = ({
           </button>
         ))}
       </div>
-
-      {/* Info Text */}
-      <p className="text-center text-gray-500 text-sm">
-        {type === "charms"
-          ? `All charms have the same price, ${formatPrice(6)}`
-          : "Three different types of beads - With around 10 colors variation for each"}
-      </p>
 
       {/* Product Grid */}
       <motion.div
