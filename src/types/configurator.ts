@@ -1,5 +1,6 @@
 export interface Charm {
   id: string;
+  shopifyVariantId?: string; // e.g. "gid://shopify/ProductVariant/..."
   name: string;
   image: string;
   price: number;
@@ -11,6 +12,7 @@ export interface Charm {
 
 export interface Bead {
   id: string;
+  shopifyVariantId?: string;
   name: string;
   image: string;
   price: number;
@@ -22,12 +24,14 @@ export interface Bead {
 
 export interface WristSize {
   id: string;
+  shopifyVariantId?: string;
   label: string;
   cm: number;
 }
 
 export interface ThreadSize {
   id: string;
+  shopifyVariantId?: string;
   name: string;
   diameter: string;
   price: number;
