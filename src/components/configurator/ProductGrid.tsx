@@ -145,17 +145,13 @@ export const ProductGrid = ({
                                         isSoldOut && "opacity-60"
                                     )}
                                 >
-                                    {/* Product Image/Icon */}
+                                    {/* Product Image */}
                                     <div className="flex items-center justify-center h-24 mb-3">
-                                        <div
-                                            className="w-16 h-16 rounded-full flex items-center justify-center text-3xl"
-                                            style={{
-                                                backgroundColor: getColorStyle(item.color),
-                                                boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
-                                            }}
-                                        >
-                                            {item.image}
-                                        </div>
+                                        <img
+                                            src={item.image}
+                                            alt={item.name}
+                                            className="w-16 h-16 object-contain"
+                                        />
                                     </div>
 
                                     {/* Product Info */}

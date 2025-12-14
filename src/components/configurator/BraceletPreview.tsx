@@ -120,12 +120,13 @@ export const BraceletPreview = ({
                 }}
               >
                 <div
-                  className="w-full h-full rounded-full flex items-center justify-center text-2xl shadow-lg transition-all duration-300 group-hover:shadow-xl"
-                  style={{
-                    backgroundColor: getColorStyle(item.color),
-                  }}
+                  className="w-full h-full rounded-full flex items-center justify-center bg-white shadow-lg transition-all duration-300 group-hover:shadow-xl overflow-hidden"
                 >
-                  {item.image}
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    className="w-10 h-10 object-contain"
+                  />
                 </div>
                 {/* Remove button on hover */}
                 <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-red-500 text-white opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
