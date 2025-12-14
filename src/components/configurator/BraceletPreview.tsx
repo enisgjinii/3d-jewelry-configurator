@@ -86,17 +86,7 @@ export const BraceletPreview = ({
         {/* The circular bracelet */}
         <div className="absolute inset-0 rounded-full border-4 border-gray-300" />
 
-        {/* Brand Charm at bottom */}
-        <div
-          className="absolute left-1/2 bottom-0 -translate-x-1/2 translate-y-1/2 z-20"
-        >
-          <div className="bg-gray-200 px-4 py-2 rounded-lg shadow-md">
-            <span className="text-xs font-bold text-gray-600 uppercase tracking-wider">
-              kompsós
-            </span>
-            <p className="text-[8px] text-gray-400">HANDMADE IN LONDON</p>
-          </div>
-        </div>
+
 
         {/* Items on bracelet */}
         <AnimatePresence mode="popLayout">
