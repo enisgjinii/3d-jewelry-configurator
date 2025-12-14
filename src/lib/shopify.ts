@@ -7,11 +7,16 @@ interface LineItem {
 }
 
 export async function createCheckoutSession(items: LineItem[]) {
-    const domain = process.env.SHOPIFY_DOMAIN;
-    const accessToken = process.env.SHOPIFY_ACCESS_TOKEN;
+    const domain = import.meta.env.SHOPIFY_DOMAIN;
+    const accessToken = import.meta.env.SHOPIFY_ACCESS_TOKEN;
 
-    if (!domain || !accessToken) {
-        throw new Error("Shopify configuration missing");
+    if (!domain) {
+        console.error("Shopify Domain is missing. Checked: import.meta.env.SHOPIFY_DOMAIN");
+        throw new Error("Shopify Domain is missing in configuration");
+    }
+    if (!accessToken) {
+        console.error("Shopify Access Token is missing. Checked: import.meta.env.SHOPIFY_ACCESS_TOKEN");
+        throw new Error("Shopify Access Token is missing in configuration");
     }
 
     const response = await fetch(`https://${domain}/admin/api/2024-01/draft_orders.json`, {

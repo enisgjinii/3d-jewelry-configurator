@@ -13,6 +13,10 @@ const MAX_ITEMS = 12;
 
 import { useCurrency } from "@/contexts/CurrencyContext";
 
+import { createCheckoutSession } from "@/lib/shopify";
+import { toast } from "sonner";
+import { Loader2 } from "lucide-react";
+
 export const ConfiguratorPage = () => {
   const { formatPrice } = useCurrency();
   const [activeTab, setActiveTab] = useState<"charms" | "beads">("charms");
@@ -21,6 +25,7 @@ export const ConfiguratorPage = () => {
   const [selectedWristSize, setSelectedWristSize] = useState<WristSize | null>(
     null,
   );
+  const [loading, setLoading] = useState(false);
 
   const totalItems = selectedCharms.length + selectedBeads.length;
 
@@ -80,6 +85,52 @@ export const ConfiguratorPage = () => {
   const totalPrice = BASE_PRICE + charmsPrice + beadsPrice;
 
   const isComplete = selectedWristSize !== null && totalItems > 0;
+
+  const handleCheckout = async () => {
+    if (!selectedWristSize) return;
+
+    setLoading(true);
+    try {
+      const items = [
+        // Base Bracelet / Wrist Size
+        {
+          title: `Custom Bracelet - Base`,
+          quantity: 1,
+          price: BASE_PRICE.toString(),
+          properties: [
+            { name: "Wrist Size", value: `${selectedWristSize.label} (${selectedWristSize.cm}cm)` },
+          ],
+        },
+        // Charms
+        ...selectedCharms.map((charm) => ({
+          title: `Charm - ${charm.name}`,
+          quantity: 1,
+          price: (charm.salePrice || charm.price).toString(),
+          properties: [
+            { name: "Category", value: charm.category },
+            { name: "Color", value: charm.color || "N/A" },
+          ],
+        })),
+        // Beads
+        ...selectedBeads.map((bead) => ({
+          title: `Bead - ${bead.name}`,
+          quantity: 1,
+          price: (bead.salePrice || bead.price).toString(),
+          properties: [
+            { name: "Type", value: bead.type },
+            { name: "Color", value: bead.color || "N/A" },
+          ],
+        })),
+      ];
+
+      const invoiceUrl = await createCheckoutSession(items);
+      window.location.href = invoiceUrl;
+    } catch (error) {
+      console.error(error);
+      toast.error("Failed to initiate checkout. Please try again.");
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-[#f8f5f0]">
@@ -154,9 +205,14 @@ export const ConfiguratorPage = () => {
               </Button>
               <Button
                 className="bg-[#1a1a4e] hover:bg-[#2a2a6e] text-white px-8"
-                disabled={!isComplete}
+                disabled={!isComplete || loading}
+                onClick={handleCheckout}
               >
-                <ShoppingBag className="w-4 h-4 mr-2" />
+                {loading ? (
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                ) : (
+                  <ShoppingBag className="w-4 h-4 mr-2" />
+                )}
                 Add to Cart
               </Button>
             </div>
@@ -197,10 +253,15 @@ export const ConfiguratorPage = () => {
           <Button
             className="w-full bg-[#1a1a4e] hover:bg-[#2a2a6e] text-white"
             size="lg"
-            disabled={!isComplete}
+            disabled={!isComplete || loading}
+            onClick={handleCheckout}
           >
-            <ShoppingBag className="w-5 h-5 mr-2" />
-            {isComplete ? "Add to Cart" : "Complete Your Bracelet"}
+            {loading ? (
+              <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+            ) : (
+              <ShoppingBag className="w-5 h-5 mr-2" />
+            )}
+            {loading ? "Processing..." : isComplete ? "Add to Cart" : "Complete Your Bracelet"}
           </Button>
           {!isComplete && (
             <p className="text-xs text-gray-400 text-center mt-2">
