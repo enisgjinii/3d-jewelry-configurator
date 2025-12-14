@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Charm, Bead } from "@/types/configurator";
 import { charms, beads, categories, beadTypes } from "@/data/products";
@@ -22,6 +22,8 @@ export const ProductGrid = ({
   maxItems,
 }: ProductGridProps) => {
   const { formatPrice } = useCurrency();
+  const [sortOption, setSortOption] = useState('price-asc');
+  const getEffectivePrice = (item) => item.salePrice ?? item.price;
   const [activeFilter, setActiveFilter] = useState("all");
 
   const items = type === "charms" ? charms : beads;
@@ -36,6 +38,22 @@ export const ProductGrid = ({
         }
         return (item as Bead).type === activeFilter;
       });
+
+  const sortedItems = useMemo(() => {
+    const itemsCopy = [...filteredItems];
+    switch (sortOption) {
+      case 'price-asc':
+        return itemsCopy.sort((a, b) => getEffectivePrice(a) - getEffectivePrice(b));
+      case 'price-desc':
+        return itemsCopy.sort((a, b) => getEffectivePrice(b) - getEffectivePrice(a));
+      case 'name-asc':
+        return itemsCopy.sort((a, b) => a.name.localeCompare(b.name));
+      case 'name-desc':
+        return itemsCopy.sort((a, b) => b.name.localeCompare(a.name));
+      default:
+        return itemsCopy;
+    }
+  }, [filteredItems, sortOption]);
 
   const isSelected = (item: Charm | Bead) =>
     selectedItems.some((i) => i.id === item.id);
@@ -75,14 +93,52 @@ export const ProductGrid = ({
           </button>
         ))}
       </div>
-
+      {/* Sort Options */}
+      <div className="flex gap-2 justify-center mt-2">
+        <button
+          onClick={() => setSortOption('price-asc')}
+          className={cn(
+            "px-3 py-1 rounded text-sm",
+            sortOption === 'price-asc' ? "bg-[#1a1a4e] text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+          )}
+        >
+          Price ↑
+        </button>
+        <button
+          onClick={() => setSortOption('price-desc')}
+          className={cn(
+            "px-3 py-1 rounded text-sm",
+            sortOption === 'price-desc' ? "bg-[#1a1a4e] text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+          )}
+        >
+          Price ↓
+        </button>
+        <button
+          onClick={() => setSortOption('name-asc')}
+          className={cn(
+            "px-3 py-1 rounded text-sm",
+            sortOption === 'name-asc' ? "bg-[#1a1a4e] text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+          )}
+        >
+          Name A‑Z
+        </button>
+        <button
+          onClick={() => setSortOption('name-desc')}
+          className={cn(
+            "px-3 py-1 rounded text-sm",
+            sortOption === 'name-desc' ? "bg-[#1a1a4e] text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+          )}
+        >
+          Name Z‑A
+        </button>
+      </div>
       {/* Product Grid */}
       <motion.div
         className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"
         layout
       >
         <AnimatePresence mode="popLayout">
-          {filteredItems.map((item, index) => {
+          {sortedItems.map((item, index) => {
             const selected = isSelected(item);
             const isSoldOut = item.soldOut;
 
