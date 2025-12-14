@@ -4,6 +4,7 @@ import { Charm, Bead } from "@/types/configurator";
 import { charms, beads, categories, beadTypes } from "@/data/products";
 import { cn } from "@/lib/utils";
 import { Plus, Minus } from "lucide-react";
+import { useCurrency } from "@/contexts/CurrencyContext";
 
 interface ProductGridProps {
     type: "charms" | "beads";
@@ -20,6 +21,7 @@ export const ProductGrid = ({
     onRemoveItem,
     maxItems,
 }: ProductGridProps) => {
+    const { formatPrice } = useCurrency();
     const [activeFilter, setActiveFilter] = useState("all");
 
     const items = type === "charms" ? charms : beads;
@@ -77,7 +79,7 @@ export const ProductGrid = ({
             {/* Info Text */}
             <p className="text-center text-gray-500 text-sm">
                 {type === "charms"
-                    ? "All charms have the same price, £6.00"
+                    ? `All charms have the same price, ${formatPrice(6)}`
                     : "Three different types of beads - With around 10 colors variation for each"}
             </p>
 
@@ -163,15 +165,15 @@ export const ProductGrid = ({
                                             {item.salePrice ? (
                                                 <>
                                                     <span className="text-gray-400 line-through text-sm">
-                                                        £{item.price.toFixed(2)}
+                                                        {formatPrice(item.price)}
                                                     </span>
                                                     <span className="text-red-500 font-bold">
-                                                        £{item.salePrice.toFixed(2)}
+                                                        {formatPrice(item.salePrice)}
                                                     </span>
                                                 </>
                                             ) : (
                                                 <span className="text-[#1a1a4e] font-bold">
-                                                    £{item.price.toFixed(2)}
+                                                    {formatPrice(item.price)}
                                                 </span>
                                             )}
                                         </div>

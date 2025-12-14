@@ -11,7 +11,10 @@ import { Button } from "@/components/ui/button";
 
 const MAX_ITEMS = 12;
 
+import { useCurrency } from "@/contexts/CurrencyContext";
+
 export const ConfiguratorPage = () => {
+  const { formatPrice } = useCurrency();
   const [activeTab, setActiveTab] = useState<"charms" | "beads">("charms");
   const [selectedCharms, setSelectedCharms] = useState<Charm[]>([]);
   const [selectedBeads, setSelectedBeads] = useState<Bead[]>([]);
@@ -133,7 +136,7 @@ export const ConfiguratorPage = () => {
             <div>
               <p className="text-sm text-gray-500">Total</p>
               <p className="text-2xl font-bold text-[#1a1a4e]">
-                £{totalPrice.toFixed(2)}
+                {formatPrice(totalPrice)}
               </p>
             </div>
             <div className="flex gap-2">
@@ -162,7 +165,7 @@ export const ConfiguratorPage = () => {
             <div>
               <p className="text-sm text-gray-500">Your Creation</p>
               <p className="text-3xl font-bold text-[#1a1a4e]">
-                £{totalPrice.toFixed(2)}
+                {formatPrice(totalPrice)}
               </p>
             </div>
             <Button
@@ -175,12 +178,12 @@ export const ConfiguratorPage = () => {
             </Button>
           </div>
           <div className="space-y-1 text-sm text-gray-500 mb-4">
-            <p>Base: £{BASE_PRICE.toFixed(2)}</p>
+            <p>Base: {formatPrice(BASE_PRICE)}</p>
             {selectedCharms.length > 0 && (
-              <p>Charms ({selectedCharms.length}): £{charmsPrice.toFixed(2)}</p>
+              <p>Charms ({selectedCharms.length}): {formatPrice(charmsPrice)}</p>
             )}
             {selectedBeads.length > 0 && (
-              <p>Beads ({selectedBeads.length}): £{beadsPrice.toFixed(2)}</p>
+              <p>Beads ({selectedBeads.length}): {formatPrice(beadsPrice)}</p>
             )}
           </div>
           <Button

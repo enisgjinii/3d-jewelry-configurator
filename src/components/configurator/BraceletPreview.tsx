@@ -2,6 +2,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Charm, Bead, WristSize } from "@/types/configurator";
 import { Minus } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useCurrency } from "@/contexts/CurrencyContext";
 
 interface BraceletPreviewProps {
   charms: Charm[];
@@ -20,6 +21,7 @@ export const BraceletPreview = ({
   onRemoveBead,
   maxSlots,
 }: BraceletPreviewProps) => {
+  const { formatPrice } = useCurrency();
   // Combine all items for display
   const allItems = [
     ...charms.map((c, i) => ({ ...c, type: "charm" as const, originalIndex: i })),
@@ -67,7 +69,7 @@ export const BraceletPreview = ({
           Do It Your Way
         </h2>
         <p className="text-lg font-bold text-[#1a1a4e]">3D Customizer</p>
-        <p className="text-xl font-bold text-[#1a1a4e]">£6.00</p>
+        <p className="text-xl font-bold text-[#1a1a4e]">{formatPrice(6)}</p>
         {wristSize && (
           <p className="text-sm text-gray-500 mt-1">
             Starting price · Price adjusts while selecting charms
