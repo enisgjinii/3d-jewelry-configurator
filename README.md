@@ -1,73 +1,96 @@
-# Welcome to your Lovable project
+# ✨ Kompsos - 3D Jewelry Configurator
 
-## Project info
+![Project Banner](public/og-image.png)
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+> An immersive, interactive 3D jewelry configurator built with React, TypeScript, and modern web technologies. Experience luxury customization directly in your browser.
 
-## How can I edit this code?
+## 🌟 Overview
 
-There are several ways of editing your application.
+Kompsos is a state-of-the-art web application that allows users to design their own unique jewelry pieces. With a focus on user experience and visual fidelity, it features a real-time 3D-like bracelet preview, drag-and-drop charm customization, and dynamic pricing.
 
-**Use Lovable**
+This project showcases the power of **Agentic AI** in modern web development, featuring a responsive design that works seamlessly across desktop, tablet, and mobile devices.
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+## ✨ Key Features
 
-Changes made via Lovable will be committed automatically to this repo.
+-   **🎨 Interactive Customization**: informative visual feedback for adding/removing charms and beads.
+-   **📱 Fully Responsive**: Optimized for all screen sizes, from large desktops to mobile phones.
+-   **💰 Real-time Pricing**: Dynamic price calculation based on selected components and materials.
+-   **📐 Smart Measurements**: Interactive wrist size selector with visual guides.
+-   **⚡ High Performance**: Built with Vite for lightning-fast HMR and optimized builds.
+-   **🎭 Smooth Animations**: Powered by `framer-motion` for fluid seamless interactions.
 
-**Use your preferred IDE**
+## 🛠️ Tech Stack
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+-   **Framework**: [React](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/)
+-   **Build Tool**: [Vite](https://vitejs.dev/)
+-   **Styling**: [Tailwind CSS](https://tailwindcss.com/)
+-   **UI Components**: [shadcn/ui](https://ui.shadcn.com/) (Radix UI)
+-   **Animations**: [Framer Motion](https://www.framer.com/motion/)
+-   **Icons**: [Lucide React](https://lucide.dev/)
+-   **State Management**: React Hooks & Context
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+## 🚀 Getting Started
 
-Follow these steps:
+Follow these steps to set up the project locally.
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+### Prerequisites
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+-   Node.js (v18 or higher)
+-   npm or pnpm
 
-# Step 3: Install the necessary dependencies.
-npm i
+### Installation
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+1.  **Clone the repository**
+    ```bash
+    git clone https://github.com/yourusername/3d-jewelry-configurator.git
+    cd 3d-jewelry-configurator
+    ```
+
+2.  **Install dependencies**
+    ```bash
+    npm install
+    # or
+    pnpm install
+    ```
+
+3.  **Start the development server**
+    ```bash
+    npm run dev
+    ```
+
+4.  **Open in browser**
+    Navigate to `http://localhost:8080` to view the application.
+
+## 📂 Project Structure
+
+```bash
+src/
+├── components/
+│   ├── configurator/    # Core configurator components (Grid, Preview, Selectors)
+│   └── ui/              # Reusable UI primitives (Buttons, Dialogs)
+├── contexts/            # Global state (Currency, etc.)
+├── data/                # Static product data (Charms, Beads)
+├── lib/                 # Utilities and helper functions
+├── pages/               # Route pages
+└── types/               # TypeScript definitions
 ```
 
-**Edit a file directly in GitHub**
+## 🤝 Contributing
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+Contributions are welcome! Please feel free to submit a Pull Request.
 
-**Use GitHub Codespaces**
+1.  Fork the Project
+2.  Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
+3.  Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
+4.  Push to the Branch (`git push origin feature/AmazingFeature`)
+5.  Open a Pull Request
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## 📄 License
 
-## What technologies are used for this project?
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-This project is built with:
+---
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+<p align="center">
+  Built with ❤️ by Enis Gjini
+</p>

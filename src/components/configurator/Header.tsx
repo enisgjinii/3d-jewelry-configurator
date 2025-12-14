@@ -13,7 +13,7 @@ export const Header = () => {
         {/* Logo */}
         <div className="flex items-center gap-2">
           <Gem className="w-6 h-6 text-gold" />
-          <span className="font-serif text-xl gold-text">Lumière</span>
+          <span className="font-serif text-xl gold-text">Kompsos</span>
         </div>
 
         {/* Navigation - Desktop */}
