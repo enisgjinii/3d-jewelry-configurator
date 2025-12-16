@@ -5,11 +5,11 @@ import { ProductGrid } from "./ProductGrid";
 import { BraceletPreview } from "./BraceletPreview";
 import { WristSizeSelector } from "./WristSizeSelector";
 import { Charm, Bead, WristSize } from "@/types/configurator";
-import { BASE_PRICE } from "@/data/products";
+import { KOMPSOS_CHARM, BASE_PRICE } from "@/data/products";
 import { RotateCcw, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-const MAX_ITEMS = 12;
+const DEFAULT_MAX_ITEMS = 12;
 
 import { useCurrency } from "@/contexts/CurrencyContext";
 
@@ -20,71 +20,73 @@ import { Loader2 } from "lucide-react";
 export const ConfiguratorPage = () => {
   const { formatPrice } = useCurrency();
   const [activeTab, setActiveTab] = useState<"charms" | "beads">("charms");
-  const [selectedCharms, setSelectedCharms] = useState<Charm[]>([]);
-  const [selectedBeads, setSelectedBeads] = useState<Bead[]>([]);
+  // Unified state for all items to support mixed reordering and proper sequence
+  const [selectedItems, setSelectedItems] = useState<(Charm | Bead)[]>([]);
   const [selectedWristSize, setSelectedWristSize] = useState<WristSize | null>(
     null,
   );
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false); // Assuming setLoading is defined elsewhere, adding it here for completeness
 
-  const totalItems = selectedCharms.length + selectedBeads.length;
+  const maxItems = selectedWristSize?.maxSlots || DEFAULT_MAX_ITEMS;
+  const totalItems = selectedItems.length;
 
-  const handleAddCharm = (charm: Charm) => {
-    if (totalItems < MAX_ITEMS) {
-      setSelectedCharms([...selectedCharms, charm]);
-    }
-  };
-
-  const handleRemoveCharm = (index: number) => {
-    setSelectedCharms(selectedCharms.filter((_, i) => i !== index));
-  };
-
-  const handleAddBead = (bead: Bead) => {
-    if (totalItems < MAX_ITEMS) {
-      setSelectedBeads([...selectedBeads, bead]);
-    }
-  };
-
-  const handleRemoveBead = (index: number) => {
-    setSelectedBeads(selectedBeads.filter((_, i) => i !== index));
-  };
+  // Derived arrays for backward compatibility if needed, or for tab filtering
+  const selectedCharms = selectedItems.filter((i): i is Charm => (i as Charm).category !== undefined);
+  const selectedBeads = selectedItems.filter((i): i is Bead => (i as Bead).type !== undefined);
 
   const handleAddItem = (item: Charm | Bead) => {
-    if (activeTab === "charms") {
-      handleAddCharm(item as Charm);
-    } else {
-      handleAddBead(item as Bead);
+    if (totalItems < maxItems) {
+      setSelectedItems([...selectedItems, item]);
     }
   };
 
-  const handleRemoveItem = (item: Charm | Bead) => {
-    if (activeTab === "charms") {
-      const index = selectedCharms.findIndex((c) => c.id === item.id);
-      if (index !== -1) handleRemoveCharm(index);
-    } else {
-      const index = selectedBeads.findIndex((b) => b.id === item.id);
-      if (index !== -1) handleRemoveBead(index);
+  // Truncate items if wrist size changes to smaller limit
+  // This ensures the bracelet doesn't have more items than the new size allows
+  // The user items are removed from the end.
+  const [prevMaxItems, setPrevMaxItems] = useState(maxItems);
+
+  if (maxItems !== prevMaxItems) {
+    setPrevMaxItems(maxItems);
+    if (selectedItems.length > maxItems) {
+      setSelectedItems(selectedItems.slice(0, maxItems));
     }
+  }
+
+  const handleRemoveItem = (item: Charm | Bead) => {
+    // Remove last instance of this item ID
+    let index = -1;
+    for (let i = selectedItems.length - 1; i >= 0; i--) {
+      if (selectedItems[i].id === item.id) {
+        index = i;
+        break;
+      }
+    }
+
+    if (index !== -1) {
+      handleRemoveByIndex(index);
+    }
+  };
+
+  const handleRemoveByIndex = (index: number) => {
+    setSelectedItems(selectedItems.filter((_, i) => i !== index));
+  };
+
+  const handleReorderItems = (newOrder: (Charm | Bead)[]) => {
+    setSelectedItems(newOrder);
   };
 
   const handleReset = () => {
-    setSelectedCharms([]);
-    setSelectedBeads([]);
+    setSelectedItems([]);
     setSelectedWristSize(null);
   };
 
   // Calculate total price
-  const charmsPrice = selectedCharms.reduce(
-    (sum, charm) => sum + (charm.salePrice || charm.price),
+  const totalPrice = BASE_PRICE + selectedItems.reduce(
+    (sum, item) => sum + (item.salePrice || item.price),
     0,
   );
-  const beadsPrice = selectedBeads.reduce(
-    (sum, bead) => sum + (bead.salePrice || bead.price),
-    0,
-  );
-  const totalPrice = BASE_PRICE + charmsPrice + beadsPrice;
 
-  const isComplete = selectedWristSize !== null && totalItems > 0;
+  const isComplete = selectedWristSize !== null && totalItems === maxItems;
 
   const handleCheckout = async () => {
     if (!selectedWristSize) return;
@@ -109,46 +111,52 @@ export const ConfiguratorPage = () => {
       ];
 
       // 2. Identify "Virtual" items (Charms/Beads without Shopify IDs)
-      // These will be added as text attributes to the Base Bracelet (FREE)
-      const virtualCharms = selectedCharms.filter((c) => !c.shopifyVariantId);
-      const virtualBeads = selectedBeads.filter((b) => !b.shopifyVariantId);
+      // We need to list ALL items in order, including Kompsos.
+      // Kompsos is implicit in visual but explicit in list.
+      const orderedItems = [KOMPSOS_CHARM, ...selectedItems];
 
-      virtualCharms.forEach((charm, index) => {
+      orderedItems.forEach((item, index) => {
+        // Kompsos doesn't have category in same way or we treat it special?
+        // It has category 'symbols'.
+        // We just want "Item 1: Kompsos", "Item 2: ..."
+
+        let label = `Item ${index + 1}`;
+        // Or "Charm 1", "Bead 2"?
+        // Simpler: "Position 1", "Position 2".
+
+        // User requested "Left to right".
+        // Visual: Kompsos(0) -> Left (1) -> ...
+        // So this order [Kompsos, ...selectedItems] IS the correct order.
+
         baseAttributes.push({
-          key: `Charm ${index + 1}`,
-          value: `${charm.name} (${charm.color || "Standard"})`,
+          key: `Pos ${index + 1}`,
+          value: `${item.name} (${(item as Charm).category || 'Standard'})`
         });
       });
 
-      virtualBeads.forEach((bead, index) => {
-        baseAttributes.push({
-          key: `Bead ${index + 1}`,
-          value: `${bead.name} (${bead.color || "Standard"})`,
-        });
-      });
+      // Legacy "Virtual Items" if we rely on that?
+      // The previous code only added virtual items to attributes.
+      // Now we add ALL positions to attributes for clarity?
+      // Or do we only add non-Shopify items?
+      // If we mix, we risk confusion.
+      // Best to add a full "Configuration" list in attributes for the Base Bracelet.
 
       // 3. Construct Line Items
       const items = [
-        // Base Item (with virtual items as attributes)
         {
           merchandiseId: baseVariantId,
           quantity: 1,
           attributes: baseAttributes,
         },
-        // Real Items (Charms/Beads WITH Shopify IDs)
-        ...selectedCharms
-          .filter((c) => c.shopifyVariantId)
-          .map((charm) => ({
-            merchandiseId: charm.shopifyVariantId!,
+        ...selectedItems
+          .filter((i) => i.shopifyVariantId)
+          .map((item) => ({
+            merchandiseId: item.shopifyVariantId!,
             quantity: 1,
-            attributes: [{ key: "Category", value: charm.category }],
-          })),
-        ...selectedBeads
-          .filter((b) => b.shopifyVariantId)
-          .map((bead) => ({
-            merchandiseId: bead.shopifyVariantId!,
-            quantity: 1,
-            attributes: [{ key: "Type", value: bead.type }],
+            attributes: [{
+              key: (item as Charm).category ? "Category" : "Type",
+              value: (item as Charm).category || (item as Bead).type
+            }],
           })),
       ];
 
@@ -179,12 +187,11 @@ export const ConfiguratorPage = () => {
           >
             <div className="bg-white rounded-3xl p-4 md:p-6 shadow-xl sticky top-8">
               <BraceletPreview
-                charms={selectedCharms}
-                beads={selectedBeads}
+                items={selectedItems}
                 wristSize={selectedWristSize}
-                onRemoveCharm={handleRemoveCharm}
-                onRemoveBead={handleRemoveBead}
-                maxSlots={MAX_ITEMS}
+                onRemoveItem={handleRemoveByIndex}
+                onReorderItems={handleReorderItems}
+                maxSlots={maxItems}
               />
 
               {/* Wrist Size Selector */}
@@ -209,12 +216,11 @@ export const ConfiguratorPage = () => {
             {/* Product Grid */}
             <ProductGrid
               type={activeTab}
-              selectedItems={
-                activeTab === "charms" ? selectedCharms : selectedBeads
-              }
+              selectedItems={selectedItems}
               onAddItem={handleAddItem}
               onRemoveItem={handleRemoveItem}
-              maxItems={MAX_ITEMS}
+              maxItems={maxItems}
+              totalSelected={totalItems}
             />
           </motion.div>
         </div>
@@ -273,14 +279,9 @@ export const ConfiguratorPage = () => {
           </div>
           <div className="space-y-1 text-sm text-gray-500 mb-4">
             <p>Base: {formatPrice(BASE_PRICE)}</p>
-            {selectedCharms.length > 0 && (
+            {selectedItems.length > 0 && (
               <p>
-                Charms ({selectedCharms.length}): {formatPrice(charmsPrice)}
-              </p>
-            )}
-            {selectedBeads.length > 0 && (
-              <p>
-                Beads ({selectedBeads.length}): {formatPrice(beadsPrice)}
+                Items ({selectedItems.length}): {formatPrice(totalPrice - BASE_PRICE)}
               </p>
             )}
           </div>
@@ -303,7 +304,7 @@ export const ConfiguratorPage = () => {
           </Button>
           {!isComplete && (
             <p className="text-xs text-gray-400 text-center mt-2">
-              Select a wrist size and add at least one item
+              Select a wrist size and fill your bracelet completely
             </p>
           )}
         </div>

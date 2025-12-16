@@ -12,6 +12,7 @@ interface ProductGridProps {
   onAddItem: (item: Charm | Bead) => void;
   onRemoveItem: (item: Charm | Bead) => void;
   maxItems: number;
+  totalSelected: number;
 }
 
 export const ProductGrid = ({
@@ -20,6 +21,7 @@ export const ProductGrid = ({
   onAddItem,
   onRemoveItem,
   maxItems,
+  totalSelected,
 }: ProductGridProps) => {
   const { formatPrice } = useCurrency();
   const [sortOption, setSortOption] = useState('price-asc');
@@ -55,10 +57,10 @@ export const ProductGrid = ({
     }
   }, [filteredItems, sortOption]);
 
-  const isSelected = (item: Charm | Bead) =>
-    selectedItems.some((i) => i.id === item.id);
+  const getSelectedCount = (item: Charm | Bead) =>
+    selectedItems.filter((i) => i.id === item.id).length;
 
-  const canAdd = selectedItems.length < maxItems;
+  const canAdd = totalSelected < maxItems;
 
   const getColorStyle = (color?: string) => {
     const colorMap: Record<string, string> = {
@@ -139,7 +141,7 @@ export const ProductGrid = ({
       >
         <AnimatePresence mode="popLayout">
           {sortedItems.map((item, index) => {
-            const selected = isSelected(item);
+            const count = getSelectedCount(item);
             const isSoldOut = item.soldOut;
 
             return (
@@ -151,32 +153,46 @@ export const ProductGrid = ({
                 transition={{ delay: index * 0.03 }}
                 className="relative h-full"
               >
-                {/* Add/Remove Button */}
+                {/* Count Badge (if selected) */}
+                {count > 0 && (
+                  <div className="absolute -top-2 -right-2 z-10 w-6 h-6 rounded-full bg-[#1a1a4e] text-white flex items-center justify-center text-xs font-bold shadow-md">
+                    {count}
+                  </div>
+                )}
+
+                {/* Add/Remove Button - Changed to pure Add/Remove controls overlay or keep simple */}
                 {!isSoldOut && (
-                  <button
-                    onClick={() => {
-                      if (selected) {
-                        onRemoveItem(item);
-                      } else if (canAdd) {
-                        onAddItem(item);
-                      }
-                    }}
-                    disabled={!selected && !canAdd}
-                    className={cn(
-                      "absolute -top-2 -left-2 z-10 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300 shadow-lg",
-                      selected
-                        ? "bg-red-500 text-white hover:bg-red-600"
-                        : canAdd
+                  <div className="absolute -top-2 -left-2 z-10 flex gap-1">
+                    {/* Remove Button (only if count > 0) */}
+                    {count > 0 && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onRemoveItem(item);
+                        }}
+                        className="w-8 h-8 rounded-full bg-red-500 text-white hover:bg-red-600 flex items-center justify-center shadow-lg transition-colors"
+                      >
+                        <Minus className="w-4 h-4" />
+                      </button>
+                    )}
+
+                    {/* Add Button */}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (canAdd) onAddItem(item);
+                      }}
+                      disabled={!canAdd}
+                      className={cn(
+                        "w-8 h-8 rounded-full flex items-center justify-center shadow-lg transition-colors",
+                        canAdd
                           ? "bg-[#1a1a4e] text-white hover:bg-[#2a2a6e]"
-                          : "bg-gray-300 text-gray-500 cursor-not-allowed",
-                    )}
-                  >
-                    {selected ? (
-                      <Minus className="w-4 h-4" />
-                    ) : (
+                          : "bg-gray-300 text-gray-500 cursor-not-allowed"
+                      )}
+                    >
                       <Plus className="w-4 h-4" />
-                    )}
-                  </button>
+                    </button>
+                  </div>
                 )}
 
                 {/* Sold Out Badge */}
@@ -189,12 +205,15 @@ export const ProductGrid = ({
                 {/* Product Card */}
                 <div
                   className={cn(
-                    "bg-white rounded-2xl border-2 p-4 transition-all duration-300 h-full flex flex-col justify-between",
-                    selected
+                    "bg-white rounded-2xl border-2 p-4 transition-all duration-300 h-full flex flex-col justify-between cursor-pointer",
+                    count > 0
                       ? "border-[#1a1a4e] shadow-xl"
                       : "border-gray-100 shadow-md hover:shadow-lg",
                     isSoldOut && "opacity-60",
                   )}
+                  onClick={() => {
+                    if (!isSoldOut && canAdd) onAddItem(item);
+                  }}
                 >
                   {/* Product Image */}
                   <div className="flex items-center justify-center h-24 mb-3">

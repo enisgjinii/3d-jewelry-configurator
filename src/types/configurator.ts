@@ -27,6 +27,7 @@ export interface WristSize {
   shopifyVariantId?: string;
   label: string;
   cm: number;
+  maxSlots: number;
 }
 
 export interface ThreadSize {

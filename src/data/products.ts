@@ -35,42 +35,56 @@ export const threadSizes: ThreadSize[] = [
   },
 ];
 
+export const KOMPSOS_CHARM: Charm = {
+  id: "kompsos-charm",
+  name: "Kompsos",
+  image: "/assets/images/kompsos_charm.png", // Placeholder path, waiting for actual image
+  price: 0, // Included in base price
+  category: "symbols",
+};
+
 export const wristSizes: WristSize[] = [
   {
     id: "xxs",
     shopifyVariantId: "gid://shopify/ProductVariant/40170267705446",
     label: "XXS",
     cm: 15,
+    maxSlots: 10,
   },
   {
     id: "xs",
     shopifyVariantId: "gid://shopify/ProductVariant/40170267705446",
     label: "XS",
     cm: 16,
+    maxSlots: 11,
   },
   {
     id: "s",
     shopifyVariantId: "gid://shopify/ProductVariant/40170267705446",
     label: "S",
     cm: 17,
+    maxSlots: 12,
   },
   {
     id: "m",
     shopifyVariantId: "gid://shopify/ProductVariant/40170267738214",
     label: "M",
     cm: 18,
+    maxSlots: 13,
   },
   {
     id: "l",
     shopifyVariantId: "gid://shopify/ProductVariant/40170267738214",
     label: "L",
     cm: 19,
+    maxSlots: 14,
   },
   {
     id: "xl",
     shopifyVariantId: "gid://shopify/ProductVariant/40170267738214",
     label: "XL",
     cm: 20,
+    maxSlots: 15,
   },
 ];
 
