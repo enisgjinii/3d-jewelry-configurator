@@ -120,7 +120,7 @@ export const ConfiguratorPage = () => {
         // It has category 'symbols'.
         // We just want "Item 1: Kompsos", "Item 2: ..."
 
-        let label = `Item ${index + 1}`;
+        const label = `Item ${index + 1}`;
         // Or "Charm 1", "Bead 2"?
         // Simpler: "Position 1", "Position 2".
 

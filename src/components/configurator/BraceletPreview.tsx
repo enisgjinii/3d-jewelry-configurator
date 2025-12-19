@@ -76,7 +76,7 @@ export const BraceletPreview = ({
     };
   };
 
-  const handleDragEnd = (event: any, info: any, originalIndex: number) => {
+  const handleDragEnd = (event: MouseEvent | TouchEvent | PointerEvent, info: { point: { x: number; y: number } }, originalIndex: number) => {
     setDraggedIndex(null);
 
     const containerRect = containerRef.current?.getBoundingClientRect();
@@ -103,14 +103,15 @@ export const BraceletPreview = ({
     if (fullDropAngle < 0) fullDropAngle += 2 * Math.PI; // 0 to 2PI
 
     // Start angle in 0-2PI term
-    let fullStartAngle = startAngle; // PI/2 is positive.
+    const fullStartAngle = startAngle; // PI/2 is positive.
 
     // Diff
     let relativeAngle = fullDropAngle - fullStartAngle;
     if (relativeAngle < 0) relativeAngle += 2 * Math.PI; // Normalize to 0-2PI CW from start
 
-    const totalPositions = (maxSlots || 12) + 1;
-    const angleStep = (2 * Math.PI) / totalPositions;
+    const VISUAL_RADIUS = 145; // Fixed radius used in render
+    const CHARM_SPACING = 50;  // Fixed spacing used in render
+    const angleStep = CHARM_SPACING / VISUAL_RADIUS;
 
     // Estimate index
     // Index 0 is Kompsos.
@@ -131,7 +132,17 @@ export const BraceletPreview = ({
       // center of slot i
       const slotAngle = i * angleStep;
 
-      let diff = Math.abs(relativeAngle - slotAngle);
+      // Logic check: relativeAngle is [0, 2PI] clockwise from Start(Bottom).
+      // slotAngle is i * angleStep.
+      // E.g. i=1 => 1 * step.
+      // If relativeAngle is close to slotAngle, it's a match.
+
+      const diff = Math.abs(relativeAngle - slotAngle);
+      // Handle wrapping around 2PI if needed? 
+      // relativeAngle is normalized 0-2PI. slotAngle is small (e.g. PI).
+      // If relativeAngle is near 2PI and slotAngle is near 0, might be close?
+      // But we prevent dragging Kompsos (Index 0).
+
       if (diff < minDiff) {
         minDiff = diff;
         bestSwapIndex = i;
@@ -185,86 +196,105 @@ export const BraceletPreview = ({
         ref={containerRef}
         initial={{ scale: 0.8, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        className="relative w-[320px] h-[320px] scale-[0.85] sm:scale-100 origin-center"
+        className="relative w-[320px] h-[320px] scale-[0.85] sm:scale-100 origin-center flex items-center justify-center"
       >
-        <div className="absolute inset-0 rounded-full border-4 border-gray-300" />
+        {/* Ring Visualization */}
+        {(() => {
+          // Fixed visual parameters for consistent look
+          const VISUAL_RADIUS = 145; // Fixed radius for the bracelet
+          const CHARM_SPACING = 50;  // Fixed spacing so charms touch (adjust based on charm visual size e.g. 64px reduced by overlap)
 
-        <AnimatePresence mode="popLayout">
-          {allDisplayItems.map((item, index) => {
-            const totalPositions = (maxSlots || 12) + 1; // User items + Kompsos
-            const pos = getSlotPosition(index, totalPositions);
-            const isDragging = draggedIndex === item.originalIndex && !item.isKompsos;
+          // Calculate angle step based on arc length formula: s = r * theta => theta = s / r
+          const angleStep = CHARM_SPACING / VISUAL_RADIUS;
 
-            return (
-              <motion.div
-                key={item.isKompsos ? "kompsos" : `${item.id}-${index}`} // Use index in key to force re-render on reorder if ids are same? 
-                // Actually if duplicates allowed, need unique IDs. 
-                // Using index in key (`${index}`) is generally bad for reordering animation, 
-                // but if we have duplicates, ID is not unique.
-                // We should generate unique IDs for items in ConfiguratorPage.
-                // For now, let's use `item.id + index`? 
-                // Using `layout` prop with popLayout should handle it.
-
-                layoutId={item.isKompsos ? "kompsos" : undefined} // Don't layout animate duplicates identically
-                initial={{ scale: 0, opacity: 0 }}
-                animate={{
-                  scale: isDragging ? 1.2 : 1,
-                  opacity: 1,
-                  zIndex: isDragging ? 50 : 10
-                }}
-                exit={{ scale: 0, opacity: 0 }}
-                whileHover={item.isKompsos ? {} : { scale: 1.1 }}
-                drag={!item.isKompsos}
-                dragConstraints={containerRef}
-                dragElastic={0.1}
-                dragMomentum={false}
-                onDragStart={() => !item.isKompsos && setDraggedIndex(item.originalIndex)}
-                onDragEnd={(e, info) => !item.isKompsos && handleDragEnd(e, info, item.originalIndex)}
-                className={cn(
-                  "absolute w-16 h-16 -ml-8 -mt-8",
-                  !item.isKompsos && "cursor-grab active:cursor-grabbing"
-                )}
+          return (
+            <>
+              <div
+                className="absolute rounded-full border-4 border-gray-300 transition-all duration-300"
                 style={{
-                  left: `calc(50% + ${pos.x}px)`,
-                  top: `calc(50% + ${pos.y}px)`,
-                  transform: `rotate(${pos.rotation}deg)`,
+                  width: VISUAL_RADIUS * 2,
+                  height: VISUAL_RADIUS * 2,
                 }}
-                onClick={() => {
-                  if (item.isKompsos) return;
-                  if (!isDragging) onRemoveItem(item.originalIndex);
-                }}
-              >
-                <div className={cn(
-                  "w-full h-full rounded-full flex items-center justify-center transition-all duration-300 filter drop-shadow-md",
-                  !item.isKompsos && "hover:drop-shadow-xl"
-                )}>
-                  <img
-                    src={item.image}
-                    alt={item.name}
-                    className="w-full h-full object-contain pointer-events-none"
-                  />
-                </div>
-                {!item.isKompsos && !isDragging && (
-                  <div
-                    className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-red-500 text-white opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center z-20 shadow-sm"
-                    style={{ transform: `rotate(${-pos.rotation}deg)` }}
-                  >
-                    <Minus className="w-3 h-3" />
-                  </div>
-                )}
-              </motion.div>
-            );
-          })}
-        </AnimatePresence>
+              />
 
-        {allDisplayItems.length === 1 && (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="text-center pt-16">
-              <p className="text-gray-400 text-sm">Add charms to the left</p>
-              <p className="text-gray-300 text-xs mt-1">Start customizing</p>
-            </div>
-          </div>
-        )}
+              <AnimatePresence mode="popLayout">
+                {allDisplayItems.map((item, index) => {
+                  // Calculate position based on fixed density
+                  // Index 0 (Kompsos) is at Math.PI / 2 (Bottom)
+                  const angle = Math.PI / 2 + (index * angleStep);
+
+                  const x = Math.cos(angle) * VISUAL_RADIUS;
+                  const y = Math.sin(angle) * VISUAL_RADIUS;
+                  const rotation = (angle * 180) / Math.PI + 90;
+
+                  const isDragging = draggedIndex === item.originalIndex && !item.isKompsos;
+
+                  return (
+                    <motion.div
+                      key={item.isKompsos ? "kompsos" : `${item.id}-${index}`}
+                      layoutId={item.isKompsos ? "kompsos" : undefined}
+                      initial={{ scale: 0, opacity: 0 }}
+                      animate={{
+                        scale: isDragging ? 1.2 : 1,
+                        opacity: 1,
+                        zIndex: isDragging ? 50 : 10
+                      }}
+                      exit={{ scale: 0, opacity: 0 }}
+                      whileHover={item.isKompsos ? {} : { scale: 1.1 }}
+                      drag={!item.isKompsos}
+                      dragConstraints={containerRef}
+                      dragElastic={0.1}
+                      dragMomentum={false}
+                      onDragStart={() => !item.isKompsos && setDraggedIndex(item.originalIndex)}
+                      onDragEnd={(e, info) => !item.isKompsos && handleDragEnd(e, info, item.originalIndex)}
+                      className={cn(
+                        "absolute w-16 h-16 -ml-8 -mt-8",
+                        !item.isKompsos && "cursor-grab active:cursor-grabbing"
+                      )}
+                      style={{
+                        left: `calc(50% + ${x}px)`,
+                        top: `calc(50% + ${y}px)`,
+                        transform: `rotate(${rotation}deg)`,
+                      }}
+                      onClick={() => {
+                        if (item.isKompsos) return;
+                        if (!isDragging) onRemoveItem(item.originalIndex);
+                      }}
+                    >
+                      <div className={cn(
+                        "w-full h-full rounded-full flex items-center justify-center transition-all duration-300 filter drop-shadow-md",
+                        !item.isKompsos && "hover:drop-shadow-xl"
+                      )}>
+                        <img
+                          src={item.image}
+                          alt={item.name}
+                          className="w-full h-full object-contain pointer-events-none"
+                        />
+                      </div>
+                      {!item.isKompsos && !isDragging && (
+                        <div
+                          className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-red-500 text-white opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center z-20 shadow-sm"
+                          style={{ transform: `rotate(${-rotation}deg)` }}
+                        >
+                          <Minus className="w-3 h-3" />
+                        </div>
+                      )}
+                    </motion.div>
+                  );
+                })}
+              </AnimatePresence>
+
+              {allDisplayItems.length === 1 && (
+                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                  <div className="text-center pt-8">
+                    <p className="text-gray-400 text-sm font-medium">Add charms to the left</p>
+                    <p className="text-gray-300 text-xs mt-1">Start customizing</p>
+                  </div>
+                </div>
+              )}
+            </>
+          );
+        })()}
       </motion.div>
 
       <div className="mt-6 text-center space-y-1">
