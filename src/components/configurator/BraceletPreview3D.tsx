@@ -1,4 +1,4 @@
-import { Suspense, useMemo } from "react";
+import { Suspense, useMemo, Component, ReactNode } from "react";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, useGLTF, Environment, Center, Html } from "@react-three/drei";
 import { Charm, Bead, WristSize } from "@/types/configurator";
@@ -11,35 +11,148 @@ interface BraceletPreview3DProps {
     maxSlots: number;
 }
 
+// Error boundary for catching 3D component errors
+interface ErrorBoundaryState {
+    hasError: boolean;
+}
+
+interface ErrorBoundaryProps {
+    children: ReactNode;
+    fallbackComponent: ReactNode;
+}
+
+class ModelErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
+    constructor(props: ErrorBoundaryProps) {
+        super(props);
+        this.state = { hasError: false };
+    }
+
+    static getDerivedStateFromError(): ErrorBoundaryState {
+        return { hasError: true };
+    }
+
+    componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+        console.error("3D Model Error:", error.message, errorInfo);
+    }
+
+    render() {
+        if (this.state.hasError) {
+            return this.props.fallbackComponent;
+        }
+        return this.props.children;
+    }
+}
+
+// Fallback sphere geometry when model fails to load
+function FallbackCharm({
+    position,
+    rotation,
+    color = "#d4a373"
+}: {
+    position: [number, number, number];
+    rotation: [number, number, number];
+    color?: string;
+}) {
+    return (
+        <mesh position={position} rotation={rotation}>
+            <sphereGeometry args={[0.2, 16, 16]} />
+            <meshStandardMaterial color={color} metalness={0.6} roughness={0.3} />
+        </mesh>
+    );
+}
+
+// Loading placeholder - small spinning indicator
+function LoadingPlaceholder({ position }: { position: [number, number, number] }) {
+    return (
+        <mesh position={position}>
+            <torusGeometry args={[0.1, 0.02, 8, 16]} />
+            <meshBasicMaterial color="#ffffff" opacity={0.5} transparent />
+        </mesh>
+    );
+}
+
+// Simple charm model component that uses useGLTF properly
 function CharmModel({
     modelPath,
     position,
-    rotation
+    rotation,
+    charmId
 }: {
     modelPath: string;
     position: [number, number, number];
     rotation: [number, number, number];
+    charmId: string;
 }) {
+    // useGLTF will throw a promise for Suspense to catch during loading
     const { scene } = useGLTF(modelPath);
 
     const clonedScene = useMemo(() => {
-        return scene.clone();
-    }, [scene]);
+        const cloned = scene.clone();
+
+        // Calculate bounding box for normalization
+        const box = new THREE.Box3().setFromObject(cloned);
+        const size = new THREE.Vector3();
+        box.getSize(size);
+        const maxDim = Math.max(size.x, size.y, size.z);
+
+        // Target size for charms on the bracelet (adjust as needed)
+        const targetSize = 0.5;
+        const scaleFactor = maxDim > 0 ? targetSize / maxDim : 1;
+        cloned.scale.setScalar(scaleFactor);
+
+        // Center the geometry
+        const center = new THREE.Vector3();
+        box.getCenter(center);
+        cloned.position.sub(center.multiplyScalar(scaleFactor));
+
+        console.log(`Loaded: ${charmId} (scale: ${scaleFactor.toFixed(2)}, size: ${maxDim.toFixed(2)})`);
+        return cloned;
+    }, [scene, charmId]);
 
     return (
         <primitive
             object={clonedScene}
             position={position}
             rotation={rotation}
-            scale={1.5}
         />
+    );
+}
+
+// Wrapped charm model with error boundary
+function SafeCharmModel({
+    modelPath,
+    position,
+    rotation,
+    charmId
+}: {
+    modelPath: string;
+    position: [number, number, number];
+    rotation: [number, number, number];
+    charmId: string;
+}) {
+    const fallback = <FallbackCharm position={position} rotation={rotation} color="#cc6b4a" />;
+    const loadingFallback = <LoadingPlaceholder position={position} />;
+
+    return (
+        <ModelErrorBoundary fallbackComponent={fallback}>
+            <Suspense fallback={loadingFallback}>
+                <CharmModel
+                    modelPath={modelPath}
+                    position={position}
+                    rotation={rotation}
+                    charmId={charmId}
+                />
+            </Suspense>
+        </ModelErrorBoundary>
     );
 }
 
 function LoadingFallback() {
     return (
         <Html center>
-            <div className="animate-pulse text-white text-sm">Loading...</div>
+            <div className="animate-pulse text-white text-sm bg-black/50 px-2 py-1 rounded">
+                Loading 3D Scene...
+            </div>
         </Html>
     );
 }
@@ -51,10 +164,11 @@ function BraceletRing({
     items: (Charm | Bead)[];
     maxSlots: number
 }) {
-    const allItems = [
+    // Combine Kompsos + user items
+    const allItems = useMemo(() => [
         { ...KOMPSOS_CHARM, isKompsos: true },
         ...items.map((item, i) => ({ ...item, isKompsos: false, originalIndex: i })),
-    ];
+    ], [items]);
 
     const totalPositions = (maxSlots || 12) + 1;
     const angleStep = (2 * Math.PI) / totalPositions;
@@ -63,7 +177,7 @@ function BraceletRing({
     // Create the bracelet ring geometry
     const ringGeometry = useMemo(() => {
         return new THREE.TorusGeometry(radius, 0.05, 16, 100);
-    }, [radius]);
+    }, []);
 
     return (
         <group>
@@ -75,20 +189,33 @@ function BraceletRing({
             {/* Charm Models */}
             {allItems.map((item, index) => {
                 const charm = item as Charm;
-                if (!charm.model3d) return null;
 
                 const angle = (index * angleStep) - Math.PI / 2;
                 const x = Math.cos(angle) * radius;
                 const z = Math.sin(angle) * radius;
+                const modelPosition: [number, number, number] = [x, 0, z];
+                const modelRotation: [number, number, number] = [0, -angle + Math.PI / 2, 0];
+
+                // If no 3D model path, show fallback sphere
+                if (!charm.model3d) {
+                    return (
+                        <FallbackCharm
+                            key={`${charm.id}-${index}-fallback`}
+                            position={modelPosition}
+                            rotation={modelRotation}
+                            color="#9e9e9e"
+                        />
+                    );
+                }
 
                 return (
-                    <Suspense fallback={<LoadingFallback />} key={`${charm.id}-${index}`}>
-                        <CharmModel
-                            modelPath={charm.model3d}
-                            position={[x, 0, z]}
-                            rotation={[0, -angle + Math.PI / 2, 0]}
-                        />
-                    </Suspense>
+                    <SafeCharmModel
+                        key={`${charm.id}-${index}`}
+                        modelPath={charm.model3d}
+                        position={modelPosition}
+                        rotation={modelRotation}
+                        charmId={charm.id}
+                    />
                 );
             })}
         </group>
@@ -97,7 +224,6 @@ function BraceletRing({
 
 export const BraceletPreview3D = ({
     items,
-    wristSize,
     maxSlots,
 }: BraceletPreview3DProps) => {
     return (
@@ -105,10 +231,22 @@ export const BraceletPreview3D = ({
             <Canvas
                 camera={{ position: [0, 3, 5], fov: 50 }}
                 style={{ width: "100%", height: "100%" }}
+                gl={{
+                    antialias: true,
+                    powerPreference: "high-performance",
+                    preserveDrawingBuffer: true
+                }}
             >
-                <ambientLight intensity={0.5} />
-                <spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} intensity={1} />
-                <pointLight position={[-10, -10, -10]} intensity={0.5} />
+                <ambientLight intensity={0.6} />
+                <spotLight
+                    position={[10, 10, 10]}
+                    angle={0.15}
+                    penumbra={1}
+                    intensity={1.2}
+                    castShadow
+                />
+                <pointLight position={[-10, -10, -10]} intensity={0.4} />
+                <directionalLight position={[0, 5, 5]} intensity={0.5} />
 
                 <Suspense fallback={<LoadingFallback />}>
                     <Center>
@@ -123,14 +261,14 @@ export const BraceletPreview3D = ({
                     minDistance={3}
                     maxDistance={10}
                     autoRotate
-                    autoRotateSpeed={1}
+                    autoRotateSpeed={0.5}
                 />
             </Canvas>
         </div>
     );
 };
 
-// Preload all charm models
+// Preload all charm models for better performance
 export const preloadAllModels = (items: (Charm | Bead)[]) => {
     items.forEach((item) => {
         const charm = item as Charm;

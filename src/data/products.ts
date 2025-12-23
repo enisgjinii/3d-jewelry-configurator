@@ -39,6 +39,7 @@ export const KOMPSOS_CHARM: Charm = {
   id: "kompsos-charm",
   name: "Kompsos",
   image: "/assets/images/kompsos_charm.png", // Placeholder path, waiting for actual image
+  model3d: "/models/Kompsos_Charm.glb", // 3D model for bracelet preview
   price: 0, // Included in base price
   category: "symbols",
 };
