@@ -281,6 +281,7 @@ export const ConfiguratorPage = ({ defaultView = "3d" }: ConfiguratorPageProps) 
               onRemoveItem={handleRemoveItem}
               maxItems={maxItems}
               totalSelected={totalItems}
+              is3DView={is3DView}
             />
           </motion.div>
         </div>

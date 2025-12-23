@@ -31,7 +31,7 @@ function CharmModel({
             object={clonedScene}
             position={position}
             rotation={rotation}
-            scale={0.3}
+            scale={1.5}
         />
     );
 }

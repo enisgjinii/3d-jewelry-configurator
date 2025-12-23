@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { Plus, Minus } from "lucide-react";
 import { useCurrency } from "@/contexts/CurrencyContext";
 
+
 interface ProductGridProps {
   type: "charms" | "beads";
   selectedItems: (Charm | Bead)[];
@@ -13,6 +14,7 @@ interface ProductGridProps {
   onRemoveItem: (item: Charm | Bead) => void;
   maxItems: number;
   totalSelected: number;
+  is3DView?: boolean;
 }
 
 export const ProductGrid = ({
@@ -22,6 +24,7 @@ export const ProductGrid = ({
   onRemoveItem,
   maxItems,
   totalSelected,
+  is3DView = false,
 }: ProductGridProps) => {
   const { formatPrice } = useCurrency();
   const [sortOption, setSortOption] = useState('price-asc');
@@ -31,15 +34,26 @@ export const ProductGrid = ({
   const items = type === "charms" ? charms : beads;
   const filters = type === "charms" ? categories : beadTypes;
 
-  const filteredItems =
-    activeFilter === "all"
-      ? items
-      : items.filter((item) => {
+  const filteredItems = useMemo(() => {
+    let result = items;
+
+    // Filter by category
+    if (activeFilter !== "all") {
+      result = result.filter((item) => {
         if (type === "charms") {
           return (item as Charm).category === activeFilter;
         }
         return (item as Bead).type === activeFilter;
       });
+    }
+
+    // Filter by 3D availability if in 3D view
+    if (is3DView) {
+      result = result.filter(item => !!(item as Charm).model3d);
+    }
+
+    return result;
+  }, [items, activeFilter, type, is3DView]);
 
   const sortedItems = useMemo(() => {
     const itemsCopy = [...filteredItems];
