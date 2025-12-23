@@ -3,10 +3,11 @@ import { motion } from "framer-motion";
 import { TabSelector } from "./TabSelector";
 import { ProductGrid } from "./ProductGrid";
 import { BraceletPreview } from "./BraceletPreview";
+import { BraceletPreview3D } from "./BraceletPreview3D";
 import { WristSizeSelector } from "./WristSizeSelector";
 import { Charm, Bead, WristSize } from "@/types/configurator";
 import { KOMPSOS_CHARM, BASE_PRICE } from "@/data/products";
-import { RotateCcw, ShoppingBag } from "lucide-react";
+import { RotateCcw, ShoppingBag, Box, Image as ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const DEFAULT_MAX_ITEMS = 12;
@@ -25,7 +26,8 @@ export const ConfiguratorPage = () => {
   const [selectedWristSize, setSelectedWristSize] = useState<WristSize | null>(
     null,
   );
-  const [loading, setLoading] = useState(false); // Assuming setLoading is defined elsewhere, adding it here for completeness
+  const [loading, setLoading] = useState(false);
+  const [is3DView, setIs3DView] = useState(false);
 
   const maxItems = selectedWristSize?.maxSlots || DEFAULT_MAX_ITEMS;
   const totalItems = selectedItems.length;
@@ -186,13 +188,45 @@ export const ConfiguratorPage = () => {
             className="order-1"
           >
             <div className="bg-white rounded-3xl p-4 md:p-6 shadow-xl sticky top-8">
-              <BraceletPreview
-                items={selectedItems}
-                wristSize={selectedWristSize}
-                onRemoveItem={handleRemoveByIndex}
-                onReorderItems={handleReorderItems}
-                maxSlots={maxItems}
-              />
+              {/* 3D/2D Toggle */}
+              <div className="flex justify-end mb-4">
+                <div className="flex bg-gray-100 rounded-lg p-1">
+                  <Button
+                    variant={is3DView ? "ghost" : "default"}
+                    size="sm"
+                    onClick={() => setIs3DView(false)}
+                    className={`flex items-center gap-1 ${!is3DView ? 'bg-[#1a1a4e] text-white' : ''}`}
+                  >
+                    <ImageIcon className="w-4 h-4" />
+                    2D
+                  </Button>
+                  <Button
+                    variant={is3DView ? "default" : "ghost"}
+                    size="sm"
+                    onClick={() => setIs3DView(true)}
+                    className={`flex items-center gap-1 ${is3DView ? 'bg-[#1a1a4e] text-white' : ''}`}
+                  >
+                    <Box className="w-4 h-4" />
+                    3D
+                  </Button>
+                </div>
+              </div>
+
+              {is3DView ? (
+                <BraceletPreview3D
+                  items={selectedItems}
+                  wristSize={selectedWristSize}
+                  maxSlots={maxItems}
+                />
+              ) : (
+                <BraceletPreview
+                  items={selectedItems}
+                  wristSize={selectedWristSize}
+                  onRemoveItem={handleRemoveByIndex}
+                  onReorderItems={handleReorderItems}
+                  maxSlots={maxItems}
+                />
+              )}
 
               {/* Wrist Size Selector */}
               <div className="mt-8 pt-6 border-t border-gray-100">

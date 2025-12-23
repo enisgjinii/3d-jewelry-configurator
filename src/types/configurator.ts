@@ -3,6 +3,7 @@ export interface Charm {
   shopifyVariantId?: string; // e.g. "gid://shopify/ProductVariant/..."
   name: string;
   image: string;
+  model3d?: string; // Path to GLB 3D model file
   price: number;
   category: "flowers" | "letters" | "symbols" | "gemstones" | "pendants";
   soldOut?: boolean;
