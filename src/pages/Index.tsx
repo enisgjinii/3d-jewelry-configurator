@@ -2,11 +2,14 @@ import { CurrencyProvider } from "@/contexts/CurrencyContext";
 import { ConfiguratorPage } from "@/components/configurator/ConfiguratorPage";
 
 
-const Index = () => {
+interface IndexProps {
+  defaultView?: "2d" | "3d";
+}
+
+const Index = ({ defaultView = "3d" }: IndexProps) => {
   return (
     <CurrencyProvider>
-      <ConfiguratorPage />
-
+      <ConfiguratorPage defaultView={defaultView} />
     </CurrencyProvider>
   );
 };

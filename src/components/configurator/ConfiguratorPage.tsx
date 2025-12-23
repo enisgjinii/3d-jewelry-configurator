@@ -18,16 +18,42 @@ import { createCheckoutSession } from "@/lib/shopify";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 
-export const ConfiguratorPage = () => {
+import { useNavigate, useLocation } from "react-router-dom";
+
+interface ConfiguratorPageProps {
+  defaultView?: "2d" | "3d";
+}
+
+export const ConfiguratorPage = ({ defaultView = "3d" }: ConfiguratorPageProps) => {
   const { formatPrice } = useCurrency();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  // Initialize state from location.state if available, otherwise defaults
   const [activeTab, setActiveTab] = useState<"charms" | "beads">("charms");
-  // Unified state for all items to support mixed reordering and proper sequence
-  const [selectedItems, setSelectedItems] = useState<(Charm | Bead)[]>([]);
+  const [selectedItems, setSelectedItems] = useState<(Charm | Bead)[]>(
+    location.state?.selectedItems || []
+  );
   const [selectedWristSize, setSelectedWristSize] = useState<WristSize | null>(
-    null,
+    location.state?.selectedWristSize || null
   );
   const [loading, setLoading] = useState(false);
-  const [is3DView, setIs3DView] = useState(false);
+
+  // Set initial view based on prop
+  const [is3DView, setIs3DView] = useState(defaultView === "3d");
+
+  const toggleView = (is3d: boolean) => {
+    setIs3DView(is3d);
+    // Navigate to the appropriate route while preserving state
+    const targetPath = is3d ? "/models" : "/design";
+    navigate(targetPath, {
+      state: {
+        selectedItems,
+        selectedWristSize
+      },
+      replace: true // Use replace to avoid cluttered history when toggling
+    });
+  };
 
   const maxItems = selectedWristSize?.maxSlots || DEFAULT_MAX_ITEMS;
   const totalItems = selectedItems.length;
@@ -192,9 +218,9 @@ export const ConfiguratorPage = () => {
               <div className="flex justify-end mb-4">
                 <div className="flex bg-gray-100 rounded-lg p-1">
                   <Button
-                    variant={is3DView ? "ghost" : "default"}
+                    variant={!is3DView ? "default" : "ghost"}
                     size="sm"
-                    onClick={() => setIs3DView(false)}
+                    onClick={() => toggleView(false)}
                     className={`flex items-center gap-1 ${!is3DView ? 'bg-[#1a1a4e] text-white' : ''}`}
                   >
                     <ImageIcon className="w-4 h-4" />
@@ -203,7 +229,7 @@ export const ConfiguratorPage = () => {
                   <Button
                     variant={is3DView ? "default" : "ghost"}
                     size="sm"
-                    onClick={() => setIs3DView(true)}
+                    onClick={() => toggleView(true)}
                     className={`flex items-center gap-1 ${is3DView ? 'bg-[#1a1a4e] text-white' : ''}`}
                   >
                     <Box className="w-4 h-4" />

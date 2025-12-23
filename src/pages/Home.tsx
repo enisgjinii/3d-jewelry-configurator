@@ -8,9 +8,14 @@ const Home = () => {
             <p className="text-xl mb-8 text-center max-w-md">
                 Explore our 3D Jewelry Configurator to customize your own unique pieces.
             </p>
-            <Link to="/models">
-                <Button size="lg">Configure Model</Button>
-            </Link>
+            <div className="flex gap-4">
+                <Link to="/design">
+                    <Button size="lg" variant="outline">2D Designer</Button>
+                </Link>
+                <Link to="/models">
+                    <Button size="lg">3D Configurator</Button>
+                </Link>
+            </div>
         </div>
     );
 };
