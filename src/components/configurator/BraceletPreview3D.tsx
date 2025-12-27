@@ -183,7 +183,7 @@ function BraceletRing({
 
     // Create the bracelet ring geometry
     const ringGeometry = useMemo(() => {
-        return new THREE.TorusGeometry(radius, 0.05, 16, 100);
+        return new THREE.TorusGeometry(radius, 0.02, 16, 100);
     }, []);
 
     return (
