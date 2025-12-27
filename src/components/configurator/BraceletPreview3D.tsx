@@ -71,19 +71,18 @@ function LoadingPlaceholder({ position }: { position: [number, number, number] }
     );
 }
 
-// Simple charm model component that uses useGLTF properly
+// Simple charm model component - charms face outward from the ring
 function CharmModel({
     modelPath,
     position,
-    rotation,
+    angle,
     charmId
 }: {
     modelPath: string;
     position: [number, number, number];
-    rotation: [number, number, number];
+    angle: number;
     charmId: string;
 }) {
-    // useGLTF will throw a promise for Suspense to catch during loading
     const { scene } = useGLTF(modelPath);
 
     const clonedScene = useMemo(() => {
@@ -95,7 +94,7 @@ function CharmModel({
         box.getSize(size);
         const maxDim = Math.max(size.x, size.y, size.z);
 
-        // Target size for charms on the bracelet (adjust as needed)
+        // Target size for charms on the bracelet
         const targetSize = 0.5;
         const scaleFactor = maxDim > 0 ? targetSize / maxDim : 1;
         cloned.scale.setScalar(scaleFactor);
@@ -105,9 +104,12 @@ function CharmModel({
         box.getCenter(center);
         cloned.position.sub(center.multiplyScalar(scaleFactor));
 
-        console.log(`Loaded: ${charmId} (scale: ${scaleFactor.toFixed(2)}, size: ${maxDim.toFixed(2)})`);
         return cloned;
     }, [scene, charmId]);
+
+    // Simple rotation: Y-axis rotation to face outward from ring center
+    // This was the original working rotation before the cord hole detection changes
+    const rotation: [number, number, number] = [0, -angle + Math.PI / 2, 0];
 
     return (
         <primitive
@@ -122,15 +124,17 @@ function CharmModel({
 function SafeCharmModel({
     modelPath,
     position,
-    rotation,
+    angle,
     charmId
 }: {
     modelPath: string;
     position: [number, number, number];
-    rotation: [number, number, number];
+    angle: number;
     charmId: string;
 }) {
-    const fallback = <FallbackCharm position={position} rotation={rotation} color="#cc6b4a" />;
+    // Fallback rotation for error/loading states
+    const fallbackRotation: [number, number, number] = [0, -angle + Math.PI / 2, 0];
+    const fallback = <FallbackCharm position={position} rotation={fallbackRotation} color="#cc6b4a" />;
     const loadingFallback = <LoadingPlaceholder position={position} />;
 
     return (
@@ -139,7 +143,7 @@ function SafeCharmModel({
                 <CharmModel
                     modelPath={modelPath}
                     position={position}
-                    rotation={rotation}
+                    angle={angle}
                     charmId={charmId}
                 />
             </Suspense>
@@ -170,9 +174,12 @@ function BraceletRing({
         ...items.map((item, i) => ({ ...item, isKompsos: false, originalIndex: i })),
     ], [items]);
 
-    const totalPositions = (maxSlots || 12) + 1;
-    const angleStep = (2 * Math.PI) / totalPositions;
+    // Fixed angle step for flush positioning - charms sit next to each other
+    // This creates a tighter spacing so charms hide the elastic cord
+    const charmAngularWidth = 0.28; // ~16 degrees per charm, adjust for charm size
     const radius = 2;
+    // Start angle: top-left of the bracelet (-135 degrees from top)
+    const startAngle = -Math.PI * 0.75;
 
     // Create the bracelet ring geometry
     const ringGeometry = useMemo(() => {
@@ -190,7 +197,9 @@ function BraceletRing({
             {allItems.map((item, index) => {
                 const charm = item as Charm;
 
-                const angle = (index * angleStep) - Math.PI / 2;
+                // Each charm is placed at startAngle + (index * charmAngularWidth)
+                // This creates flush positioning where charms sit next to each other
+                const angle = startAngle + (index * charmAngularWidth);
                 const x = Math.cos(angle) * radius;
                 const z = Math.sin(angle) * radius;
                 const modelPosition: [number, number, number] = [x, 0, z];
@@ -213,7 +222,7 @@ function BraceletRing({
                         key={`${charm.id}-${index}`}
                         modelPath={charm.model3d}
                         position={modelPosition}
-                        rotation={modelRotation}
+                        angle={angle}
                         charmId={charm.id}
                     />
                 );
