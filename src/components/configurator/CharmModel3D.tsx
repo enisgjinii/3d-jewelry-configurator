@@ -5,7 +5,7 @@ import { Charm } from "@/types/configurator";
 
 interface CharmModel3DProps {
     charm: Charm;
-    size?: number;
+    size?: number | string;
 }
 
 function Model({ modelPath }: { modelPath: string }) {
