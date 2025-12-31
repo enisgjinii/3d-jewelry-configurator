@@ -282,6 +282,7 @@ export const ConfiguratorPage = ({ defaultView = "3d" }: ConfiguratorPageProps) 
               maxItems={maxItems}
               totalSelected={totalItems}
               is3DView={is3DView}
+              selectedWristSize={selectedWristSize}
             />
           </motion.div>
         </div>

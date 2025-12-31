@@ -5,15 +5,12 @@ import {
   useState,
   ReactNode,
 } from "react";
-import { LocationPermissionDialog } from "@/components/configurator/LocationPermissionDialog";
 
 interface CurrencyContextType {
   currency: string;
   symbol: string;
   rate: number;
   isLoading: boolean;
-  hasPermission: boolean | null;
-  setPermission: (permission: boolean) => void;
   formatPrice: (priceInGBP: number) => string;
 }
 
@@ -41,31 +38,32 @@ export const CurrencyProvider = ({ children }: { children: ReactNode }) => {
   const [currency, setCurrency] = useState("GBP");
   const [rate, setRate] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
-  const [hasPermission, setHasPermission] = useState<boolean | null>(null);
 
   useEffect(() => {
     const initCurrency = async () => {
-      // Wait for permission
-      if (hasPermission === null) {
-        return;
-      }
-
-      // If denied, stay on GBP
-      if (hasPermission === false) {
-        setIsLoading(false);
-        return;
-      }
-
-      // If granted, detect location
       try {
-        console.log("Permission granted. Detecting location...");
+        console.log("Detecting currency automatically...");
         setIsLoading(true);
-        // 1. Detect User's Currency via IP
-        // Using ipapi.co as planned
+        
+        // Detect User's Currency via IP
         const ipRes = await fetch("https://ipapi.co/json/");
+        if (!ipRes.ok) {
+          throw new Error(`IP API request failed: ${ipRes.status}`);
+        }
+        
         const ipData = await ipRes.json();
         console.log("IP Data:", ipData);
-        const detectedCurrency = ipData.currency || "GBP";
+        
+        // Validate the response has currency field
+        if (!ipData.currency || typeof ipData.currency !== 'string') {
+          console.warn("Invalid currency data from IP API, using default GBP");
+          setCurrency("GBP");
+          setRate(1);
+          setIsLoading(false);
+          return;
+        }
+        
+        const detectedCurrency = ipData.currency.toUpperCase();
         console.log("Detected Currency:", detectedCurrency);
 
         if (detectedCurrency === "GBP") {
@@ -73,16 +71,33 @@ export const CurrencyProvider = ({ children }: { children: ReactNode }) => {
           return;
         }
 
-        // 2. Fetch Exchange Rate if not GBP
+        // Check if we support the detected currency
+        if (!CURRENCY_SYMBOLS[detectedCurrency]) {
+          console.warn(`Currency ${detectedCurrency} not supported, using default GBP`);
+          setCurrency("GBP");
+          setRate(1);
+          setIsLoading(false);
+          return;
+        }
+
+        // Fetch Exchange Rate if not GBP
         setCurrency(detectedCurrency);
         const exRes = await fetch(
           `https://api.exconvert.com/fetchOne?access_key=${EXCONVERT_API_KEY}&from=GBP&to=${detectedCurrency}`,
         );
+        
+        if (!exRes.ok) {
+          throw new Error(`Exchange API request failed: ${exRes.status}`);
+        }
+        
         const exData = await exRes.json();
         console.log("Exchange Data:", exData);
 
         if (exData.result && exData.result[detectedCurrency]) {
           setRate(exData.result[detectedCurrency]);
+        } else {
+          console.warn("Invalid exchange rate data, using default rate of 1");
+          setRate(1);
         }
       } catch (error) {
         console.error("Failed to initialize currency:", error);
@@ -95,17 +110,13 @@ export const CurrencyProvider = ({ children }: { children: ReactNode }) => {
     };
 
     initCurrency();
-  }, [hasPermission]);
+  }, []);
 
   const formatPrice = (priceInGBP: number) => {
     const converted = priceInGBP * rate;
     const symbol = CURRENCY_SYMBOLS[currency] || `${currency} `;
 
     return `${symbol}${converted.toFixed(2)}`;
-  };
-
-  const setPermission = (permission: boolean) => {
-    setHasPermission(permission);
   };
 
   return (
@@ -115,12 +126,9 @@ export const CurrencyProvider = ({ children }: { children: ReactNode }) => {
         symbol: CURRENCY_SYMBOLS[currency] || currency,
         rate,
         isLoading,
-        hasPermission,
-        setPermission,
         formatPrice,
       }}
     >
-      {hasPermission === null && <LocationPermissionDialog />}
       {children}
     </CurrencyContext.Provider>
   );

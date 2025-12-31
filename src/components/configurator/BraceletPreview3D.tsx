@@ -105,7 +105,7 @@ function CharmModel({
         cloned.position.sub(center.multiplyScalar(scaleFactor));
 
         return cloned;
-    }, [scene, charmId]);
+    }, [scene]);
 
     // Simple rotation: Y-axis rotation to face outward from ring center
     // This was the original working rotation before the cord hole detection changes

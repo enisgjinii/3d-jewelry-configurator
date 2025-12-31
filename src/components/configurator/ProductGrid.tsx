@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Charm, Bead } from "@/types/configurator";
+import { Charm, Bead, WristSize } from "@/types/configurator";
 import { charms, beads, categories, beadTypes } from "@/data/products";
 import { cn } from "@/lib/utils";
 import { Plus, Minus } from "lucide-react";
@@ -15,6 +15,7 @@ interface ProductGridProps {
   maxItems: number;
   totalSelected: number;
   is3DView?: boolean;
+  selectedWristSize: WristSize | null;
 }
 
 export const ProductGrid = ({
@@ -25,6 +26,7 @@ export const ProductGrid = ({
   maxItems,
   totalSelected,
   is3DView = false,
+  selectedWristSize,
 }: ProductGridProps) => {
   const { formatPrice } = useCurrency();
   const [sortOption, setSortOption] = useState('price-asc');
@@ -74,7 +76,7 @@ export const ProductGrid = ({
   const getSelectedCount = (item: Charm | Bead) =>
     selectedItems.filter((i) => i.id === item.id).length;
 
-  const canAdd = totalSelected < maxItems;
+  const canAdd = totalSelected < maxItems && selectedWristSize !== null;
 
   const getColorStyle = (color?: string) => {
     const colorMap: Record<string, string> = {
@@ -92,16 +94,28 @@ export const ProductGrid = ({
 
   return (
     <div className="space-y-4">
+      {/* Warning message if no wrist size selected */}
+      {selectedWristSize === null && (
+        <div className="bg-yellow-50 border-2 border-yellow-200 rounded-lg p-4 text-center">
+          <p className="text-yellow-800 font-medium">
+            Please select your wrist size first before adding charms or beads
+          </p>
+        </div>
+      )}
+      
       {/* Filter Tabs */}
       <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide justify-center">
         {filters.map((filter) => (
           <button
             key={filter.id}
-            onClick={() => setActiveFilter(filter.id)}
+            onClick={() => selectedWristSize !== null && setActiveFilter(filter.id)}
+            disabled={selectedWristSize === null}
             className={cn(
               "px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all duration-300",
               activeFilter === filter.id
                 ? "bg-[#1a1a4e] text-white"
+                : selectedWristSize === null
+                ? "bg-gray-100 text-gray-400 cursor-not-allowed"
                 : "bg-gray-100 text-gray-600 hover:bg-gray-200",
             )}
           >
@@ -112,37 +126,49 @@ export const ProductGrid = ({
       {/* Sort Options */}
       <div className="flex gap-2 justify-center mt-2">
         <button
-          onClick={() => setSortOption('price-asc')}
+          onClick={() => selectedWristSize !== null && setSortOption('price-asc')}
+          disabled={selectedWristSize === null}
           className={cn(
             "px-3 py-1 rounded text-sm",
-            sortOption === 'price-asc' ? "bg-[#1a1a4e] text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+            sortOption === 'price-asc' ? "bg-[#1a1a4e] text-white" : 
+            selectedWristSize === null ? "bg-gray-100 text-gray-400 cursor-not-allowed" : 
+            "bg-gray-100 text-gray-600 hover:bg-gray-200"
           )}
         >
           Price ↑
         </button>
         <button
-          onClick={() => setSortOption('price-desc')}
+          onClick={() => selectedWristSize !== null && setSortOption('price-desc')}
+          disabled={selectedWristSize === null}
           className={cn(
             "px-3 py-1 rounded text-sm",
-            sortOption === 'price-desc' ? "bg-[#1a1a4e] text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+            sortOption === 'price-desc' ? "bg-[#1a1a4e] text-white" : 
+            selectedWristSize === null ? "bg-gray-100 text-gray-400 cursor-not-allowed" : 
+            "bg-gray-100 text-gray-600 hover:bg-gray-200"
           )}
         >
           Price ↓
         </button>
         <button
-          onClick={() => setSortOption('name-asc')}
+          onClick={() => selectedWristSize !== null && setSortOption('name-asc')}
+          disabled={selectedWristSize === null}
           className={cn(
             "px-3 py-1 rounded text-sm",
-            sortOption === 'name-asc' ? "bg-[#1a1a4e] text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+            sortOption === 'name-asc' ? "bg-[#1a1a4e] text-white" : 
+            selectedWristSize === null ? "bg-gray-100 text-gray-400 cursor-not-allowed" : 
+            "bg-gray-100 text-gray-600 hover:bg-gray-200"
           )}
         >
           Name A‑Z
         </button>
         <button
-          onClick={() => setSortOption('name-desc')}
+          onClick={() => selectedWristSize !== null && setSortOption('name-desc')}
+          disabled={selectedWristSize === null}
           className={cn(
             "px-3 py-1 rounded text-sm",
-            sortOption === 'name-desc' ? "bg-[#1a1a4e] text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+            sortOption === 'name-desc' ? "bg-[#1a1a4e] text-white" : 
+            selectedWristSize === null ? "bg-gray-100 text-gray-400 cursor-not-allowed" : 
+            "bg-gray-100 text-gray-600 hover:bg-gray-200"
           )}
         >
           Name Z‑A
