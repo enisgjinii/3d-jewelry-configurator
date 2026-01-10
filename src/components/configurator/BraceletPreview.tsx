@@ -167,10 +167,7 @@ export const BraceletPreview = ({
 
   return (
     <div className="relative flex flex-col items-center justify-center py-8">
-      {/* Step Indicator */}
-      <div className="absolute top-4 left-4 text-2xl font-bold text-[#1a1a4e]">
-        1
-      </div>
+
 
       {/* Header */}
       <div className="text-center mb-4">
