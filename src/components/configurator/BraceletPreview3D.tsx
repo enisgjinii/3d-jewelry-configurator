@@ -76,12 +76,16 @@ function CharmModel({
     modelPath,
     position,
     angle,
-    charmId
+    charmId,
+    rotationOffset,
+    scaleMultiplier = 1
 }: {
     modelPath: string;
     position: [number, number, number];
     angle: number;
     charmId: string;
+    rotationOffset?: [number, number, number];
+    scaleMultiplier?: number;
 }) {
     const { scene } = useGLTF(modelPath);
 
@@ -94,8 +98,9 @@ function CharmModel({
         box.getSize(size);
         const maxDim = Math.max(size.x, size.y, size.z);
 
-        // Target size for charms on the bracelet
-        const targetSize = 0.5;
+        // Target size for charms on the bracelet - increased for better visibility
+        // Apply the per-charm scale multiplier
+        const targetSize = 0.6 * scaleMultiplier;
         const scaleFactor = maxDim > 0 ? targetSize / maxDim : 1;
         cloned.scale.setScalar(scaleFactor);
 
@@ -105,11 +110,16 @@ function CharmModel({
         cloned.position.sub(center.multiplyScalar(scaleFactor));
 
         return cloned;
-    }, [scene]);
+    }, [scene, scaleMultiplier]);
 
-    // Simple rotation: Y-axis rotation to face outward from ring center
-    // This was the original working rotation before the cord hole detection changes
-    const rotation: [number, number, number] = [0, -angle + Math.PI / 2, 0];
+    // Base rotation: Y-axis rotation to face outward from ring center
+    // Then apply per-charm rotation offset if provided
+    const baseRotation: [number, number, number] = [0, -angle + Math.PI / 2, 0];
+    const rotation: [number, number, number] = [
+        baseRotation[0] + (rotationOffset?.[0] || 0),
+        baseRotation[1] + (rotationOffset?.[1] || 0),
+        baseRotation[2] + (rotationOffset?.[2] || 0),
+    ];
 
     return (
         <primitive
@@ -125,12 +135,16 @@ function SafeCharmModel({
     modelPath,
     position,
     angle,
-    charmId
+    charmId,
+    rotationOffset,
+    scaleMultiplier
 }: {
     modelPath: string;
     position: [number, number, number];
     angle: number;
     charmId: string;
+    rotationOffset?: [number, number, number];
+    scaleMultiplier?: number;
 }) {
     // Fallback rotation for error/loading states
     const fallbackRotation: [number, number, number] = [0, -angle + Math.PI / 2, 0];
@@ -145,6 +159,8 @@ function SafeCharmModel({
                     position={position}
                     angle={angle}
                     charmId={charmId}
+                    rotationOffset={rotationOffset}
+                    scaleMultiplier={scaleMultiplier}
                 />
             </Suspense>
         </ModelErrorBoundary>
@@ -224,6 +240,8 @@ function BraceletRing({
                         position={modelPosition}
                         angle={angle}
                         charmId={charm.id}
+                        rotationOffset={charm.rotationOffset}
+                        scaleMultiplier={charm.scaleMultiplier}
                     />
                 );
             })}

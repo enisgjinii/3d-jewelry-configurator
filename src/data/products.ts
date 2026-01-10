@@ -180,6 +180,7 @@ export const charms: Charm[] = [
     model3d: "/models/Fixed/Hamsa_Eye_V2_Fixed.glb",
     price: 6,
     category: "symbols",
+    rotationOffset: [0, 0, Math.PI / 2], // 90° Z rotation for upright display
   },
   {
     id: "eye",
@@ -196,6 +197,7 @@ export const charms: Charm[] = [
     model3d: "/models/Fixed/Moon_v2_Fixed.glb",
     price: 6,
     category: "symbols",
+    scaleMultiplier: 1.2, // Slightly larger for better visibility
   },
   {
     id: "broken-heart",
@@ -220,6 +222,7 @@ export const charms: Charm[] = [
     model3d: "/models/Fixed/Hamsa_V2_Fixed.glb",
     price: 6,
     category: "symbols",
+    rotationOffset: [0, 0, Math.PI / 2], // 90° Z rotation for upright display
   },
   {
     id: "heart-5colors",
@@ -244,6 +247,7 @@ export const charms: Charm[] = [
     model3d: "/models/Fixed/Peace_v2_Fixed.glb",
     price: 6,
     category: "symbols",
+    scaleMultiplier: 1.2, // Larger for better visibility
   },
 
   // Smiles
@@ -280,6 +284,7 @@ export const charms: Charm[] = [
     model3d: "/models/Love_Wins.glb",
     price: 6,
     category: "pendants",
+    scaleMultiplier: 1.3, // Larger for text readability
   },
   {
     id: "more-life",
@@ -288,6 +293,7 @@ export const charms: Charm[] = [
     model3d: "/models/Fixed/More_Life_v2_Fixed.glb",
     price: 6,
     category: "pendants",
+    scaleMultiplier: 1.3, // Larger for text readability
   },
 ];
 

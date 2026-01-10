@@ -175,11 +175,6 @@ export const BraceletPreview = ({
           Do It Your Way
         </h2>
         <p className="text-lg font-bold text-[#1a1a4e]">3D Customizer</p>
-        <p className="text-xl font-bold text-[#1a1a4e]">{formatPrice(6)}</p>
-
-        <p className="text-xs text-blue-800 mt-1 font-medium bg-blue-50 inline-block px-2 py-1 rounded-full">
-          Kompsos charm included
-        </p>
 
         {wristSize && (
           <p className="text-sm text-gray-500 mt-1">
@@ -199,7 +194,7 @@ export const BraceletPreview = ({
         {(() => {
           // Fixed visual parameters for consistent look
           const VISUAL_RADIUS = 145; // Fixed radius for the bracelet
-          const CHARM_SPACING = 50;  // Fixed spacing so charms touch (adjust based on charm visual size e.g. 64px reduced by overlap)
+          const CHARM_SPACING = 22;  // Very tight spacing - charms overlap/touch like real bracelet
 
           // Calculate angle step based on arc length formula: s = r * theta => theta = s / r
           const angleStep = CHARM_SPACING / VISUAL_RADIUS;
@@ -245,7 +240,7 @@ export const BraceletPreview = ({
                       onDragStart={() => !item.isKompsos && setDraggedIndex(item.originalIndex)}
                       onDragEnd={(e, info) => !item.isKompsos && handleDragEnd(e, info, item.originalIndex)}
                       className={cn(
-                        "absolute w-16 h-16 -ml-8 -mt-8",
+                        "absolute w-20 h-20 -ml-10 -mt-10",
                         !item.isKompsos && "cursor-grab active:cursor-grabbing"
                       )}
                       style={{
