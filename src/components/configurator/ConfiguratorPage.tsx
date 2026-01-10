@@ -32,7 +32,7 @@ export const ConfiguratorPage = ({ defaultView = "3d" }: ConfiguratorPageProps) 
 
   // Initialize state from location.state if available, otherwise defaults
   const [activeTab, setActiveTab] = useState<"charms" | "beads">("charms");
-  const [isPriceCollapsed, setIsPriceCollapsed] = useState(false);
+  const [isPriceCollapsed, setIsPriceCollapsed] = useState(true);
   const [selectedItems, setSelectedItems] = useState<(Charm | Bead)[]>(
     location.state?.selectedItems || []
   );

@@ -218,7 +218,10 @@ function BraceletRing({
                 const angle = startAngle + (index * charmAngularWidth);
                 const x = Math.cos(angle) * radius;
                 const z = Math.sin(angle) * radius;
-                const modelPosition: [number, number, number] = [x, 0, z];
+                // Y position: slightly above band so the charm's hole sits ON the band
+                // Most charms have a hole in their center - this threads them through
+                const yOffset = 0.15; // Lift charms so band goes through their center hole
+                const modelPosition: [number, number, number] = [x, yOffset, z];
                 const modelRotation: [number, number, number] = [0, -angle + Math.PI / 2, 0];
 
                 // If no 3D model path, show fallback sphere
@@ -254,32 +257,37 @@ export const BraceletPreview3D = ({
     maxSlots,
 }: BraceletPreview3DProps) => {
     return (
-        <div className="w-full h-[400px] rounded-xl overflow-hidden bg-gradient-to-br from-slate-900 to-slate-800">
+        <div className="w-full h-[400px] rounded-xl overflow-hidden bg-white border border-gray-200">
             <Canvas
                 camera={{ position: [0, 3, 5], fov: 50 }}
-                style={{ width: "100%", height: "100%" }}
+                style={{ width: "100%", height: "100%", background: '#ffffff' }}
                 gl={{
                     antialias: true,
                     powerPreference: "high-performance",
                     preserveDrawingBuffer: true
                 }}
             >
-                <ambientLight intensity={0.6} />
+                {/* White background color */}
+                <color attach="background" args={['#ffffff']} />
+
+                {/* Brighter lighting for white background */}
+                <ambientLight intensity={0.8} />
                 <spotLight
                     position={[10, 10, 10]}
                     angle={0.15}
                     penumbra={1}
-                    intensity={1.2}
+                    intensity={1}
                     castShadow
                 />
-                <pointLight position={[-10, -10, -10]} intensity={0.4} />
-                <directionalLight position={[0, 5, 5]} intensity={0.5} />
+                <pointLight position={[-10, -10, -10]} intensity={0.3} />
+                <directionalLight position={[0, 5, 5]} intensity={0.6} />
+                <directionalLight position={[0, -5, 0]} intensity={0.3} />
 
                 <Suspense fallback={<LoadingFallback />}>
                     <Center>
                         <BraceletRing items={items} maxSlots={maxSlots} />
                     </Center>
-                    <Environment preset="city" />
+                    <Environment preset="apartment" />
                 </Suspense>
 
                 <OrbitControls

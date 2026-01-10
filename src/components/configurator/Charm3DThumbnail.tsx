@@ -1,65 +1,43 @@
-import { Suspense, useMemo, useRef, memo, createContext, useContext, useState, useEffect } from "react";
+import { Suspense, useMemo, useRef, memo, useState, useEffect } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useGLTF, Center, View, Environment, Preload, OrbitControls, Html, PerspectiveCamera } from "@react-three/drei";
+import { useGLTF, Center, View, Preload, PerspectiveCamera } from "@react-three/drei";
 import { Charm } from "@/types/configurator";
 import * as THREE from "three";
 
 // ============================================
-// VIEW-BASED 3D GRID WITH SHARED CANVAS
+// MOBILE-OPTIMIZED 3D THUMBNAILS
 // ============================================
+// - Uses static images on mobile for performance
+// - Uses View-based 3D on desktop with shared WebGL context
 
-// Camera Debug - shows position values you can copy
-function CameraDebug() {
-    const { camera } = useThree();
-    const [pos, setPos] = useState({ x: 0, y: 0, z: 0 });
-    const [rot, setRot] = useState({ x: 0, y: 0, z: 0 });
+// Hook to detect mobile devices
+function useIsMobile() {
+    const [isMobile, setIsMobile] = useState(true); // Default to mobile for SSR
 
-    useFrame(() => {
-        setPos({
-            x: Math.round(camera.position.x * 100) / 100,
-            y: Math.round(camera.position.y * 100) / 100,
-            z: Math.round(camera.position.z * 100) / 100
-        });
-        setRot({
-            x: Math.round(camera.rotation.x * 100) / 100,
-            y: Math.round(camera.rotation.y * 100) / 100,
-            z: Math.round(camera.rotation.z * 100) / 100
-        });
-    });
+    useEffect(() => {
+        const checkMobile = () => {
+            const width = window.innerWidth;
+            const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+            setIsMobile(width < 768 || isTouchDevice);
+        };
 
-    const copyValues = () => {
-        const text = `position: [${pos.x}, ${pos.y}, ${pos.z}], rotation: [${rot.x}, ${rot.y}, ${rot.z}]`;
-        navigator.clipboard.writeText(text);
-        alert('Copied: ' + text);
-    };
+        checkMobile();
+        window.addEventListener('resize', checkMobile);
+        return () => window.removeEventListener('resize', checkMobile);
+    }, []);
 
-    return (
-        <Html position={[0, -1.5, 0]} center>
-            <div
-                className="bg-black/80 text-white text-[10px] p-2 rounded cursor-pointer whitespace-nowrap"
-                onClick={copyValues}
-            >
-                <div>pos: [{pos.x}, {pos.y}, {pos.z}]</div>
-                <div>rot: [{rot.x}, {rot.y}, {rot.z}]</div>
-                <div className="text-green-400 text-center mt-1">Click to copy</div>
-            </div>
-        </Html>
-    );
+    return isMobile;
 }
 
 // Shared lighting component - bright lights for top-down view
 function CommonLighting() {
     return (
         <>
-            {/* Strong ambient for base illumination */}
             <ambientLight intensity={1.5} />
-            {/* Main light from above (matching camera direction) */}
             <directionalLight position={[0, 10, 0]} intensity={2} />
-            {/* Fill lights from sides */}
             <directionalLight position={[5, 5, 5]} intensity={1} />
             <directionalLight position={[-5, 5, 5]} intensity={1} />
             <directionalLight position={[0, 5, -5]} intensity={0.8} />
-            {/* Point light for extra brightness */}
             <pointLight position={[0, 3, 0]} intensity={1} />
         </>
     );
@@ -81,8 +59,14 @@ const CharmModel = memo(({ modelPath }: { modelPath: string }) => {
         const center = new THREE.Vector3();
         box.getCenter(center);
         cloned.position.sub(center.multiplyScalar(scale));
+
+        // Special offset for Clover model
+        if (modelPath.includes('Clover')) {
+            cloned.position.y -= 0.3; // Adjust Y to center properly
+        }
+
         return cloned;
-    }, [scene]);
+    }, [scene, modelPath]);
 
     useFrame((state) => {
         if (groupRef.current) {
@@ -114,7 +98,7 @@ function LoadingSpinner() {
 }
 
 // ============================================
-// 3D THUMBNAIL - Creates a View portal
+// 3D THUMBNAIL COMPONENT
 // ============================================
 interface Charm3DThumbnailProps {
     charm: Charm;
@@ -124,6 +108,7 @@ interface Charm3DThumbnailProps {
 export const Charm3DThumbnail = memo(({ charm, size = 80 }: Charm3DThumbnailProps) => {
     const trackRef = useRef<HTMLDivElement>(null!);
     const [isVisible, setIsVisible] = useState(false);
+    const isMobile = useIsMobile();
 
     // Track visibility for lazy loading
     useEffect(() => {
@@ -135,24 +120,33 @@ export const Charm3DThumbnail = memo(({ charm, size = 80 }: Charm3DThumbnailProp
         return () => observer.disconnect();
     }, []);
 
-    // Fallback to image if no 3D model
-    if (!charm.model3d) {
+    // MOBILE: Use static images for performance
+    if (isMobile || !charm.model3d) {
         return (
-            <div ref={trackRef} style={{ width: size, height: size }} className="mx-auto">
-                <img src={charm.image} alt={charm.name} className="w-full h-full object-contain" />
+            <div ref={trackRef} style={{ width: size, height: size }} className="mx-auto relative">
+                <img
+                    src={charm.image}
+                    alt={charm.name}
+                    className="w-full h-full object-contain"
+                    loading="lazy"
+                />
+                {charm.model3d && (
+                    <div className="absolute bottom-0.5 right-0.5 w-4 h-4 bg-indigo-600 rounded-full flex items-center justify-center">
+                        <span className="text-[7px] text-white font-bold">3D</span>
+                    </div>
+                )}
             </div>
         );
     }
 
+    // DESKTOP: Use 3D with View component
     return (
         <div
             ref={trackRef}
             style={{ width: size, height: size }}
             className="mx-auto relative bg-gradient-to-br from-slate-50 to-white rounded-lg border border-slate-200"
         >
-            {/* View component - renders into shared Canvas */}
             <View className="absolute inset-0">
-                {/* Camera positioned from top-down view */}
                 <PerspectiveCamera
                     makeDefault
                     position={[0, 3.32, 0]}
@@ -169,7 +163,6 @@ export const Charm3DThumbnail = memo(({ charm, size = 80 }: Charm3DThumbnailProp
                 </Suspense>
             </View>
 
-            {/* 3D badge */}
             <div className="absolute bottom-0.5 right-0.5 w-4 h-4 bg-indigo-600 rounded-full flex items-center justify-center z-10">
                 <span className="text-[7px] text-white font-bold">3D</span>
             </div>
@@ -182,21 +175,24 @@ Charm3DThumbnail.displayName = 'Charm3DThumbnail';
 // ============================================
 // SHARED CANVAS PROVIDER
 // ============================================
-// This MUST wrap the entire app to provide the shared WebGL context
-// All View components render into this single Canvas
-
 interface SharedCanvasProviderProps {
     children: React.ReactNode;
 }
 
 export const SharedCanvasProvider = ({ children }: SharedCanvasProviderProps) => {
     const containerRef = useRef<HTMLDivElement>(null!);
+    const isMobile = useIsMobile();
+
+    // On mobile, skip the Canvas entirely for maximum performance
+    if (isMobile) {
+        return <>{children}</>;
+    }
 
     return (
         <div ref={containerRef} className="relative w-full h-full">
             {children}
 
-            {/* Single shared Canvas - all Views render here */}
+            {/* Single shared Canvas - all Views render here (desktop only) */}
             <Canvas
                 className="!fixed !inset-0 pointer-events-none"
                 style={{
@@ -218,7 +214,6 @@ export const SharedCanvasProvider = ({ children }: SharedCanvasProviderProps) =>
                     powerPreference: 'high-performance'
                 }}
             >
-                {/* Render all View portals here */}
                 <View.Port />
                 <Preload all />
             </Canvas>
