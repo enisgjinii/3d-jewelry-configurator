@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { acceleratedRaycast, computeBoundsTree, disposeBoundsTree } from "three-mesh-bvh";
 
 /**
  * Metadata extracted from a 3D charm model
@@ -63,6 +64,16 @@ const AXES: AxisSpec[] = [
     { axis: new THREE.Vector3(0, 1, 0), axisIndex: 1, uIndex: 0, vIndex: 2 },
     { axis: new THREE.Vector3(0, 0, 1), axisIndex: 2, uIndex: 0, vIndex: 1 },
 ];
+
+// Enable BVH-accelerated raycasting (huge speedup for repeated ray tests)
+// Safe to apply globally in app runtime.
+(THREE.Mesh as any).prototype.raycast = acceleratedRaycast;
+
+type BVHGeometry = THREE.BufferGeometry & {
+    boundsTree?: unknown;
+    computeBoundsTree?: typeof computeBoundsTree;
+    disposeBoundsTree?: typeof disposeBoundsTree;
+};
 
 function lerp(a: number, b: number, t: number) {
     return a + (b - a) * t;
@@ -157,8 +168,17 @@ function detectThroughHole(scene: THREE.Object3D, box: THREE.Box3) {
     const size = box.getSize(new THREE.Vector3());
     const raycaster = new THREE.Raycaster();
 
-    // Grid resolution (trade-off: accuracy vs cost)
-    const grid = 33;
+    // Build BVHs once per geometry to accelerate raycasts
+    scene.traverse((obj) => {
+        if (!(obj instanceof THREE.Mesh)) return;
+        const geom = obj.geometry as BVHGeometry;
+        if (!geom) return;
+        if (!geom.boundsTree) {
+            geom.computeBoundsTree = computeBoundsTree;
+            geom.disposeBoundsTree = disposeBoundsTree;
+            geom.computeBoundsTree();
+        }
+    });
 
     let best: {
         axis: THREE.Vector3;
@@ -166,7 +186,7 @@ function detectThroughHole(scene: THREE.Object3D, box: THREE.Box3) {
         confidence: number;
     } | null = null;
 
-    for (const spec of AXES) {
+    const sampleAxis = (spec: AxisSpec, grid: number) => {
         const minU = box.min.getComponent(spec.uIndex);
         const maxU = box.max.getComponent(spec.uIndex);
         const minV = box.min.getComponent(spec.vIndex);
@@ -193,6 +213,7 @@ function detectThroughHole(scene: THREE.Object3D, box: THREE.Box3) {
                 const origin = p.clone().addScaledVector(spec.axis, -far);
                 raycaster.set(origin, spec.axis);
                 raycaster.far = far * 2;
+                (raycaster as any).firstHitOnly = true;
 
                 const hits = raycaster.intersectObject(scene, true);
                 const idx = j * grid + i;
@@ -207,8 +228,7 @@ function detectThroughHole(scene: THREE.Object3D, box: THREE.Box3) {
         }
 
         if (solidCount < grid * grid * 0.05) {
-            // projection too sparse; not useful
-            continue;
+            return null;
         }
 
         // Determine "inside" empty regions (holes) by excluding border-connected empty space
@@ -222,23 +242,17 @@ function detectThroughHole(scene: THREE.Object3D, box: THREE.Box3) {
             }
         }
 
-        if (insideCount < 6) {
-            continue;
-        }
+        if (insideCount < 6) return null;
 
         const region = findLargestInsideRegion(inside, grid, grid);
-        if (region.cellCount < 6) {
-            continue;
-        }
+        if (region.cellCount < 6) return null;
 
         const holeAreaRatio = region.cellCount / (grid * grid);
         const solidAreaRatio = solidCount / (grid * grid);
         const confidence = holeAreaRatio / Math.max(1e-6, solidAreaRatio);
 
         // Filter out degenerate cases: hole too tiny or too huge
-        if (holeAreaRatio < 0.002 || holeAreaRatio > 0.35) {
-            continue;
-        }
+        if (holeAreaRatio < 0.002 || holeAreaRatio > 0.35) return null;
 
         const uAt = lerp(minU, maxU, region.meanU / grid);
         const vAt = lerp(minV, maxV, region.meanV / grid);
@@ -248,16 +262,33 @@ function detectThroughHole(scene: THREE.Object3D, box: THREE.Box3) {
         holeCenter.setComponent(spec.uIndex, uAt);
         holeCenter.setComponent(spec.vIndex, vAt);
 
-        if (!best || confidence > best.confidence) {
-            best = {
-                axis: spec.axis.clone(),
-                center: holeCenter,
-                confidence,
-            };
+        return {
+            axis: spec.axis.clone(),
+            center: holeCenter,
+            confidence,
+        };
+    };
+
+    // Coarse-to-fine: cheap coarse scan over axes, then refine only best axis.
+    const coarseGrid = 17;
+    const fineGrid = 33;
+
+    let bestAxis: AxisSpec | null = null;
+    let bestCoarse: { axis: THREE.Vector3; center: THREE.Vector3; confidence: number } | null = null;
+
+    for (const spec of AXES) {
+        const candidate = sampleAxis(spec, coarseGrid);
+        if (!candidate) continue;
+        if (!bestCoarse || candidate.confidence > bestCoarse.confidence) {
+            bestCoarse = candidate;
+            bestAxis = spec;
         }
     }
 
-    return best;
+    if (!bestAxis || !bestCoarse) return null;
+
+    const refined = sampleAxis(bestAxis, fineGrid);
+    return refined ?? bestCoarse;
 }
 
 /**
@@ -297,13 +328,15 @@ export function analyzeModelGeometry(scene: THREE.Object3D): CharmModelMetadata 
         }
     });
 
-    // Geometric through-hole detection (raycast projection + enclosed-empty region)
-    // This finds the *axis* and *center* of a real tunnel-like hole (e.g. for elastic band).
-    const hole = detectThroughHole(scene, box);
-    if (hole && hole.confidence > 0.06) {
-        attachmentPoint = hole.center.clone().sub(center);
-        holeAxis = hole.axis.clone().normalize();
-        holeConfidence = hole.confidence;
+    // Geometric through-hole detection is expensive; only run when we *don't* have an explicit anchor.
+    if (!attachmentPoint) {
+        // This finds the *axis* and *center* of a real tunnel-like hole (e.g. for elastic band).
+        const hole = detectThroughHole(scene, box);
+        if (hole && hole.confidence > 0.06) {
+            attachmentPoint = hole.center.clone().sub(center);
+            holeAxis = hole.axis.clone().normalize();
+            holeConfidence = hole.confidence;
+        }
     }
 
     // Fallback: geometric center
