@@ -7,7 +7,7 @@ import { BraceletPreview3D } from "./BraceletPreview3D";
 import { WristSizeSelector } from "./WristSizeSelector";
 import { Charm, Bead, WristSize } from "@/types/configurator";
 import { KOMPSOS_CHARM, BASE_PRICE } from "@/data/products";
-import { RotateCcw, ShoppingBag, Box, Image as ImageIcon } from "lucide-react";
+import { RotateCcw, ShoppingBag, Box, Image as ImageIcon, ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const DEFAULT_MAX_ITEMS = 12;
@@ -32,6 +32,7 @@ export const ConfiguratorPage = ({ defaultView = "3d" }: ConfiguratorPageProps) 
 
   // Initialize state from location.state if available, otherwise defaults
   const [activeTab, setActiveTab] = useState<"charms" | "beads">("charms");
+  const [isPriceCollapsed, setIsPriceCollapsed] = useState(false);
   const [selectedItems, setSelectedItems] = useState<(Charm | Bead)[]>(
     location.state?.selectedItems || []
   );
@@ -323,53 +324,74 @@ export const ConfiguratorPage = ({ defaultView = "3d" }: ConfiguratorPageProps) 
             </div>
           </div>
 
-          {/* Desktop Price Summary */}
-          <div className="hidden lg:block fixed bottom-8 right-8 bg-white rounded-2xl shadow-2xl p-6 z-50 min-w-[300px]">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <p className="text-sm text-gray-500">Your Creation</p>
-                <p className="text-3xl font-bold text-[#1a1a4e]">
-                  {formatPrice(totalPrice)}
-                </p>
-              </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={handleReset}
-                className="text-gray-400 hover:text-gray-600"
-              >
-                <RotateCcw className="w-5 h-5" />
-              </Button>
-            </div>
-            <div className="space-y-1 text-sm text-gray-500 mb-4">
-              <p>Base: {formatPrice(BASE_PRICE)}</p>
-              {selectedItems.length > 0 && (
-                <p>
-                  Items ({selectedItems.length}): {formatPrice(totalPrice - BASE_PRICE)}
-                </p>
-              )}
-            </div>
+          {/* Desktop Price Summary - Collapsible */}
+          <div className={`hidden lg:block fixed bottom-8 right-8 bg-white rounded-2xl shadow-2xl z-50 transition-all duration-300 ${isPriceCollapsed ? 'p-3 min-w-[120px]' : 'p-6 min-w-[300px]'}`}>
+            {/* Collapse/Expand Toggle */}
             <Button
-              className="w-full bg-[#1a1a4e] hover:bg-[#2a2a6e] text-white"
-              size="lg"
-              disabled={!isComplete || loading}
-              onClick={handleCheckout}
+              variant="ghost"
+              size="sm"
+              onClick={() => setIsPriceCollapsed(!isPriceCollapsed)}
+              className="absolute -top-2 -left-2 w-8 h-8 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white p-0 shadow-lg"
             >
-              {loading ? (
-                <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-              ) : (
-                <ShoppingBag className="w-5 h-5 mr-2" />
-              )}
-              {loading
-                ? "Processing..."
-                : isComplete
-                  ? "Add to Cart"
-                  : "Complete Your Bracelet"}
+              {isPriceCollapsed ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
             </Button>
-            {!isComplete && (
-              <p className="text-xs text-gray-400 text-center mt-2">
-                Select a wrist size and fill your bracelet completely
-              </p>
+
+            {isPriceCollapsed ? (
+              /* Collapsed View */
+              <div className="text-center pt-2">
+                <p className="text-xl font-bold text-[#1a1a4e]">{formatPrice(totalPrice)}</p>
+                <p className="text-[10px] text-gray-400">Click to expand</p>
+              </div>
+            ) : (
+              /* Expanded View */
+              <>
+                <div className="flex items-center justify-between mb-4">
+                  <div>
+                    <p className="text-sm text-gray-500">Your Creation</p>
+                    <p className="text-3xl font-bold text-[#1a1a4e]">
+                      {formatPrice(totalPrice)}
+                    </p>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={handleReset}
+                    className="text-gray-400 hover:text-gray-600"
+                  >
+                    <RotateCcw className="w-5 h-5" />
+                  </Button>
+                </div>
+                <div className="space-y-1 text-sm text-gray-500 mb-4">
+                  <p>Base: {formatPrice(BASE_PRICE)}</p>
+                  {selectedItems.length > 0 && (
+                    <p>
+                      Items ({selectedItems.length}): {formatPrice(totalPrice - BASE_PRICE)}
+                    </p>
+                  )}
+                </div>
+                <Button
+                  className="w-full bg-[#1a1a4e] hover:bg-[#2a2a6e] text-white"
+                  size="lg"
+                  disabled={!isComplete || loading}
+                  onClick={handleCheckout}
+                >
+                  {loading ? (
+                    <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                  ) : (
+                    <ShoppingBag className="w-5 h-5 mr-2" />
+                  )}
+                  {loading
+                    ? "Processing..."
+                    : isComplete
+                      ? "Add to Cart"
+                      : "Complete Your Bracelet"}
+                </Button>
+                {!isComplete && (
+                  <p className="text-xs text-gray-400 text-center mt-2">
+                    Select a wrist size and fill your bracelet completely
+                  </p>
+                )}
+              </>
             )}
           </div>
         </main>
