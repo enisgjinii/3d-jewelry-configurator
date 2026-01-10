@@ -190,34 +190,51 @@ export const BraceletPreview = ({
         animate={{ scale: 1, opacity: 1 }}
         className="relative w-[320px] h-[320px] scale-[0.85] sm:scale-100 origin-center flex items-center justify-center"
       >
-        {/* Ring Visualization */}
+        {/* Ring Visualization - Advanced Slot-Based Positioning */}
         {(() => {
-          // Fixed visual parameters for consistent look
-          const VISUAL_RADIUS = 145; // Fixed radius for the bracelet
-          const CHARM_SPACING = 22;  // Very tight spacing - charms overlap/touch like real bracelet
+          // ============================================
+          // ADVANCED SLOT-BASED POSITIONING ALGORITHM
+          // ============================================
 
-          // Calculate angle step based on arc length formula: s = r * theta => theta = s / r
-          const angleStep = CHARM_SPACING / VISUAL_RADIUS;
+          // Visual parameters
+          const RING_RADIUS = 140; // Bracelet ring radius in pixels
+          const CHARM_SIZE = 56;   // Fixed charm size for consistency
+
+          // Calculate total slots based on wrist size
+          // Kompsos takes slot 0, user charms fill slots 1 to N
+          const totalSlots = (maxSlots || 12) + 1; // +1 for Kompsos
+
+          // Calculate angle step: divide full circle by total slots
+          const slotAngle = (2 * Math.PI) / totalSlots;
+
+          // Start angle: Kompsos at bottom (90° = PI/2)
+          // Charms fill clockwise which is "left to right" from user perspective
+          const START_ANGLE = Math.PI / 2;
 
           return (
             <>
+              {/* Bracelet Ring */}
               <div
                 className="absolute rounded-full border-4 border-gray-300 transition-all duration-300"
                 style={{
-                  width: VISUAL_RADIUS * 2,
-                  height: VISUAL_RADIUS * 2,
+                  width: RING_RADIUS * 2,
+                  height: RING_RADIUS * 2,
                 }}
               />
 
               <AnimatePresence mode="popLayout">
                 {allDisplayItems.map((item, index) => {
-                  // Calculate position based on fixed density
-                  // Index 0 (Kompsos) is at Math.PI / 2 (Bottom)
-                  const angle = Math.PI / 2 + (index * angleStep);
+                  // Calculate position using slot-based algorithm
+                  // Each charm is placed at its discrete slot position
+                  const angle = START_ANGLE + (index * slotAngle);
 
-                  const x = Math.cos(angle) * VISUAL_RADIUS;
-                  const y = Math.sin(angle) * VISUAL_RADIUS;
-                  const rotation = (angle * 180) / Math.PI + 90;
+                  // Convert polar to cartesian coordinates
+                  const x = Math.cos(angle) * RING_RADIUS;
+                  const y = Math.sin(angle) * RING_RADIUS;
+
+                  // Rotation to orient charm radially (facing outward)
+                  // No rotation keeps images upright, or use: (angle * 180 / PI) + 90
+                  const rotation = 0; // Keep images upright for readability
 
                   const isDragging = draggedIndex === item.originalIndex && !item.isKompsos;
 
@@ -240,12 +257,14 @@ export const BraceletPreview = ({
                       onDragStart={() => !item.isKompsos && setDraggedIndex(item.originalIndex)}
                       onDragEnd={(e, info) => !item.isKompsos && handleDragEnd(e, info, item.originalIndex)}
                       className={cn(
-                        "absolute w-20 h-20 -ml-10 -mt-10",
+                        "absolute flex items-center justify-center",
                         !item.isKompsos && "cursor-grab active:cursor-grabbing"
                       )}
                       style={{
-                        left: `calc(50% + ${x}px)`,
-                        top: `calc(50% + ${y}px)`,
+                        width: CHARM_SIZE,
+                        height: CHARM_SIZE,
+                        left: `calc(50% + ${x}px - ${CHARM_SIZE / 2}px)`,
+                        top: `calc(50% + ${y}px - ${CHARM_SIZE / 2}px)`,
                         transform: `rotate(${rotation}deg)`,
                       }}
                       onClick={() => {
@@ -254,18 +273,18 @@ export const BraceletPreview = ({
                       }}
                     >
                       <div className={cn(
-                        "w-full h-full rounded-full flex items-center justify-center transition-all duration-300 filter drop-shadow-md",
+                        "w-full h-full rounded-full flex items-center justify-center transition-all duration-300 filter drop-shadow-lg bg-white/50",
                         !item.isKompsos && "hover:drop-shadow-xl"
                       )}>
                         <img
                           src={item.image}
                           alt={item.name}
-                          className="w-full h-full object-contain pointer-events-none"
+                          className="w-full h-full object-contain pointer-events-none p-1"
                         />
                       </div>
                       {!item.isKompsos && !isDragging && (
                         <div
-                          className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-red-500 text-white opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center z-20 shadow-sm"
+                          className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-red-500 text-white opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center z-20 shadow-sm"
                           style={{ transform: `rotate(${-rotation}deg)` }}
                         >
                           <Minus className="w-3 h-3" />

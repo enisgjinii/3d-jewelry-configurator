@@ -19,6 +19,7 @@ import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 
 import { useNavigate, useLocation } from "react-router-dom";
+import { Preview3DProvider } from "./Charm3DThumbnail";
 
 interface ConfiguratorPageProps {
   defaultView?: "2d" | "3d";
@@ -203,177 +204,179 @@ export const ConfiguratorPage = ({ defaultView = "3d" }: ConfiguratorPageProps) 
   };
 
   return (
-    <div className="min-h-screen bg-[#f8f5f0]">
-      {/* Main Content */}
-      <main className="container mx-auto px-2 md:px-4 py-4 md:py-8">
-        <div className="grid lg:grid-cols-2 gap-8">
-          {/* Left Column - Bracelet Preview */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="order-1"
-          >
-            <div className="bg-white rounded-3xl p-4 md:p-6 shadow-xl sticky top-8">
-              {/* 3D/2D Toggle */}
-              <div className="flex justify-end mb-4">
-                <div className="flex bg-gray-100 rounded-lg p-1">
-                  <Button
-                    variant={!is3DView ? "default" : "ghost"}
-                    size="sm"
-                    onClick={() => toggleView(false)}
-                    className={`flex items-center gap-1 ${!is3DView ? 'bg-[#1a1a4e] text-white' : ''}`}
-                  >
-                    <ImageIcon className="w-4 h-4" />
-                    2D
-                  </Button>
-                  <Button
-                    variant={is3DView ? "default" : "ghost"}
-                    size="sm"
-                    onClick={() => toggleView(true)}
-                    className={`flex items-center gap-1 ${is3DView ? 'bg-[#1a1a4e] text-white' : ''}`}
-                  >
-                    <Box className="w-4 h-4" />
-                    3D
-                  </Button>
+    <Preview3DProvider>
+      <div className="min-h-screen bg-[#f8f5f0]">
+        {/* Main Content */}
+        <main className="container mx-auto px-2 md:px-4 py-4 md:py-8">
+          <div className="grid lg:grid-cols-2 gap-8">
+            {/* Left Column - Bracelet Preview */}
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              className="order-1"
+            >
+              <div className="bg-white rounded-3xl p-4 md:p-6 shadow-xl sticky top-8">
+                {/* 3D/2D Toggle */}
+                <div className="flex justify-end mb-4">
+                  <div className="flex bg-gray-100 rounded-lg p-1">
+                    <Button
+                      variant={!is3DView ? "default" : "ghost"}
+                      size="sm"
+                      onClick={() => toggleView(false)}
+                      className={`flex items-center gap-1 ${!is3DView ? 'bg-[#1a1a4e] text-white' : ''}`}
+                    >
+                      <ImageIcon className="w-4 h-4" />
+                      2D
+                    </Button>
+                    <Button
+                      variant={is3DView ? "default" : "ghost"}
+                      size="sm"
+                      onClick={() => toggleView(true)}
+                      className={`flex items-center gap-1 ${is3DView ? 'bg-[#1a1a4e] text-white' : ''}`}
+                    >
+                      <Box className="w-4 h-4" />
+                      3D
+                    </Button>
+                  </div>
+                </div>
+
+                {is3DView ? (
+                  <BraceletPreview3D
+                    items={selectedItems}
+                    wristSize={selectedWristSize}
+                    maxSlots={maxItems}
+                  />
+                ) : (
+                  <BraceletPreview
+                    items={selectedItems}
+                    wristSize={selectedWristSize}
+                    onRemoveItem={handleRemoveByIndex}
+                    onReorderItems={handleReorderItems}
+                    maxSlots={maxItems}
+                  />
+                )}
+
+                {/* Wrist Size Selector */}
+                <div className="mt-8 pt-6 border-t border-gray-100">
+                  <WristSizeSelector
+                    selected={selectedWristSize}
+                    onSelect={setSelectedWristSize}
+                  />
                 </div>
               </div>
+            </motion.div>
 
-              {is3DView ? (
-                <BraceletPreview3D
-                  items={selectedItems}
-                  wristSize={selectedWristSize}
-                  maxSlots={maxItems}
-                />
-              ) : (
-                <BraceletPreview
-                  items={selectedItems}
-                  wristSize={selectedWristSize}
-                  onRemoveItem={handleRemoveByIndex}
-                  onReorderItems={handleReorderItems}
-                  maxSlots={maxItems}
-                />
-              )}
+            {/* Right Column - Product Selection */}
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              className="order-2 space-y-6"
+            >
+              {/* Tab Selector */}
+              <TabSelector activeTab={activeTab} onTabChange={setActiveTab} />
 
-              {/* Wrist Size Selector */}
-              <div className="mt-8 pt-6 border-t border-gray-100">
-                <WristSizeSelector
-                  selected={selectedWristSize}
-                  onSelect={setSelectedWristSize}
-                />
+              {/* Product Grid */}
+              <ProductGrid
+                type={activeTab}
+                selectedItems={selectedItems}
+                onAddItem={handleAddItem}
+                onRemoveItem={handleRemoveItem}
+                maxItems={maxItems}
+                totalSelected={totalItems}
+                is3DView={is3DView}
+                selectedWristSize={selectedWristSize}
+              />
+            </motion.div>
+          </div>
+
+          {/* Fixed Bottom Bar - Mobile/Tablet */}
+          <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 shadow-lg z-50">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="text-sm text-gray-500">Total</p>
+                <p className="text-2xl font-bold text-[#1a1a4e]">
+                  {formatPrice(totalPrice)}
+                </p>
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={handleReset}
+                  className="shrink-0"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                </Button>
+                <Button
+                  className="bg-[#1a1a4e] hover:bg-[#2a2a6e] text-white px-8"
+                  disabled={!isComplete || loading}
+                  onClick={handleCheckout}
+                >
+                  {loading ? (
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  ) : (
+                    <ShoppingBag className="w-4 h-4 mr-2" />
+                  )}
+                  Add to Cart
+                </Button>
               </div>
             </div>
-          </motion.div>
+          </div>
 
-          {/* Right Column - Product Selection */}
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="order-2 space-y-6"
-          >
-            {/* Tab Selector */}
-            <TabSelector activeTab={activeTab} onTabChange={setActiveTab} />
-
-            {/* Product Grid */}
-            <ProductGrid
-              type={activeTab}
-              selectedItems={selectedItems}
-              onAddItem={handleAddItem}
-              onRemoveItem={handleRemoveItem}
-              maxItems={maxItems}
-              totalSelected={totalItems}
-              is3DView={is3DView}
-              selectedWristSize={selectedWristSize}
-            />
-          </motion.div>
-        </div>
-
-        {/* Fixed Bottom Bar - Mobile/Tablet */}
-        <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 shadow-lg z-50">
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <p className="text-sm text-gray-500">Total</p>
-              <p className="text-2xl font-bold text-[#1a1a4e]">
-                {formatPrice(totalPrice)}
-              </p>
-            </div>
-            <div className="flex gap-2">
+          {/* Desktop Price Summary */}
+          <div className="hidden lg:block fixed bottom-8 right-8 bg-white rounded-2xl shadow-2xl p-6 z-50 min-w-[300px]">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <p className="text-sm text-gray-500">Your Creation</p>
+                <p className="text-3xl font-bold text-[#1a1a4e]">
+                  {formatPrice(totalPrice)}
+                </p>
+              </div>
               <Button
-                variant="outline"
+                variant="ghost"
                 size="icon"
                 onClick={handleReset}
-                className="shrink-0"
+                className="text-gray-400 hover:text-gray-600"
               >
-                <RotateCcw className="w-4 h-4" />
-              </Button>
-              <Button
-                className="bg-[#1a1a4e] hover:bg-[#2a2a6e] text-white px-8"
-                disabled={!isComplete || loading}
-                onClick={handleCheckout}
-              >
-                {loading ? (
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                ) : (
-                  <ShoppingBag className="w-4 h-4 mr-2" />
-                )}
-                Add to Cart
+                <RotateCcw className="w-5 h-5" />
               </Button>
             </div>
-          </div>
-        </div>
-
-        {/* Desktop Price Summary */}
-        <div className="hidden lg:block fixed bottom-8 right-8 bg-white rounded-2xl shadow-2xl p-6 z-50 min-w-[300px]">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <p className="text-sm text-gray-500">Your Creation</p>
-              <p className="text-3xl font-bold text-[#1a1a4e]">
-                {formatPrice(totalPrice)}
-              </p>
+            <div className="space-y-1 text-sm text-gray-500 mb-4">
+              <p>Base: {formatPrice(BASE_PRICE)}</p>
+              {selectedItems.length > 0 && (
+                <p>
+                  Items ({selectedItems.length}): {formatPrice(totalPrice - BASE_PRICE)}
+                </p>
+              )}
             </div>
             <Button
-              variant="ghost"
-              size="icon"
-              onClick={handleReset}
-              className="text-gray-400 hover:text-gray-600"
+              className="w-full bg-[#1a1a4e] hover:bg-[#2a2a6e] text-white"
+              size="lg"
+              disabled={!isComplete || loading}
+              onClick={handleCheckout}
             >
-              <RotateCcw className="w-5 h-5" />
+              {loading ? (
+                <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+              ) : (
+                <ShoppingBag className="w-5 h-5 mr-2" />
+              )}
+              {loading
+                ? "Processing..."
+                : isComplete
+                  ? "Add to Cart"
+                  : "Complete Your Bracelet"}
             </Button>
-          </div>
-          <div className="space-y-1 text-sm text-gray-500 mb-4">
-            <p>Base: {formatPrice(BASE_PRICE)}</p>
-            {selectedItems.length > 0 && (
-              <p>
-                Items ({selectedItems.length}): {formatPrice(totalPrice - BASE_PRICE)}
+            {!isComplete && (
+              <p className="text-xs text-gray-400 text-center mt-2">
+                Select a wrist size and fill your bracelet completely
               </p>
             )}
           </div>
-          <Button
-            className="w-full bg-[#1a1a4e] hover:bg-[#2a2a6e] text-white"
-            size="lg"
-            disabled={!isComplete || loading}
-            onClick={handleCheckout}
-          >
-            {loading ? (
-              <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-            ) : (
-              <ShoppingBag className="w-5 h-5 mr-2" />
-            )}
-            {loading
-              ? "Processing..."
-              : isComplete
-                ? "Add to Cart"
-                : "Complete Your Bracelet"}
-          </Button>
-          {!isComplete && (
-            <p className="text-xs text-gray-400 text-center mt-2">
-              Select a wrist size and fill your bracelet completely
-            </p>
-          )}
-        </div>
-      </main>
+        </main>
 
-      {/* Add padding for fixed bottom bar on mobile */}
-      <div className="lg:hidden h-24" />
-    </div>
+        {/* Add padding for fixed bottom bar on mobile */}
+        <div className="lg:hidden h-24" />
+      </div>
+    </Preview3DProvider>
   );
 };

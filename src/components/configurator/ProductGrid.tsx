@@ -5,7 +5,7 @@ import { charms, beads, categories, beadTypes } from "@/data/products";
 import { cn } from "@/lib/utils";
 import { Plus, Minus } from "lucide-react";
 import { useCurrency } from "@/contexts/CurrencyContext";
-
+import { Charm3DThumbnail } from "./Charm3DThumbnail";
 
 interface ProductGridProps {
   type: "charms" | "beads";
@@ -102,7 +102,7 @@ export const ProductGrid = ({
           </p>
         </div>
       )}
-      
+
       {/* Filter Tabs */}
       <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide justify-center">
         {filters.map((filter) => (
@@ -115,8 +115,8 @@ export const ProductGrid = ({
               activeFilter === filter.id
                 ? "bg-[#1a1a4e] text-white"
                 : selectedWristSize === null
-                ? "bg-gray-100 text-gray-400 cursor-not-allowed"
-                : "bg-gray-100 text-gray-600 hover:bg-gray-200",
+                  ? "bg-gray-100 text-gray-400 cursor-not-allowed"
+                  : "bg-gray-100 text-gray-600 hover:bg-gray-200",
             )}
           >
             {filter.name}
@@ -130,9 +130,9 @@ export const ProductGrid = ({
           disabled={selectedWristSize === null}
           className={cn(
             "px-3 py-1 rounded text-sm",
-            sortOption === 'price-asc' ? "bg-[#1a1a4e] text-white" : 
-            selectedWristSize === null ? "bg-gray-100 text-gray-400 cursor-not-allowed" : 
-            "bg-gray-100 text-gray-600 hover:bg-gray-200"
+            sortOption === 'price-asc' ? "bg-[#1a1a4e] text-white" :
+              selectedWristSize === null ? "bg-gray-100 text-gray-400 cursor-not-allowed" :
+                "bg-gray-100 text-gray-600 hover:bg-gray-200"
           )}
         >
           Price ↑
@@ -142,9 +142,9 @@ export const ProductGrid = ({
           disabled={selectedWristSize === null}
           className={cn(
             "px-3 py-1 rounded text-sm",
-            sortOption === 'price-desc' ? "bg-[#1a1a4e] text-white" : 
-            selectedWristSize === null ? "bg-gray-100 text-gray-400 cursor-not-allowed" : 
-            "bg-gray-100 text-gray-600 hover:bg-gray-200"
+            sortOption === 'price-desc' ? "bg-[#1a1a4e] text-white" :
+              selectedWristSize === null ? "bg-gray-100 text-gray-400 cursor-not-allowed" :
+                "bg-gray-100 text-gray-600 hover:bg-gray-200"
           )}
         >
           Price ↓
@@ -154,9 +154,9 @@ export const ProductGrid = ({
           disabled={selectedWristSize === null}
           className={cn(
             "px-3 py-1 rounded text-sm",
-            sortOption === 'name-asc' ? "bg-[#1a1a4e] text-white" : 
-            selectedWristSize === null ? "bg-gray-100 text-gray-400 cursor-not-allowed" : 
-            "bg-gray-100 text-gray-600 hover:bg-gray-200"
+            sortOption === 'name-asc' ? "bg-[#1a1a4e] text-white" :
+              selectedWristSize === null ? "bg-gray-100 text-gray-400 cursor-not-allowed" :
+                "bg-gray-100 text-gray-600 hover:bg-gray-200"
           )}
         >
           Name A‑Z
@@ -166,15 +166,16 @@ export const ProductGrid = ({
           disabled={selectedWristSize === null}
           className={cn(
             "px-3 py-1 rounded text-sm",
-            sortOption === 'name-desc' ? "bg-[#1a1a4e] text-white" : 
-            selectedWristSize === null ? "bg-gray-100 text-gray-400 cursor-not-allowed" : 
-            "bg-gray-100 text-gray-600 hover:bg-gray-200"
+            sortOption === 'name-desc' ? "bg-[#1a1a4e] text-white" :
+              selectedWristSize === null ? "bg-gray-100 text-gray-400 cursor-not-allowed" :
+                "bg-gray-100 text-gray-600 hover:bg-gray-200"
           )}
         >
           Name Z‑A
         </button>
       </div>
-      {/* Product Grid */}
+
+      {/* Product Grid - Individual cards with 3D thumbnails */}
       <motion.div
         className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"
         layout
@@ -255,13 +256,17 @@ export const ProductGrid = ({
                     if (!isSoldOut && canAdd) onAddItem(item);
                   }}
                 >
-                  {/* Product Image */}
+                  {/* Product Image / 3D Model */}
                   <div className="flex items-center justify-center h-24 mb-3">
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      className="w-full h-full object-contain p-2"
-                    />
+                    {type === "charms" && (item as Charm).model3d ? (
+                      <Charm3DThumbnail charm={item as Charm} size={80} />
+                    ) : (
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        className="w-full h-full object-contain p-2"
+                      />
+                    )}
                   </div>
 
                   {/* Product Info */}
