@@ -1,9 +1,12 @@
-import { Suspense, useMemo, Component, ReactNode } from "react";
+import { Suspense, useMemo, Component, ReactNode, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, useGLTF, Environment, Center, Html } from "@react-three/drei";
 import { Charm, Bead, WristSize } from "@/types/configurator";
 import { KOMPSOS_CHARM } from "@/data/products";
+import { analyzeModelGeometry } from "@/utils/charmPlacement";
 import * as THREE from "three";
+
+const modelAnalysisCache = new Map<string, ReturnType<typeof analyzeModelGeometry>>();
 
 interface BraceletPreview3DProps {
     items: (Charm | Bead)[];
@@ -71,7 +74,8 @@ function LoadingPlaceholder({ position }: { position: [number, number, number] }
     );
 }
 
-// Simple charm model component - charms face outward from the ring
+// Advanced charm model component with auto-centering for band threading
+// Uses bounding box calculations to ensure band passes through charm's center hole
 function CharmModel({
     modelPath,
     position,
@@ -89,43 +93,69 @@ function CharmModel({
 }) {
     const { scene } = useGLTF(modelPath);
 
-    const clonedScene = useMemo(() => {
-        const cloned = scene.clone();
+    const metadata = useMemo(() => {
+        const cached = modelAnalysisCache.get(modelPath);
+        if (cached) return cached;
+        const computed = analyzeModelGeometry(scene);
+        modelAnalysisCache.set(modelPath, computed);
+        return computed;
+    }, [modelPath, scene]);
 
-        // Calculate bounding box for normalization
-        const box = new THREE.Box3().setFromObject(cloned);
-        const size = new THREE.Vector3();
-        box.getSize(size);
-        const maxDim = Math.max(size.x, size.y, size.z);
+    // Calculate proper positioning using bounding box
+    const { clonedScene, holeAxis } = useMemo(() => {
+        const cloned = scene.clone(true);
 
-        // Target size for charms on the bracelet - increased for better visibility
-        // Apply the per-charm scale multiplier
-        const targetSize = 0.6 * scaleMultiplier;
-        const scaleFactor = maxDim > 0 ? targetSize / maxDim : 1;
+        const scaleFactor = (metadata?.optimalScale || 1) * scaleMultiplier;
+
+        cloned.traverse((child: any) => {
+            if (child.isMesh) {
+                child.castShadow = true;
+                child.receiveShadow = true;
+                child.material = child.material?.clone?.() ?? child.material;
+            }
+        });
         cloned.scale.setScalar(scaleFactor);
 
-        // Center the geometry
-        const center = new THREE.Vector3();
-        box.getCenter(center);
-        cloned.position.sub(center.multiplyScalar(scaleFactor));
+        // Center by bounding box center
+        const scaledBox = new THREE.Box3().setFromObject(cloned);
+        const scaledCenter = new THREE.Vector3();
+        scaledBox.getCenter(scaledCenter);
+        cloned.position.sub(scaledCenter);
 
-        return cloned;
-    }, [scene, scaleMultiplier]);
+        // Shift model so the detected hole center becomes the local origin.
+        // This guarantees the elastic band (placed at the charm position) passes through the hole.
+        if (metadata?.attachmentPoint) {
+            const holeCenter = metadata.attachmentPoint.clone().multiplyScalar(scaleFactor);
+            cloned.position.sub(holeCenter);
+        }
 
-    // Base rotation: Y-axis rotation to face outward from ring center
-    // Then apply per-charm rotation offset if provided
-    const baseRotation: [number, number, number] = [0, -angle + Math.PI / 2, 0];
-    const rotation: [number, number, number] = [
-        baseRotation[0] + (rotationOffset?.[0] || 0),
-        baseRotation[1] + (rotationOffset?.[1] || 0),
-        baseRotation[2] + (rotationOffset?.[2] || 0),
-    ];
+        return {
+            clonedScene: cloned,
+            holeAxis: (metadata?.holeAxis ?? new THREE.Vector3(1, 0, 0)).clone().normalize(),
+        };
+    }, [scene, metadata, scaleMultiplier]);
+
+    // Base rotation: face outward (same behavior as before)
+    const baseEuler = new THREE.Euler(
+        0 + (rotationOffset?.[0] || 0),
+        -angle + Math.PI / 2 + (rotationOffset?.[1] || 0),
+        0 + (rotationOffset?.[2] || 0),
+        "XYZ"
+    );
+    const qBase = new THREE.Quaternion().setFromEuler(baseEuler);
+
+    // Align detected hole axis to the bracelet tangent direction at this angle.
+    // Bracelet circle: x=cos(a)*r, z=sin(a)*r -> tangent is (-sin(a), 0, cos(a))
+    const tangent = new THREE.Vector3(-Math.sin(angle), 0, Math.cos(angle)).normalize();
+    const holeAxisAfterBase = holeAxis.clone().applyQuaternion(qBase).normalize();
+    const qAlign = new THREE.Quaternion().setFromUnitVectors(holeAxisAfterBase, tangent);
+    const finalQuaternion = qAlign.multiply(qBase);
 
     return (
         <primitive
             object={clonedScene}
             position={position}
-            rotation={rotation}
+            quaternion={finalQuaternion}
         />
     );
 }
@@ -218,9 +248,9 @@ function BraceletRing({
                 const angle = startAngle + (index * charmAngularWidth);
                 const x = Math.cos(angle) * radius;
                 const z = Math.sin(angle) * radius;
-                // Y position: slightly above band so the charm's hole sits ON the band
-                // Most charms have a hole in their center - this threads them through
-                const yOffset = 0.15; // Lift charms so band goes through their center hole
+                // Y position: negative offset to DROP charms so the band passes
+                // through their detected HOLE center (we shift the model origin to the hole)
+                const yOffset = 0;
                 const modelPosition: [number, number, number] = [x, yOffset, z];
                 const modelRotation: [number, number, number] = [0, -angle + Math.PI / 2, 0];
 
@@ -256,10 +286,30 @@ export const BraceletPreview3D = ({
     items,
     maxSlots,
 }: BraceletPreview3DProps) => {
+    const [isAutoRotate, setIsAutoRotate] = useState(true);
+
     return (
-        <div className="w-full h-[400px] rounded-xl overflow-hidden bg-white border border-gray-200">
+        <div className="w-full h-[400px] rounded-xl overflow-hidden bg-white border border-gray-200 relative">
+            {/* Auto-rotate toggle button */}
+            <button
+                onClick={() => setIsAutoRotate(!isAutoRotate)}
+                className="absolute top-3 right-3 z-10 bg-white/90 hover:bg-white px-3 py-1.5 rounded-full text-xs font-medium text-gray-700 shadow-md border border-gray-200 flex items-center gap-1.5 transition-all"
+            >
+                {isAutoRotate ? (
+                    <>
+                        <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                        Auto Rotate
+                    </>
+                ) : (
+                    <>
+                        <span className="w-2 h-2 bg-gray-400 rounded-full"></span>
+                        Paused
+                    </>
+                )}
+            </button>
+
             <Canvas
-                camera={{ position: [0, 3, 5], fov: 50 }}
+                camera={{ position: [0, 4, 6], fov: 45 }}
                 style={{ width: "100%", height: "100%", background: '#ffffff' }}
                 gl={{
                     antialias: true,
@@ -295,7 +345,7 @@ export const BraceletPreview3D = ({
                     enablePan={false}
                     minDistance={3}
                     maxDistance={10}
-                    autoRotate
+                    autoRotate={isAutoRotate}
                     autoRotateSpeed={0.5}
                 />
             </Canvas>

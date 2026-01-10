@@ -10,6 +10,10 @@ export interface CharmModelMetadata {
     centerOffset: THREE.Vector3;
     /** Attachment point for connecting to bracelet (if detected) */
     attachmentPoint: THREE.Vector3 | null;
+    /** Detected hole axis direction (model/world space) */
+    holeAxis: THREE.Vector3 | null;
+    /** Confidence score for detected hole */
+    holeConfidence: number;
     /** Optimal scale factor to normalize the model */
     optimalScale: number;
     /** Arc width this charm needs on the bracelet */
@@ -47,6 +51,215 @@ const ATTACHMENT_PATTERNS = [
     "loop",
 ];
 
+type AxisSpec = {
+    axis: THREE.Vector3;
+    axisIndex: 0 | 1 | 2;
+    uIndex: 0 | 1 | 2;
+    vIndex: 0 | 1 | 2;
+};
+
+const AXES: AxisSpec[] = [
+    { axis: new THREE.Vector3(1, 0, 0), axisIndex: 0, uIndex: 1, vIndex: 2 },
+    { axis: new THREE.Vector3(0, 1, 0), axisIndex: 1, uIndex: 0, vIndex: 2 },
+    { axis: new THREE.Vector3(0, 0, 1), axisIndex: 2, uIndex: 0, vIndex: 1 },
+];
+
+function lerp(a: number, b: number, t: number) {
+    return a + (b - a) * t;
+}
+
+function floodFillOutside(empty: Uint8Array, width: number, height: number): Uint8Array {
+    // empty=1 means empty, 0 means solid
+    const outside = new Uint8Array(width * height);
+    const queue: number[] = [];
+    const push = (x: number, y: number) => {
+        const idx = y * width + x;
+        if (outside[idx] || !empty[idx]) return;
+        outside[idx] = 1;
+        queue.push(idx);
+    };
+
+    for (let x = 0; x < width; x++) {
+        push(x, 0);
+        push(x, height - 1);
+    }
+    for (let y = 0; y < height; y++) {
+        push(0, y);
+        push(width - 1, y);
+    }
+
+    while (queue.length) {
+        const idx = queue.pop()!;
+        const x = idx % width;
+        const y = (idx / width) | 0;
+        if (x > 0) push(x - 1, y);
+        if (x < width - 1) push(x + 1, y);
+        if (y > 0) push(x, y - 1);
+        if (y < height - 1) push(x, y + 1);
+    }
+
+    return outside;
+}
+
+function findLargestInsideRegion(inside: Uint8Array, width: number, height: number) {
+    // inside=1 means candidate inside-hole empty cell
+    const visited = new Uint8Array(width * height);
+    let bestCount = 0;
+    let bestSumU = 0;
+    let bestSumV = 0;
+
+    const queue: number[] = [];
+    const push = (idx: number) => {
+        if (visited[idx] || !inside[idx]) return;
+        visited[idx] = 1;
+        queue.push(idx);
+    };
+
+    for (let start = 0; start < inside.length; start++) {
+        if (!inside[start] || visited[start]) continue;
+
+        let count = 0;
+        let sumU = 0;
+        let sumV = 0;
+
+        push(start);
+        while (queue.length) {
+            const idx = queue.pop()!;
+            const x = idx % width;
+            const y = (idx / width) | 0;
+
+            count++;
+            sumU += x + 0.5;
+            sumV += y + 0.5;
+
+            if (x > 0) push(idx - 1);
+            if (x < width - 1) push(idx + 1);
+            if (y > 0) push(idx - width);
+            if (y < height - 1) push(idx + width);
+        }
+
+        if (count > bestCount) {
+            bestCount = count;
+            bestSumU = sumU;
+            bestSumV = sumV;
+        }
+    }
+
+    return {
+        cellCount: bestCount,
+        meanU: bestCount > 0 ? bestSumU / bestCount : 0,
+        meanV: bestCount > 0 ? bestSumV / bestCount : 0,
+    };
+}
+
+function detectThroughHole(scene: THREE.Object3D, box: THREE.Box3) {
+    const center = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    const raycaster = new THREE.Raycaster();
+
+    // Grid resolution (trade-off: accuracy vs cost)
+    const grid = 33;
+
+    let best: {
+        axis: THREE.Vector3;
+        center: THREE.Vector3;
+        confidence: number;
+    } | null = null;
+
+    for (const spec of AXES) {
+        const minU = box.min.getComponent(spec.uIndex);
+        const maxU = box.max.getComponent(spec.uIndex);
+        const minV = box.min.getComponent(spec.vIndex);
+        const maxV = box.max.getComponent(spec.vIndex);
+        const axisCoord = center.getComponent(spec.axisIndex);
+        const far = size.getComponent(spec.axisIndex) * 3 + 1e-3;
+
+        const solid = new Uint8Array(grid * grid);
+        const empty = new Uint8Array(grid * grid);
+
+        let solidCount = 0;
+
+        // First pass: projection occupancy via raycast along axis
+        for (let j = 0; j < grid; j++) {
+            const v = lerp(minV, maxV, (j + 0.5) / grid);
+            for (let i = 0; i < grid; i++) {
+                const u = lerp(minU, maxU, (i + 0.5) / grid);
+
+                const p = new THREE.Vector3();
+                p.setComponent(spec.axisIndex, axisCoord);
+                p.setComponent(spec.uIndex, u);
+                p.setComponent(spec.vIndex, v);
+
+                const origin = p.clone().addScaledVector(spec.axis, -far);
+                raycaster.set(origin, spec.axis);
+                raycaster.far = far * 2;
+
+                const hits = raycaster.intersectObject(scene, true);
+                const idx = j * grid + i;
+
+                if (hits.length > 0) {
+                    solid[idx] = 1;
+                    solidCount++;
+                } else {
+                    empty[idx] = 1;
+                }
+            }
+        }
+
+        if (solidCount < grid * grid * 0.05) {
+            // projection too sparse; not useful
+            continue;
+        }
+
+        // Determine "inside" empty regions (holes) by excluding border-connected empty space
+        const outside = floodFillOutside(empty, grid, grid);
+        const inside = new Uint8Array(grid * grid);
+        let insideCount = 0;
+        for (let k = 0; k < inside.length; k++) {
+            if (empty[k] && !outside[k]) {
+                inside[k] = 1;
+                insideCount++;
+            }
+        }
+
+        if (insideCount < 6) {
+            continue;
+        }
+
+        const region = findLargestInsideRegion(inside, grid, grid);
+        if (region.cellCount < 6) {
+            continue;
+        }
+
+        const holeAreaRatio = region.cellCount / (grid * grid);
+        const solidAreaRatio = solidCount / (grid * grid);
+        const confidence = holeAreaRatio / Math.max(1e-6, solidAreaRatio);
+
+        // Filter out degenerate cases: hole too tiny or too huge
+        if (holeAreaRatio < 0.002 || holeAreaRatio > 0.35) {
+            continue;
+        }
+
+        const uAt = lerp(minU, maxU, region.meanU / grid);
+        const vAt = lerp(minV, maxV, region.meanV / grid);
+
+        const holeCenter = new THREE.Vector3();
+        holeCenter.setComponent(spec.axisIndex, axisCoord);
+        holeCenter.setComponent(spec.uIndex, uAt);
+        holeCenter.setComponent(spec.vIndex, vAt);
+
+        if (!best || confidence > best.confidence) {
+            best = {
+                axis: spec.axis.clone(),
+                center: holeCenter,
+                confidence,
+            };
+        }
+    }
+
+    return best;
+}
+
 /**
  * Analyze a loaded GLB scene to extract charm metadata
  */
@@ -62,18 +275,21 @@ export function analyzeModelGeometry(scene: THREE.Object3D): CharmModelMetadata 
     const maxDim = Math.max(size.x, size.y, size.z);
     const optimalScale = maxDim > 0 ? TARGET_CHARM_SIZE / maxDim : 1;
 
-    // Detect attachment point by searching for named meshes
+    // Detect attachment point by searching for named meshes first
     let attachmentPoint: THREE.Vector3 | null = null;
+    let holeAxis: THREE.Vector3 | null = null;
+    let holeConfidence = 0;
+    scene.updateMatrixWorld(true);
+
     scene.traverse((child) => {
-        if (attachmentPoint) return; // Already found
+        if (attachmentPoint) return;
 
         if (child instanceof THREE.Mesh || child instanceof THREE.Object3D) {
             const name = child.name.toLowerCase();
             for (const pattern of ATTACHMENT_PATTERNS) {
                 if (name.includes(pattern)) {
-                    // Use the position of this mesh as the attachment point
                     const worldPos = new THREE.Vector3();
-                    child.getWorldPosition(worldPos);
+                    (child as THREE.Object3D).getWorldPosition(worldPos);
                     attachmentPoint = worldPos.sub(center);
                     break;
                 }
@@ -81,9 +297,18 @@ export function analyzeModelGeometry(scene: THREE.Object3D): CharmModelMetadata 
         }
     });
 
-    // If no attachment point found, use bottom center of bounding box
+    // Geometric through-hole detection (raycast projection + enclosed-empty region)
+    // This finds the *axis* and *center* of a real tunnel-like hole (e.g. for elastic band).
+    const hole = detectThroughHole(scene, box);
+    if (hole && hole.confidence > 0.06) {
+        attachmentPoint = hole.center.clone().sub(center);
+        holeAxis = hole.axis.clone().normalize();
+        holeConfidence = hole.confidence;
+    }
+
+    // Fallback: geometric center
     if (!attachmentPoint) {
-        attachmentPoint = new THREE.Vector3(0, -size.y / 2, 0);
+        attachmentPoint = new THREE.Vector3(0, 0, 0);
     }
 
     // Calculate arc width (use the wider of width or depth for radial placement)
@@ -93,6 +318,8 @@ export function analyzeModelGeometry(scene: THREE.Object3D): CharmModelMetadata 
         boundingBox: { width: size.x, height: size.y, depth: size.z },
         centerOffset: center,
         attachmentPoint,
+        holeAxis,
+        holeConfidence,
         optimalScale,
         arcWidth,
     };
