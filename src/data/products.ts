@@ -6,32 +6,28 @@ export const threadSizes: ThreadSize[] = [
     name: "Petite",
     diameter: "15cm",
     price: 25,
-    image:
-      "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=200&h=200&fit=crop",
+    image: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=200&h=200&fit=crop",
   },
   {
     id: "s",
     name: "Small",
     diameter: "17cm",
     price: 28,
-    image:
-      "https://images.unsplash.com/photo-1573408301185-9146fe634ad0?w=200&h=200&fit=crop",
+    image: "https://images.unsplash.com/photo-1573408301185-9146fe634ad0?w=200&h=200&fit=crop",
   },
   {
     id: "m",
     name: "Medium",
     diameter: "19cm",
     price: 32,
-    image:
-      "https://images.unsplash.com/photo-1602751584552-8ba73aad10e1?w=200&h=200&fit=crop",
+    image: "https://images.unsplash.com/photo-1602751584552-8ba73aad10e1?w=200&h=200&fit=crop",
   },
   {
     id: "l",
     name: "Large",
     diameter: "21cm",
     price: 35,
-    image:
-      "https://images.unsplash.com/photo-1611085583191-a3b181a88401?w=200&h=200&fit=crop",
+    image: "https://images.unsplash.com/photo-1611085583191-a3b181a88401?w=200&h=200&fit=crop",
   },
 ];
 

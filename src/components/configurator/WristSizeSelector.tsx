@@ -7,10 +7,7 @@ interface WristSizeSelectorProps {
   onSelect: (size: WristSize) => void;
 }
 
-export const WristSizeSelector = ({
-  selected,
-  onSelect,
-}: WristSizeSelectorProps) => {
+export const WristSizeSelector = ({ selected, onSelect }: WristSizeSelectorProps) => {
   return (
     <div className="space-y-4">
       <h3 className="text-xl font-bold text-[#1a1a4e] uppercase tracking-wide text-center">

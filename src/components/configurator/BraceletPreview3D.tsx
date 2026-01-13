@@ -8,357 +8,344 @@ import * as THREE from "three";
 
 const modelAnalysisCache = new Map<string, ReturnType<typeof analyzeModelGeometry>>();
 
+function isThreeMesh(obj: THREE.Object3D): obj is THREE.Mesh {
+  return (obj as THREE.Mesh).isMesh === true;
+}
+
 interface BraceletPreview3DProps {
-    items: (Charm | Bead)[];
-    wristSize: WristSize | null;
-    maxSlots: number;
+  items: (Charm | Bead)[];
+  wristSize: WristSize | null;
+  maxSlots: number;
 }
 
 // Error boundary for catching 3D component errors
 interface ErrorBoundaryState {
-    hasError: boolean;
+  hasError: boolean;
 }
 
 interface ErrorBoundaryProps {
-    children: ReactNode;
-    fallbackComponent: ReactNode;
+  children: ReactNode;
+  fallbackComponent: ReactNode;
 }
 
 class ModelErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
-    constructor(props: ErrorBoundaryProps) {
-        super(props);
-        this.state = { hasError: false };
-    }
+  constructor(props: ErrorBoundaryProps) {
+    super(props);
+    this.state = { hasError: false };
+  }
 
-    static getDerivedStateFromError(): ErrorBoundaryState {
-        return { hasError: true };
-    }
+  static getDerivedStateFromError(): ErrorBoundaryState {
+    return { hasError: true };
+  }
 
-    componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-        console.error("3D Model Error:", error.message, errorInfo);
-    }
+  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+    console.error("3D Model Error:", error.message, errorInfo);
+  }
 
-    render() {
-        if (this.state.hasError) {
-            return this.props.fallbackComponent;
-        }
-        return this.props.children;
+  render() {
+    if (this.state.hasError) {
+      return this.props.fallbackComponent;
     }
+    return this.props.children;
+  }
 }
 
 // Fallback sphere geometry when model fails to load
 function FallbackCharm({
-    position,
-    rotation,
-    color = "#d4a373"
+  position,
+  rotation,
+  color = "#d4a373",
 }: {
-    position: [number, number, number];
-    rotation: [number, number, number];
-    color?: string;
+  position: [number, number, number];
+  rotation: [number, number, number];
+  color?: string;
 }) {
-    return (
-        <mesh position={position} rotation={rotation}>
-            <sphereGeometry args={[0.2, 16, 16]} />
-            <meshStandardMaterial color={color} metalness={0.6} roughness={0.3} />
-        </mesh>
-    );
+  return (
+    <mesh position={position} rotation={rotation}>
+      <sphereGeometry args={[0.2, 16, 16]} />
+      <meshStandardMaterial color={color} metalness={0.6} roughness={0.3} />
+    </mesh>
+  );
 }
 
 // Loading placeholder - small spinning indicator
 function LoadingPlaceholder({ position }: { position: [number, number, number] }) {
-    return (
-        <mesh position={position}>
-            <torusGeometry args={[0.1, 0.02, 8, 16]} />
-            <meshBasicMaterial color="#ffffff" opacity={0.5} transparent />
-        </mesh>
-    );
+  return (
+    <mesh position={position}>
+      <torusGeometry args={[0.1, 0.02, 8, 16]} />
+      <meshBasicMaterial color="#ffffff" opacity={0.5} transparent />
+    </mesh>
+  );
 }
 
 // Advanced charm model component with auto-centering for band threading
 // Uses bounding box calculations to ensure band passes through charm's center hole
 function CharmModel({
-    modelPath,
-    position,
-    angle,
-    charmId,
-    rotationOffset,
-    scaleMultiplier = 1
+  modelPath,
+  position,
+  angle,
+  charmId,
+  rotationOffset,
+  scaleMultiplier = 1,
 }: {
-    modelPath: string;
-    position: [number, number, number];
-    angle: number;
-    charmId: string;
-    rotationOffset?: [number, number, number];
-    scaleMultiplier?: number;
+  modelPath: string;
+  position: [number, number, number];
+  angle: number;
+  charmId: string;
+  rotationOffset?: [number, number, number];
+  scaleMultiplier?: number;
 }) {
-    const { scene } = useGLTF(modelPath);
+  const { scene } = useGLTF(modelPath);
 
-    const metadata = useMemo(() => {
-        const cached = modelAnalysisCache.get(modelPath);
-        if (cached) return cached;
-        const computed = analyzeModelGeometry(scene);
-        modelAnalysisCache.set(modelPath, computed);
-        return computed;
-    }, [modelPath, scene]);
+  const metadata = useMemo(() => {
+    const cached = modelAnalysisCache.get(modelPath);
+    if (cached) return cached;
+    const computed = analyzeModelGeometry(scene);
+    modelAnalysisCache.set(modelPath, computed);
+    return computed;
+  }, [modelPath, scene]);
 
-    // Calculate proper positioning using bounding box
-    const { clonedScene, holeAxis } = useMemo(() => {
-        const cloned = scene.clone(true);
+  // Calculate proper positioning using bounding box
+  const { clonedScene, holeAxis } = useMemo(() => {
+    const cloned = scene.clone(true);
 
-        const scaleFactor = (metadata?.optimalScale || 1) * scaleMultiplier;
+    const scaleFactor = (metadata?.optimalScale || 1) * scaleMultiplier;
 
-        cloned.traverse((child: any) => {
-            if (child.isMesh) {
-                child.castShadow = true;
-                child.receiveShadow = true;
-                child.material = child.material?.clone?.() ?? child.material;
-            }
-        });
-        cloned.scale.setScalar(scaleFactor);
+    cloned.traverse((child) => {
+      if (!isThreeMesh(child)) return;
+      child.castShadow = true;
+      child.receiveShadow = true;
+      child.material = child.material?.clone?.() ?? child.material;
+    });
+    cloned.scale.setScalar(scaleFactor);
 
-        // Center by bounding box center
-        const scaledBox = new THREE.Box3().setFromObject(cloned);
-        const scaledCenter = new THREE.Vector3();
-        scaledBox.getCenter(scaledCenter);
-        cloned.position.sub(scaledCenter);
+    // Center by bounding box center
+    const scaledBox = new THREE.Box3().setFromObject(cloned);
+    const scaledCenter = new THREE.Vector3();
+    scaledBox.getCenter(scaledCenter);
+    cloned.position.sub(scaledCenter);
 
-        // Shift model so the detected hole center becomes the local origin.
-        // This guarantees the elastic band (placed at the charm position) passes through the hole.
-        if (metadata?.attachmentPoint) {
-            const holeCenter = metadata.attachmentPoint.clone().multiplyScalar(scaleFactor);
-            cloned.position.sub(holeCenter);
-        }
+    // Shift model so the detected hole center becomes the local origin.
+    // This guarantees the elastic band (placed at the charm position) passes through the hole.
+    if (metadata?.attachmentPoint) {
+      const holeCenter = metadata.attachmentPoint.clone().multiplyScalar(scaleFactor);
+      cloned.position.sub(holeCenter);
+    }
 
-        return {
-            clonedScene: cloned,
-            holeAxis: (metadata?.holeAxis ?? new THREE.Vector3(1, 0, 0)).clone().normalize(),
-        };
-    }, [scene, metadata, scaleMultiplier]);
+    return {
+      clonedScene: cloned,
+      holeAxis: (metadata?.holeAxis ?? new THREE.Vector3(1, 0, 0)).clone().normalize(),
+    };
+  }, [scene, metadata, scaleMultiplier]);
 
-    // Base rotation: face outward (same behavior as before)
-    const baseEuler = new THREE.Euler(
-        0 + (rotationOffset?.[0] || 0),
-        -angle + Math.PI / 2 + (rotationOffset?.[1] || 0),
-        0 + (rotationOffset?.[2] || 0),
-        "XYZ"
-    );
-    const qBase = new THREE.Quaternion().setFromEuler(baseEuler);
+  // Base rotation: face outward (same behavior as before)
+  const baseEuler = new THREE.Euler(
+    0 + (rotationOffset?.[0] || 0),
+    -angle + Math.PI / 2 + (rotationOffset?.[1] || 0),
+    0 + (rotationOffset?.[2] || 0),
+    "XYZ",
+  );
+  const qBase = new THREE.Quaternion().setFromEuler(baseEuler);
 
-    // Align detected hole axis to the bracelet tangent direction at this angle.
-    // Bracelet circle: x=cos(a)*r, z=sin(a)*r -> tangent is (-sin(a), 0, cos(a))
-    const tangent = new THREE.Vector3(-Math.sin(angle), 0, Math.cos(angle)).normalize();
-    const holeAxisAfterBase = holeAxis.clone().applyQuaternion(qBase).normalize();
-    const qAlign = new THREE.Quaternion().setFromUnitVectors(holeAxisAfterBase, tangent);
-    const finalQuaternion = qAlign.multiply(qBase);
+  // Align detected hole axis to the bracelet tangent direction at this angle.
+  // Bracelet circle: x=cos(a)*r, z=sin(a)*r -> tangent is (-sin(a), 0, cos(a))
+  const tangent = new THREE.Vector3(-Math.sin(angle), 0, Math.cos(angle)).normalize();
+  const holeAxisAfterBase = holeAxis.clone().applyQuaternion(qBase).normalize();
+  const qAlign = new THREE.Quaternion().setFromUnitVectors(holeAxisAfterBase, tangent);
+  const finalQuaternion = qAlign.multiply(qBase);
 
-    return (
-        <primitive
-            object={clonedScene}
-            position={position}
-            quaternion={finalQuaternion}
-        />
-    );
+  return <primitive object={clonedScene} position={position} quaternion={finalQuaternion} />;
 }
 
 // Wrapped charm model with error boundary
 function SafeCharmModel({
-    modelPath,
-    position,
-    angle,
-    charmId,
-    rotationOffset,
-    scaleMultiplier
+  modelPath,
+  position,
+  angle,
+  charmId,
+  rotationOffset,
+  scaleMultiplier,
 }: {
-    modelPath: string;
-    position: [number, number, number];
-    angle: number;
-    charmId: string;
-    rotationOffset?: [number, number, number];
-    scaleMultiplier?: number;
+  modelPath: string;
+  position: [number, number, number];
+  angle: number;
+  charmId: string;
+  rotationOffset?: [number, number, number];
+  scaleMultiplier?: number;
 }) {
-    // Fallback rotation for error/loading states
-    const fallbackRotation: [number, number, number] = [0, -angle + Math.PI / 2, 0];
-    const fallback = <FallbackCharm position={position} rotation={fallbackRotation} color="#cc6b4a" />;
-    const loadingFallback = <LoadingPlaceholder position={position} />;
+  // Fallback rotation for error/loading states
+  const fallbackRotation: [number, number, number] = [0, -angle + Math.PI / 2, 0];
+  const fallback = (
+    <FallbackCharm position={position} rotation={fallbackRotation} color="#cc6b4a" />
+  );
+  const loadingFallback = <LoadingPlaceholder position={position} />;
 
-    return (
-        <ModelErrorBoundary fallbackComponent={fallback}>
-            <Suspense fallback={loadingFallback}>
-                <CharmModel
-                    modelPath={modelPath}
-                    position={position}
-                    angle={angle}
-                    charmId={charmId}
-                    rotationOffset={rotationOffset}
-                    scaleMultiplier={scaleMultiplier}
-                />
-            </Suspense>
-        </ModelErrorBoundary>
-    );
+  return (
+    <ModelErrorBoundary fallbackComponent={fallback}>
+      <Suspense fallback={loadingFallback}>
+        <CharmModel
+          modelPath={modelPath}
+          position={position}
+          angle={angle}
+          charmId={charmId}
+          rotationOffset={rotationOffset}
+          scaleMultiplier={scaleMultiplier}
+        />
+      </Suspense>
+    </ModelErrorBoundary>
+  );
 }
 
 function LoadingFallback() {
-    return (
-        <Html center>
-            <div className="animate-pulse text-white text-sm bg-black/50 px-2 py-1 rounded">
-                Loading 3D Scene...
-            </div>
-        </Html>
-    );
+  return (
+    <Html center>
+      <div className="animate-pulse text-white text-sm bg-black/50 px-2 py-1 rounded">
+        Loading 3D Scene...
+      </div>
+    </Html>
+  );
 }
 
-function BraceletRing({
-    items,
-    maxSlots
-}: {
-    items: (Charm | Bead)[];
-    maxSlots: number
-}) {
-    // Combine Kompsos + user items
-    const allItems = useMemo(() => [
-        { ...KOMPSOS_CHARM, isKompsos: true },
-        ...items.map((item, i) => ({ ...item, isKompsos: false, originalIndex: i })),
-    ], [items]);
+function BraceletRing({ items, maxSlots }: { items: (Charm | Bead)[]; maxSlots: number }) {
+  // Combine Kompsos + user items
+  const allItems = useMemo(
+    () => [
+      { ...KOMPSOS_CHARM, isKompsos: true },
+      ...items.map((item, i) => ({ ...item, isKompsos: false, originalIndex: i })),
+    ],
+    [items],
+  );
 
-    // Fixed angle step for flush positioning - charms sit next to each other
-    // This creates a tighter spacing so charms hide the elastic cord
-    const charmAngularWidth = 0.28; // ~16 degrees per charm, adjust for charm size
-    const radius = 2;
-    // Start angle: top-left of the bracelet (-135 degrees from top)
-    const startAngle = -Math.PI * 0.75;
+  // Fixed angle step for flush positioning - charms sit next to each other
+  // This creates a tighter spacing so charms hide the elastic cord
+  const charmAngularWidth = 0.28; // ~16 degrees per charm, adjust for charm size
+  const radius = 2;
+  // Start angle: top-left of the bracelet (-135 degrees from top)
+  const startAngle = -Math.PI * 0.75;
 
-    // Create the bracelet ring geometry
-    const ringGeometry = useMemo(() => {
-        return new THREE.TorusGeometry(radius, 0.02, 16, 100);
-    }, []);
+  // Create the bracelet ring geometry
+  const ringGeometry = useMemo(() => {
+    return new THREE.TorusGeometry(radius, 0.02, 16, 100);
+  }, []);
 
-    return (
-        <group>
-            {/* Bracelet Ring */}
-            <mesh geometry={ringGeometry} rotation={[Math.PI / 2, 0, 0]}>
-                <meshStandardMaterial color="#c0c0c0" metalness={0.8} roughness={0.2} />
-            </mesh>
+  return (
+    <group>
+      {/* Bracelet Ring */}
+      <mesh geometry={ringGeometry} rotation={[Math.PI / 2, 0, 0]}>
+        <meshStandardMaterial color="#c0c0c0" metalness={0.8} roughness={0.2} />
+      </mesh>
 
-            {/* Charm Models */}
-            {allItems.map((item, index) => {
-                const charm = item as Charm;
+      {/* Charm Models */}
+      {allItems.map((item, index) => {
+        const charm = item as Charm;
 
-                // Each charm is placed at startAngle + (index * charmAngularWidth)
-                // This creates flush positioning where charms sit next to each other
-                const angle = startAngle + (index * charmAngularWidth);
-                const x = Math.cos(angle) * radius;
-                const z = Math.sin(angle) * radius;
-                // Y position: negative offset to DROP charms so the band passes
-                // through their detected HOLE center (we shift the model origin to the hole)
-                const yOffset = 0;
-                const modelPosition: [number, number, number] = [x, yOffset, z];
-                const modelRotation: [number, number, number] = [0, -angle + Math.PI / 2, 0];
+        // Each charm is placed at startAngle + (index * charmAngularWidth)
+        // This creates flush positioning where charms sit next to each other
+        const angle = startAngle + index * charmAngularWidth;
+        const x = Math.cos(angle) * radius;
+        const z = Math.sin(angle) * radius;
+        // Y position: negative offset to DROP charms so the band passes
+        // through their detected HOLE center (we shift the model origin to the hole)
+        const yOffset = 0;
+        const modelPosition: [number, number, number] = [x, yOffset, z];
+        const modelRotation: [number, number, number] = [0, -angle + Math.PI / 2, 0];
 
-                // If no 3D model path, show fallback sphere
-                if (!charm.model3d) {
-                    return (
-                        <FallbackCharm
-                            key={`${charm.id}-${index}-fallback`}
-                            position={modelPosition}
-                            rotation={modelRotation}
-                            color="#9e9e9e"
-                        />
-                    );
-                }
+        // If no 3D model path, show fallback sphere
+        if (!charm.model3d) {
+          return (
+            <FallbackCharm
+              key={`${charm.id}-${index}-fallback`}
+              position={modelPosition}
+              rotation={modelRotation}
+              color="#9e9e9e"
+            />
+          );
+        }
 
-                return (
-                    <SafeCharmModel
-                        key={`${charm.id}-${index}`}
-                        modelPath={charm.model3d}
-                        position={modelPosition}
-                        angle={angle}
-                        charmId={charm.id}
-                        rotationOffset={charm.rotationOffset}
-                        scaleMultiplier={charm.scaleMultiplier}
-                    />
-                );
-            })}
-        </group>
-    );
+        return (
+          <SafeCharmModel
+            key={`${charm.id}-${index}`}
+            modelPath={charm.model3d}
+            position={modelPosition}
+            angle={angle}
+            charmId={charm.id}
+            rotationOffset={charm.rotationOffset}
+            scaleMultiplier={charm.scaleMultiplier}
+          />
+        );
+      })}
+    </group>
+  );
 }
 
-export const BraceletPreview3D = ({
-    items,
-    maxSlots,
-}: BraceletPreview3DProps) => {
-    const [isAutoRotate, setIsAutoRotate] = useState(true);
+export const BraceletPreview3D = ({ items, maxSlots }: BraceletPreview3DProps) => {
+  const [isAutoRotate, setIsAutoRotate] = useState(true);
 
-    return (
-        <div className="w-full h-[400px] rounded-xl overflow-hidden bg-white border border-gray-200 relative">
-            {/* Auto-rotate toggle button */}
-            <button
-                onClick={() => setIsAutoRotate(!isAutoRotate)}
-                className="absolute top-3 right-3 z-10 bg-white/90 hover:bg-white px-3 py-1.5 rounded-full text-xs font-medium text-gray-700 shadow-md border border-gray-200 flex items-center gap-1.5 transition-all"
-            >
-                {isAutoRotate ? (
-                    <>
-                        <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
-                        Auto Rotate
-                    </>
-                ) : (
-                    <>
-                        <span className="w-2 h-2 bg-gray-400 rounded-full"></span>
-                        Paused
-                    </>
-                )}
-            </button>
+  return (
+    <div className="w-full h-[400px] rounded-xl overflow-hidden bg-white border border-gray-200 relative">
+      {/* Auto-rotate toggle button */}
+      <button
+        onClick={() => setIsAutoRotate(!isAutoRotate)}
+        className="absolute top-3 right-3 z-10 bg-white/90 hover:bg-white px-3 py-1.5 rounded-full text-xs font-medium text-gray-700 shadow-md border border-gray-200 flex items-center gap-1.5 transition-all"
+      >
+        {isAutoRotate ? (
+          <>
+            <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+            Auto Rotate
+          </>
+        ) : (
+          <>
+            <span className="w-2 h-2 bg-gray-400 rounded-full"></span>
+            Paused
+          </>
+        )}
+      </button>
 
-            <Canvas
-                camera={{ position: [0, 4, 6], fov: 45 }}
-                style={{ width: "100%", height: "100%", background: '#ffffff' }}
-                gl={{
-                    antialias: true,
-                    powerPreference: "high-performance",
-                    preserveDrawingBuffer: true
-                }}
-            >
-                {/* White background color */}
-                <color attach="background" args={['#ffffff']} />
+      <Canvas
+        camera={{ position: [0, 4, 6], fov: 45 }}
+        style={{ width: "100%", height: "100%", background: "#ffffff" }}
+        gl={{
+          antialias: true,
+          powerPreference: "high-performance",
+          preserveDrawingBuffer: true,
+        }}
+      >
+        {/* White background color */}
+        <color attach="background" args={["#ffffff"]} />
 
-                {/* Brighter lighting for white background */}
-                <ambientLight intensity={0.8} />
-                <spotLight
-                    position={[10, 10, 10]}
-                    angle={0.15}
-                    penumbra={1}
-                    intensity={1}
-                    castShadow
-                />
-                <pointLight position={[-10, -10, -10]} intensity={0.3} />
-                <directionalLight position={[0, 5, 5]} intensity={0.6} />
-                <directionalLight position={[0, -5, 0]} intensity={0.3} />
+        {/* Brighter lighting for white background */}
+        <ambientLight intensity={0.8} />
+        <spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} intensity={1} castShadow />
+        <pointLight position={[-10, -10, -10]} intensity={0.3} />
+        <directionalLight position={[0, 5, 5]} intensity={0.6} />
+        <directionalLight position={[0, -5, 0]} intensity={0.3} />
 
-                <Suspense fallback={<LoadingFallback />}>
-                    <Center>
-                        <BraceletRing items={items} maxSlots={maxSlots} />
-                    </Center>
-                    <Environment preset="apartment" />
-                </Suspense>
+        <Suspense fallback={<LoadingFallback />}>
+          <Center>
+            <BraceletRing items={items} maxSlots={maxSlots} />
+          </Center>
+          <Environment preset="apartment" />
+        </Suspense>
 
-                <OrbitControls
-                    enableZoom={true}
-                    enablePan={false}
-                    minDistance={3}
-                    maxDistance={10}
-                    autoRotate={isAutoRotate}
-                    autoRotateSpeed={0.5}
-                />
-            </Canvas>
-        </div>
-    );
+        <OrbitControls
+          enableZoom={true}
+          enablePan={false}
+          minDistance={3}
+          maxDistance={10}
+          autoRotate={isAutoRotate}
+          autoRotateSpeed={0.5}
+        />
+      </Canvas>
+    </div>
+  );
 };
 
 // Preload all charm models for better performance
 export const preloadAllModels = (items: (Charm | Bead)[]) => {
-    items.forEach((item) => {
-        const charm = item as Charm;
-        if (charm.model3d) {
-            useGLTF.preload(charm.model3d);
-        }
-    });
+  items.forEach((item) => {
+    const charm = item as Charm;
+    if (charm.model3d) {
+      useGLTF.preload(charm.model3d);
+    }
+  });
 };

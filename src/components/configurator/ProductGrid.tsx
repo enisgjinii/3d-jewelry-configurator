@@ -29,7 +29,7 @@ export const ProductGrid = ({
   selectedWristSize,
 }: ProductGridProps) => {
   const { formatPrice } = useCurrency();
-  const [sortOption, setSortOption] = useState('price-asc');
+  const [sortOption, setSortOption] = useState("price-asc");
   const getEffectivePrice = (item) => item.salePrice ?? item.price;
   const [activeFilter, setActiveFilter] = useState("all");
 
@@ -51,7 +51,7 @@ export const ProductGrid = ({
 
     // Filter by 3D availability if in 3D view
     if (is3DView) {
-      result = result.filter(item => !!(item as Charm).model3d);
+      result = result.filter((item) => !!(item as Charm).model3d);
     }
 
     return result;
@@ -60,13 +60,13 @@ export const ProductGrid = ({
   const sortedItems = useMemo(() => {
     const itemsCopy = [...filteredItems];
     switch (sortOption) {
-      case 'price-asc':
+      case "price-asc":
         return itemsCopy.sort((a, b) => getEffectivePrice(a) - getEffectivePrice(b));
-      case 'price-desc':
+      case "price-desc":
         return itemsCopy.sort((a, b) => getEffectivePrice(b) - getEffectivePrice(a));
-      case 'name-asc':
+      case "name-asc":
         return itemsCopy.sort((a, b) => a.name.localeCompare(b.name));
-      case 'name-desc':
+      case "name-desc":
         return itemsCopy.sort((a, b) => b.name.localeCompare(a.name));
       default:
         return itemsCopy;
@@ -126,49 +126,57 @@ export const ProductGrid = ({
       {/* Sort Options */}
       <div className="flex gap-2 justify-center mt-2">
         <button
-          onClick={() => selectedWristSize !== null && setSortOption('price-asc')}
+          onClick={() => selectedWristSize !== null && setSortOption("price-asc")}
           disabled={selectedWristSize === null}
           className={cn(
             "px-3 py-1 rounded text-sm",
-            sortOption === 'price-asc' ? "bg-[#1a1a4e] text-white" :
-              selectedWristSize === null ? "bg-gray-100 text-gray-400 cursor-not-allowed" :
-                "bg-gray-100 text-gray-600 hover:bg-gray-200"
+            sortOption === "price-asc"
+              ? "bg-[#1a1a4e] text-white"
+              : selectedWristSize === null
+                ? "bg-gray-100 text-gray-400 cursor-not-allowed"
+                : "bg-gray-100 text-gray-600 hover:bg-gray-200",
           )}
         >
           Price ↑
         </button>
         <button
-          onClick={() => selectedWristSize !== null && setSortOption('price-desc')}
+          onClick={() => selectedWristSize !== null && setSortOption("price-desc")}
           disabled={selectedWristSize === null}
           className={cn(
             "px-3 py-1 rounded text-sm",
-            sortOption === 'price-desc' ? "bg-[#1a1a4e] text-white" :
-              selectedWristSize === null ? "bg-gray-100 text-gray-400 cursor-not-allowed" :
-                "bg-gray-100 text-gray-600 hover:bg-gray-200"
+            sortOption === "price-desc"
+              ? "bg-[#1a1a4e] text-white"
+              : selectedWristSize === null
+                ? "bg-gray-100 text-gray-400 cursor-not-allowed"
+                : "bg-gray-100 text-gray-600 hover:bg-gray-200",
           )}
         >
           Price ↓
         </button>
         <button
-          onClick={() => selectedWristSize !== null && setSortOption('name-asc')}
+          onClick={() => selectedWristSize !== null && setSortOption("name-asc")}
           disabled={selectedWristSize === null}
           className={cn(
             "px-3 py-1 rounded text-sm",
-            sortOption === 'name-asc' ? "bg-[#1a1a4e] text-white" :
-              selectedWristSize === null ? "bg-gray-100 text-gray-400 cursor-not-allowed" :
-                "bg-gray-100 text-gray-600 hover:bg-gray-200"
+            sortOption === "name-asc"
+              ? "bg-[#1a1a4e] text-white"
+              : selectedWristSize === null
+                ? "bg-gray-100 text-gray-400 cursor-not-allowed"
+                : "bg-gray-100 text-gray-600 hover:bg-gray-200",
           )}
         >
           Name A‑Z
         </button>
         <button
-          onClick={() => selectedWristSize !== null && setSortOption('name-desc')}
+          onClick={() => selectedWristSize !== null && setSortOption("name-desc")}
           disabled={selectedWristSize === null}
           className={cn(
             "px-3 py-1 rounded text-sm",
-            sortOption === 'name-desc' ? "bg-[#1a1a4e] text-white" :
-              selectedWristSize === null ? "bg-gray-100 text-gray-400 cursor-not-allowed" :
-                "bg-gray-100 text-gray-600 hover:bg-gray-200"
+            sortOption === "name-desc"
+              ? "bg-[#1a1a4e] text-white"
+              : selectedWristSize === null
+                ? "bg-gray-100 text-gray-400 cursor-not-allowed"
+                : "bg-gray-100 text-gray-600 hover:bg-gray-200",
           )}
         >
           Name Z‑A
@@ -176,10 +184,7 @@ export const ProductGrid = ({
       </div>
 
       {/* Product Grid - Individual cards with 3D thumbnails */}
-      <motion.div
-        className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"
-        layout
-      >
+      <motion.div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4" layout>
         <AnimatePresence mode="popLayout">
           {sortedItems.map((item, index) => {
             const count = getSelectedCount(item);
@@ -228,7 +233,7 @@ export const ProductGrid = ({
                         "w-8 h-8 rounded-full flex items-center justify-center shadow-lg transition-colors",
                         canAdd
                           ? "bg-[#1a1a4e] text-white hover:bg-[#2a2a6e]"
-                          : "bg-gray-300 text-gray-500 cursor-not-allowed"
+                          : "bg-gray-300 text-gray-500 cursor-not-allowed",
                       )}
                     >
                       <Plus className="w-4 h-4" />
@@ -285,9 +290,7 @@ export const ProductGrid = ({
                           </span>
                         </>
                       ) : (
-                        <span className="text-[#1a1a4e] font-bold">
-                          {formatPrice(item.price)}
-                        </span>
+                        <span className="text-[#1a1a4e] font-bold">{formatPrice(item.price)}</span>
                       )}
                     </div>
                   </div>

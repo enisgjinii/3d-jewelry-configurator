@@ -1,10 +1,4 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  ReactNode,
-} from "react";
+import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 
 interface CurrencyContextType {
   currency: string;
@@ -14,9 +8,7 @@ interface CurrencyContextType {
   formatPrice: (priceInGBP: number) => string;
 }
 
-const CurrencyContext = createContext<CurrencyContextType | undefined>(
-  undefined,
-);
+const CurrencyContext = createContext<CurrencyContextType | undefined>(undefined);
 
 // ExConvert API Key from user
 const EXCONVERT_API_KEY = "7ac9d0d8-2c2a1729-0a51382b-b85cd112";
@@ -44,25 +36,25 @@ export const CurrencyProvider = ({ children }: { children: ReactNode }) => {
       try {
         console.log("Detecting currency automatically...");
         setIsLoading(true);
-        
+
         // Detect User's Currency via IP
         const ipRes = await fetch("https://ipapi.co/json/");
         if (!ipRes.ok) {
           throw new Error(`IP API request failed: ${ipRes.status}`);
         }
-        
+
         const ipData = await ipRes.json();
         console.log("IP Data:", ipData);
-        
+
         // Validate the response has currency field
-        if (!ipData.currency || typeof ipData.currency !== 'string') {
+        if (!ipData.currency || typeof ipData.currency !== "string") {
           console.warn("Invalid currency data from IP API, using default GBP");
           setCurrency("GBP");
           setRate(1);
           setIsLoading(false);
           return;
         }
-        
+
         const detectedCurrency = ipData.currency.toUpperCase();
         console.log("Detected Currency:", detectedCurrency);
 
@@ -85,11 +77,11 @@ export const CurrencyProvider = ({ children }: { children: ReactNode }) => {
         const exRes = await fetch(
           `https://api.exconvert.com/fetchOne?access_key=${EXCONVERT_API_KEY}&from=GBP&to=${detectedCurrency}`,
         );
-        
+
         if (!exRes.ok) {
           throw new Error(`Exchange API request failed: ${exRes.status}`);
         }
-        
+
         const exData = await exRes.json();
         console.log("Exchange Data:", exData);
 

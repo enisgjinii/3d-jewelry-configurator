@@ -24,8 +24,7 @@ export const ShopifyDebugger = () => {
   const fetchProducts = async () => {
     setLoading(true);
     const domain = import.meta.env.VITE_SHOPIFY_DOMAIN;
-    const storefrontAccessToken = import.meta.env
-      .VITE_SHOPIFY_STOREFRONT_ACCESS_TOKEN;
+    const storefrontAccessToken = import.meta.env.VITE_SHOPIFY_STOREFRONT_ACCESS_TOKEN;
 
     const query = `
       {
@@ -49,20 +48,19 @@ export const ShopifyDebugger = () => {
     `;
 
     try {
-      const response = await fetch(
-        `https://${domain}/api/2024-01/graphql.json`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "X-Shopify-Storefront-Access-Token": storefrontAccessToken,
-          },
-          body: JSON.stringify({ query }),
+      const response = await fetch(`https://${domain}/api/2024-01/graphql.json`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Shopify-Storefront-Access-Token": storefrontAccessToken,
         },
-      );
+        body: JSON.stringify({ query }),
+      });
 
       const { data } = await response.json();
-      const fetchedProducts = data.products.edges.map((edge: { node: ShopifyProduct }) => edge.node);
+      const fetchedProducts = data.products.edges.map(
+        (edge: { node: ShopifyProduct }) => edge.node,
+      );
       setProducts(fetchedProducts);
       setVisible(true);
     } catch (error) {
@@ -81,12 +79,7 @@ export const ShopifyDebugger = () => {
   return (
     <div className="fixed bottom-4 left-4 z-[100]">
       {!visible ? (
-        <Button
-          onClick={fetchProducts}
-          disabled={loading}
-          variant="secondary"
-          size="sm"
-        >
+        <Button onClick={fetchProducts} disabled={loading} variant="secondary" size="sm">
           {loading ? "Loading..." : "Debug: Show Shopify IDs"}
         </Button>
       ) : (

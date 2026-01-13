@@ -6,8 +6,7 @@ interface CartLineItem {
 
 export async function createCheckoutSession(items: CartLineItem[]) {
   const domain = import.meta.env.VITE_SHOPIFY_DOMAIN;
-  const storefrontAccessToken = import.meta.env
-    .VITE_SHOPIFY_STOREFRONT_ACCESS_TOKEN;
+  const storefrontAccessToken = import.meta.env.VITE_SHOPIFY_STOREFRONT_ACCESS_TOKEN;
 
   if (!domain) {
     console.error("Shopify Domain is missing.");
@@ -15,9 +14,7 @@ export async function createCheckoutSession(items: CartLineItem[]) {
   }
   if (!storefrontAccessToken) {
     console.error("Shopify Storefront Access Token is missing.");
-    throw new Error(
-      "Shopify Storefront Access Token is missing configuration.",
-    );
+    throw new Error("Shopify Storefront Access Token is missing configuration.");
   }
 
   const query = `

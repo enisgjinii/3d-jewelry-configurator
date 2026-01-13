@@ -7,7 +7,14 @@ import { BraceletPreview3D } from "./BraceletPreview3D";
 import { WristSizeSelector } from "./WristSizeSelector";
 import { Charm, Bead, WristSize } from "@/types/configurator";
 import { KOMPSOS_CHARM, BASE_PRICE } from "@/data/products";
-import { RotateCcw, ShoppingBag, Box, Image as ImageIcon, ChevronDown, ChevronUp } from "lucide-react";
+import {
+  RotateCcw,
+  ShoppingBag,
+  Box,
+  Image as ImageIcon,
+  ChevronDown,
+  ChevronUp,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const DEFAULT_MAX_ITEMS = 12;
@@ -34,10 +41,10 @@ export const ConfiguratorPage = ({ defaultView = "3d" }: ConfiguratorPageProps) 
   const [activeTab, setActiveTab] = useState<"charms" | "beads">("charms");
   const [isPriceCollapsed, setIsPriceCollapsed] = useState(true);
   const [selectedItems, setSelectedItems] = useState<(Charm | Bead)[]>(
-    location.state?.selectedItems || []
+    location.state?.selectedItems || [],
   );
   const [selectedWristSize, setSelectedWristSize] = useState<WristSize | null>(
-    location.state?.selectedWristSize || null
+    location.state?.selectedWristSize || null,
   );
   const [loading, setLoading] = useState(false);
 
@@ -51,9 +58,9 @@ export const ConfiguratorPage = ({ defaultView = "3d" }: ConfiguratorPageProps) 
     navigate(targetPath, {
       state: {
         selectedItems,
-        selectedWristSize
+        selectedWristSize,
       },
-      replace: true // Use replace to avoid cluttered history when toggling
+      replace: true, // Use replace to avoid cluttered history when toggling
     });
   };
 
@@ -61,7 +68,9 @@ export const ConfiguratorPage = ({ defaultView = "3d" }: ConfiguratorPageProps) 
   const totalItems = selectedItems.length;
 
   // Derived arrays for backward compatibility if needed, or for tab filtering
-  const selectedCharms = selectedItems.filter((i): i is Charm => (i as Charm).category !== undefined);
+  const selectedCharms = selectedItems.filter(
+    (i): i is Charm => (i as Charm).category !== undefined,
+  );
   const selectedBeads = selectedItems.filter((i): i is Bead => (i as Bead).type !== undefined);
 
   const handleAddItem = (item: Charm | Bead) => {
@@ -111,10 +120,8 @@ export const ConfiguratorPage = ({ defaultView = "3d" }: ConfiguratorPageProps) 
   };
 
   // Calculate total price
-  const totalPrice = BASE_PRICE + selectedItems.reduce(
-    (sum, item) => sum + (item.salePrice || item.price),
-    0,
-  );
+  const totalPrice =
+    BASE_PRICE + selectedItems.reduce((sum, item) => sum + (item.salePrice || item.price), 0);
 
   const isComplete = selectedWristSize !== null && totalItems === maxItems;
 
@@ -160,7 +167,7 @@ export const ConfiguratorPage = ({ defaultView = "3d" }: ConfiguratorPageProps) 
 
         baseAttributes.push({
           key: `Pos ${index + 1}`,
-          value: `${item.name} (${(item as Charm).category || 'Standard'})`
+          value: `${item.name} (${(item as Charm).category || "Standard"})`,
         });
       });
 
@@ -183,10 +190,12 @@ export const ConfiguratorPage = ({ defaultView = "3d" }: ConfiguratorPageProps) 
           .map((item) => ({
             merchandiseId: item.shopifyVariantId!,
             quantity: 1,
-            attributes: [{
-              key: (item as Charm).category ? "Category" : "Type",
-              value: (item as Charm).category || (item as Bead).type
-            }],
+            attributes: [
+              {
+                key: (item as Charm).category ? "Category" : "Type",
+                value: (item as Charm).category || (item as Bead).type,
+              },
+            ],
           })),
       ];
 
@@ -224,7 +233,7 @@ export const ConfiguratorPage = ({ defaultView = "3d" }: ConfiguratorPageProps) 
                       variant={!is3DView ? "default" : "ghost"}
                       size="sm"
                       onClick={() => toggleView(false)}
-                      className={`flex items-center gap-1 ${!is3DView ? 'bg-[#1a1a4e] text-white' : ''}`}
+                      className={`flex items-center gap-1 ${!is3DView ? "bg-[#1a1a4e] text-white" : ""}`}
                     >
                       <ImageIcon className="w-4 h-4" />
                       2D
@@ -233,7 +242,7 @@ export const ConfiguratorPage = ({ defaultView = "3d" }: ConfiguratorPageProps) 
                       variant={is3DView ? "default" : "ghost"}
                       size="sm"
                       onClick={() => toggleView(true)}
-                      className={`flex items-center gap-1 ${is3DView ? 'bg-[#1a1a4e] text-white' : ''}`}
+                      className={`flex items-center gap-1 ${is3DView ? "bg-[#1a1a4e] text-white" : ""}`}
                     >
                       <Box className="w-4 h-4" />
                       3D
@@ -259,10 +268,7 @@ export const ConfiguratorPage = ({ defaultView = "3d" }: ConfiguratorPageProps) 
 
                 {/* Wrist Size Selector */}
                 <div className="mt-8 pt-6 border-t border-gray-100">
-                  <WristSizeSelector
-                    selected={selectedWristSize}
-                    onSelect={setSelectedWristSize}
-                  />
+                  <WristSizeSelector selected={selectedWristSize} onSelect={setSelectedWristSize} />
                 </div>
               </div>
             </motion.div>
@@ -295,17 +301,10 @@ export const ConfiguratorPage = ({ defaultView = "3d" }: ConfiguratorPageProps) 
             <div className="flex items-center justify-between gap-4">
               <div>
                 <p className="text-sm text-gray-500">Total</p>
-                <p className="text-2xl font-bold text-[#1a1a4e]">
-                  {formatPrice(totalPrice)}
-                </p>
+                <p className="text-2xl font-bold text-[#1a1a4e]">{formatPrice(totalPrice)}</p>
               </div>
               <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={handleReset}
-                  className="shrink-0"
-                >
+                <Button variant="outline" size="icon" onClick={handleReset} className="shrink-0">
                   <RotateCcw className="w-4 h-4" />
                 </Button>
                 <Button
@@ -325,7 +324,9 @@ export const ConfiguratorPage = ({ defaultView = "3d" }: ConfiguratorPageProps) 
           </div>
 
           {/* Desktop Price Summary - Collapsible */}
-          <div className={`hidden lg:block fixed bottom-8 right-8 bg-white rounded-2xl shadow-2xl z-50 transition-all duration-300 ${isPriceCollapsed ? 'p-3 min-w-[120px]' : 'p-6 min-w-[300px]'}`}>
+          <div
+            className={`hidden lg:block fixed bottom-8 right-8 bg-white rounded-2xl shadow-2xl z-50 transition-all duration-300 ${isPriceCollapsed ? "p-3 min-w-[120px]" : "p-6 min-w-[300px]"}`}
+          >
             {/* Collapse/Expand Toggle */}
             <Button
               variant="ghost"
@@ -333,7 +334,11 @@ export const ConfiguratorPage = ({ defaultView = "3d" }: ConfiguratorPageProps) 
               onClick={() => setIsPriceCollapsed(!isPriceCollapsed)}
               className="absolute -top-2 -left-2 w-8 h-8 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white p-0 shadow-lg"
             >
-              {isPriceCollapsed ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+              {isPriceCollapsed ? (
+                <ChevronUp className="w-4 h-4" />
+              ) : (
+                <ChevronDown className="w-4 h-4" />
+              )}
             </Button>
 
             {isPriceCollapsed ? (
@@ -348,9 +353,7 @@ export const ConfiguratorPage = ({ defaultView = "3d" }: ConfiguratorPageProps) 
                 <div className="flex items-center justify-between mb-4">
                   <div>
                     <p className="text-sm text-gray-500">Your Creation</p>
-                    <p className="text-3xl font-bold text-[#1a1a4e]">
-                      {formatPrice(totalPrice)}
-                    </p>
+                    <p className="text-3xl font-bold text-[#1a1a4e]">{formatPrice(totalPrice)}</p>
                   </div>
                   <Button
                     variant="ghost"

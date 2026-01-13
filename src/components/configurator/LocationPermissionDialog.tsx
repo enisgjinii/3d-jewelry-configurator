@@ -22,17 +22,14 @@ export const LocationPermissionDialog = () => {
         <AlertDialogHeader>
           <AlertDialogTitle>Use local currency?</AlertDialogTitle>
           <AlertDialogDescription>
-            Would you like us to detect your location to show prices in your
-            local currency?
+            Would you like us to detect your location to show prices in your local currency?
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel onClick={() => setPermission(false)}>
             No, keep GBP (£)
           </AlertDialogCancel>
-          <Button onClick={() => setPermission(true)}>
-            Yes, show my currency
-          </Button>
+          <Button onClick={() => setPermission(true)}>Yes, show my currency</Button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

@@ -51,7 +51,7 @@ export const BraceletPreview = ({
     // ...
 
     // We utilize the full circle minus a small buffer if needed, or evenly spaced.
-    // Assuming 'total' includes Kompsos slot? 
+    // Assuming 'total' includes Kompsos slot?
     // Usually total = maxSlots + 1 (for Kompsos) if gaps are uniform?
     // Or if maxSlots is user items, total segments = maxSlots + 1.
     // Let's assume passed `total` is user items. Kompsos takes one extra "virtual" space?
@@ -66,7 +66,7 @@ export const BraceletPreview = ({
 
     // Start at Bottom (PI/2)
     // Add index * step for Clockwise motion
-    const angle = Math.PI / 2 + (index * angleStep);
+    const angle = Math.PI / 2 + index * angleStep;
 
     const radius = 160;
     return {
@@ -76,7 +76,11 @@ export const BraceletPreview = ({
     };
   };
 
-  const handleDragEnd = (event: MouseEvent | TouchEvent | PointerEvent, info: { point: { x: number; y: number } }, originalIndex: number) => {
+  const handleDragEnd = (
+    event: MouseEvent | TouchEvent | PointerEvent,
+    info: { point: { x: number; y: number } },
+    originalIndex: number,
+  ) => {
     setDraggedIndex(null);
 
     const containerRect = containerRef.current?.getBoundingClientRect();
@@ -110,7 +114,7 @@ export const BraceletPreview = ({
     if (relativeAngle < 0) relativeAngle += 2 * Math.PI; // Normalize to 0-2PI CW from start
 
     const VISUAL_RADIUS = 145; // Fixed radius used in render
-    const CHARM_SPACING = 50;  // Fixed spacing used in render
+    const CHARM_SPACING = 50; // Fixed spacing used in render
     const angleStep = CHARM_SPACING / VISUAL_RADIUS;
 
     // Estimate index
@@ -125,7 +129,7 @@ export const BraceletPreview = ({
     let minDiff = Infinity;
 
     // Check against current user items (indices 1 to items.length)
-    // We treat positions based on current item count? 
+    // We treat positions based on current item count?
     // Or based on fixed slots?
     // Reordering usually snaps to *existing items*.
     for (let i = 1; i <= items.length; i++) {
@@ -138,7 +142,7 @@ export const BraceletPreview = ({
       // If relativeAngle is close to slotAngle, it's a match.
 
       const diff = Math.abs(relativeAngle - slotAngle);
-      // Handle wrapping around 2PI if needed? 
+      // Handle wrapping around 2PI if needed?
       // relativeAngle is normalized 0-2PI. slotAngle is small (e.g. PI).
       // If relativeAngle is near 2PI and slotAngle is near 0, might be close?
       // But we prevent dragging Kompsos (Index 0).
@@ -151,7 +155,8 @@ export const BraceletPreview = ({
 
     // Threshold (half step)
     if (bestSwapIndex !== -1 && minDiff < angleStep * 0.8) {
-      if (bestSwapIndex !== originalIndex + 1) { // originalIndex is 0-based in items array
+      if (bestSwapIndex !== originalIndex + 1) {
+        // originalIndex is 0-based in items array
         const newItems = [...items];
         const sourceUserIndex = originalIndex;
         const targetUserIndex = bestSwapIndex - 1;
@@ -167,8 +172,6 @@ export const BraceletPreview = ({
 
   return (
     <div className="relative flex flex-col items-center justify-center py-8">
-
-
       {/* Header */}
       <div className="text-center mb-4">
         <h2 className="text-2xl font-black text-[#1a1a4e] uppercase tracking-wide">
@@ -198,7 +201,7 @@ export const BraceletPreview = ({
 
           // Visual parameters
           const RING_RADIUS = 140; // Bracelet ring radius in pixels
-          const CHARM_SIZE = 56;   // Fixed charm size for consistency
+          const CHARM_SIZE = 56; // Fixed charm size for consistency
 
           // Calculate total slots based on wrist size
           // Kompsos takes slot 0, user charms fill slots 1 to N
@@ -226,7 +229,7 @@ export const BraceletPreview = ({
                 {allDisplayItems.map((item, index) => {
                   // Calculate position using slot-based algorithm
                   // Each charm is placed at its discrete slot position
-                  const angle = START_ANGLE + (index * slotAngle);
+                  const angle = START_ANGLE + index * slotAngle;
 
                   // Convert polar to cartesian coordinates
                   const x = Math.cos(angle) * RING_RADIUS;
@@ -246,7 +249,7 @@ export const BraceletPreview = ({
                       animate={{
                         scale: isDragging ? 1.2 : 1,
                         opacity: 1,
-                        zIndex: isDragging ? 50 : 10
+                        zIndex: isDragging ? 50 : 10,
                       }}
                       exit={{ scale: 0, opacity: 0 }}
                       whileHover={item.isKompsos ? {} : { scale: 1.1 }}
@@ -255,10 +258,12 @@ export const BraceletPreview = ({
                       dragElastic={0.1}
                       dragMomentum={false}
                       onDragStart={() => !item.isKompsos && setDraggedIndex(item.originalIndex)}
-                      onDragEnd={(e, info) => !item.isKompsos && handleDragEnd(e, info, item.originalIndex)}
+                      onDragEnd={(e, info) =>
+                        !item.isKompsos && handleDragEnd(e, info, item.originalIndex)
+                      }
                       className={cn(
                         "absolute flex items-center justify-center",
-                        !item.isKompsos && "cursor-grab active:cursor-grabbing"
+                        !item.isKompsos && "cursor-grab active:cursor-grabbing",
                       )}
                       style={{
                         width: CHARM_SIZE,
@@ -272,10 +277,12 @@ export const BraceletPreview = ({
                         if (!isDragging) onRemoveItem(item.originalIndex);
                       }}
                     >
-                      <div className={cn(
-                        "w-full h-full rounded-full flex items-center justify-center transition-all duration-300 filter drop-shadow-lg bg-white/50",
-                        !item.isKompsos && "hover:drop-shadow-xl"
-                      )}>
+                      <div
+                        className={cn(
+                          "w-full h-full rounded-full flex items-center justify-center transition-all duration-300 filter drop-shadow-lg bg-white/50",
+                          !item.isKompsos && "hover:drop-shadow-xl",
+                        )}
+                      >
                         <img
                           src={item.image}
                           alt={item.name}
@@ -309,12 +316,8 @@ export const BraceletPreview = ({
       </motion.div>
 
       <div className="mt-6 text-center space-y-1">
-        <p className="text-sm text-gray-500">
-          Drag charms to reorder
-        </p>
-        <p className="text-sm text-gray-500">
-          Fills Left to Right
-        </p>
+        <p className="text-sm text-gray-500">Drag charms to reorder</p>
+        <p className="text-sm text-gray-500">Fills Left to Right</p>
       </div>
     </div>
   );

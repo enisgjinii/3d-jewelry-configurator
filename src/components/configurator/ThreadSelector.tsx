@@ -8,11 +8,7 @@ interface ThreadSelectorProps {
   onSelect: (thread: ThreadSize) => void;
 }
 
-export const ThreadSelector = ({
-  threads,
-  selected,
-  onSelect,
-}: ThreadSelectorProps) => {
+export const ThreadSelector = ({ threads, selected, onSelect }: ThreadSelectorProps) => {
   return (
     <div className="space-y-4">
       <h3 className="text-lg font-serif text-foreground">Select Thread Size</h3>
@@ -41,14 +37,10 @@ export const ThreadSelector = ({
             )}
             <div className="relative z-10">
               <div className="flex items-center justify-between mb-2">
-                <span className="font-serif text-foreground">
-                  {thread.name}
-                </span>
+                <span className="font-serif text-foreground">{thread.name}</span>
                 <span className="text-gold font-medium">${thread.price}</span>
               </div>
-              <span className="text-sm text-muted-foreground">
-                {thread.diameter}
-              </span>
+              <span className="text-sm text-muted-foreground">{thread.diameter}</span>
             </div>
           </motion.button>
         ))}

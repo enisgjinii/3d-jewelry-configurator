@@ -71,23 +71,15 @@ export const PriceSummary = ({ thread, charms }: PriceSummaryProps) => {
         {/* Thread */}
         <div className="flex justify-between text-sm">
           <span className="text-muted-foreground">Thread</span>
-          <span
-            className={thread ? "text-foreground" : "text-muted-foreground/50"}
-          >
+          <span className={thread ? "text-foreground" : "text-muted-foreground/50"}>
             {thread ? `${thread.name} - $${thread.price}` : "Not selected"}
           </span>
         </div>
 
         {/* Charms */}
         <div className="flex justify-between text-sm">
-          <span className="text-muted-foreground">
-            Charms ({charms.length})
-          </span>
-          <span
-            className={
-              charms.length > 0 ? "text-foreground" : "text-muted-foreground/50"
-            }
-          >
+          <span className="text-muted-foreground">Charms ({charms.length})</span>
+          <span className={charms.length > 0 ? "text-foreground" : "text-muted-foreground/50"}>
             {charms.length > 0 ? `$${charmsPrice}` : "None added"}
           </span>
         </div>
@@ -122,11 +114,7 @@ export const PriceSummary = ({ thread, charms }: PriceSummaryProps) => {
         ) : (
           <ShoppingBag className="w-5 h-5" />
         )}
-        {loading
-          ? "Processing..."
-          : isComplete
-            ? "Add to Cart"
-            : "Complete Your Bracelet"}
+        {loading ? "Processing..." : isComplete ? "Add to Cart" : "Complete Your Bracelet"}
       </Button>
 
       {!isComplete && (

@@ -10,17 +10,11 @@ interface CharmGridProps {
   currentCount: number;
 }
 
-export const CharmGrid = ({
-  onAddCharm,
-  maxCharms,
-  currentCount,
-}: CharmGridProps) => {
+export const CharmGrid = ({ onAddCharm, maxCharms, currentCount }: CharmGridProps) => {
   const [activeCategory, setActiveCategory] = useState("all");
 
   const filteredCharms =
-    activeCategory === "all"
-      ? charms
-      : charms.filter((c) => c.category === activeCategory);
+    activeCategory === "all" ? charms : charms.filter((c) => c.category === activeCategory);
 
   const canAdd = currentCount < maxCharms;
 

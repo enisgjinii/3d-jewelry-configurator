@@ -12,22 +12,22 @@ This project showcases the power of **Agentic AI** in modern web development, fe
 
 ## ✨ Key Features
 
--   **🎨 Interactive Customization**: informative visual feedback for adding/removing charms and beads.
--   **📱 Fully Responsive**: Optimized for all screen sizes, from large desktops to mobile phones.
--   **💰 Real-time Pricing**: Dynamic price calculation based on selected components and materials.
--   **📐 Smart Measurements**: Interactive wrist size selector with visual guides.
--   **⚡ High Performance**: Built with Vite for lightning-fast HMR and optimized builds.
--   **🎭 Smooth Animations**: Powered by `framer-motion` for fluid seamless interactions.
+- **🎨 Interactive Customization**: informative visual feedback for adding/removing charms and beads.
+- **📱 Fully Responsive**: Optimized for all screen sizes, from large desktops to mobile phones.
+- **💰 Real-time Pricing**: Dynamic price calculation based on selected components and materials.
+- **📐 Smart Measurements**: Interactive wrist size selector with visual guides.
+- **⚡ High Performance**: Built with Vite for lightning-fast HMR and optimized builds.
+- **🎭 Smooth Animations**: Powered by `framer-motion` for fluid seamless interactions.
 
 ## 🛠️ Tech Stack
 
--   **Framework**: [React](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/)
--   **Build Tool**: [Vite](https://vitejs.dev/)
--   **Styling**: [Tailwind CSS](https://tailwindcss.com/)
--   **UI Components**: [shadcn/ui](https://ui.shadcn.com/) (Radix UI)
--   **Animations**: [Framer Motion](https://www.framer.com/motion/)
--   **Icons**: [Lucide React](https://lucide.dev/)
--   **State Management**: React Hooks & Context
+- **Framework**: [React](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/)
+- **Build Tool**: [Vite](https://vitejs.dev/)
+- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
+- **UI Components**: [shadcn/ui](https://ui.shadcn.com/) (Radix UI)
+- **Animations**: [Framer Motion](https://www.framer.com/motion/)
+- **Icons**: [Lucide React](https://lucide.dev/)
+- **State Management**: React Hooks & Context
 
 ## 🚀 Getting Started
 
@@ -35,18 +35,20 @@ Follow these steps to set up the project locally.
 
 ### Prerequisites
 
--   Node.js (v18 or higher)
--   npm or pnpm
+- Node.js (v18 or higher)
+- npm or pnpm
 
 ### Installation
 
 1.  **Clone the repository**
+
     ```bash
     git clone https://github.com/yourusername/3d-jewelry-configurator.git
     cd 3d-jewelry-configurator
     ```
 
 2.  **Install dependencies**
+
     ```bash
     npm install
     # or
@@ -54,6 +56,7 @@ Follow these steps to set up the project locally.
     ```
 
 3.  **Start the development server**
+
     ```bash
     npm run dev
     ```
