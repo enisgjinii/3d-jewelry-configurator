@@ -67,7 +67,10 @@ const AXES: AxisSpec[] = [
 
 // Enable BVH-accelerated raycasting (huge speedup for repeated ray tests)
 // Safe to apply globally in app runtime.
-(THREE.Mesh as any).prototype.raycast = acceleratedRaycast;
+const meshPrototype = THREE.Mesh.prototype as unknown as {
+    raycast: typeof acceleratedRaycast;
+};
+meshPrototype.raycast = acceleratedRaycast;
 
 type BVHGeometry = THREE.BufferGeometry & {
     boundsTree?: unknown;
@@ -180,12 +183,6 @@ function detectThroughHole(scene: THREE.Object3D, box: THREE.Box3) {
         }
     });
 
-    let best: {
-        axis: THREE.Vector3;
-        center: THREE.Vector3;
-        confidence: number;
-    } | null = null;
-
     const sampleAxis = (spec: AxisSpec, grid: number) => {
         const minU = box.min.getComponent(spec.uIndex);
         const maxU = box.max.getComponent(spec.uIndex);
@@ -213,7 +210,7 @@ function detectThroughHole(scene: THREE.Object3D, box: THREE.Box3) {
                 const origin = p.clone().addScaledVector(spec.axis, -far);
                 raycaster.set(origin, spec.axis);
                 raycaster.far = far * 2;
-                (raycaster as any).firstHitOnly = true;
+                (raycaster as THREE.Raycaster & { firstHitOnly?: boolean }).firstHitOnly = true;
 
                 const hits = raycaster.intersectObject(scene, true);
                 const idx = j * grid + i;

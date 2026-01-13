@@ -208,14 +208,6 @@ export const charms: Charm[] = [
     category: "symbols",
   },
   {
-    id: "charm",
-    name: "Charm",
-    image: "/assets/images/charm.png",
-    model3d: "/models/Kompsos_Charm.glb",
-    price: 6,
-    category: "symbols",
-  },
-  {
     id: "hamsa",
     name: "Hamsa",
     image: "/assets/images/blue_eye_hand.png",
