@@ -239,6 +239,9 @@ export const BraceletPreview = ({
                   // No rotation keeps images upright, or use: (angle * 180 / PI) + 90
                   const rotation = 0; // Keep images upright for readability
 
+                  const kompsosScale = item.isKompsos ? (item.scaleMultiplier ?? 1) : 1;
+                  const itemSize = CHARM_SIZE * kompsosScale;
+
                   const isDragging = draggedIndex === item.originalIndex && !item.isKompsos;
 
                   return (
@@ -266,10 +269,10 @@ export const BraceletPreview = ({
                         !item.isKompsos && "cursor-grab active:cursor-grabbing",
                       )}
                       style={{
-                        width: CHARM_SIZE,
-                        height: CHARM_SIZE,
-                        left: `calc(50% + ${x}px - ${CHARM_SIZE / 2}px)`,
-                        top: `calc(50% + ${y}px - ${CHARM_SIZE / 2}px)`,
+                        width: itemSize,
+                        height: itemSize,
+                        left: `calc(50% + ${x}px - ${itemSize / 2}px)`,
+                        top: `calc(50% + ${y}px - ${itemSize / 2}px)`,
                         transform: `rotate(${rotation}deg)`,
                       }}
                       onClick={() => {
@@ -279,14 +282,18 @@ export const BraceletPreview = ({
                     >
                       <div
                         className={cn(
-                          "w-full h-full rounded-full flex items-center justify-center transition-all duration-300 filter drop-shadow-lg bg-white/50",
+                          "w-full h-full flex items-center justify-center transition-all duration-300 filter drop-shadow-lg bg-white/50",
+                          item.isKompsos ? "rounded-xl" : "rounded-full",
                           !item.isKompsos && "hover:drop-shadow-xl",
                         )}
                       >
                         <img
                           src={item.image}
                           alt={item.name}
-                          className="w-full h-full object-contain pointer-events-none p-1"
+                          className={cn(
+                            "w-full h-full object-contain pointer-events-none",
+                            item.isKompsos ? "p-0" : "p-1",
+                          )}
                         />
                       </div>
                       {!item.isKompsos && !isDragging && (

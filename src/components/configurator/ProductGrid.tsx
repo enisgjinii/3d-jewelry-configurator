@@ -36,6 +36,9 @@ export const ProductGrid = ({
   const items = type === "charms" ? charms : beads;
   const filters = type === "charms" ? categories : beadTypes;
 
+  const isFull = totalSelected >= maxItems;
+  const isNearFull = !isFull && totalSelected === maxItems - 1;
+
   const filteredItems = useMemo(() => {
     let result = items;
 
@@ -93,7 +96,12 @@ export const ProductGrid = ({
   };
 
   return (
-    <div className="space-y-4">
+    <div
+      className={cn(
+        "space-y-4",
+        isFull && "ring-2 ring-amber-300/80 ring-offset-2 ring-offset-white rounded-2xl",
+      )}
+    >
       {/* Warning message if no wrist size selected */}
       {selectedWristSize === null && (
         <div className="bg-yellow-50 border-2 border-yellow-200 rounded-lg p-4 text-center">
@@ -123,6 +131,14 @@ export const ProductGrid = ({
           </button>
         ))}
       </div>
+
+      {(isFull || isNearFull) && (
+        <div className="text-center text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+          {isFull
+            ? "Bracelet is now full – adding more may affect fit"
+            : "Almost full – one more charm will fill the bracelet"}
+        </div>
+      )}
       {/* Sort Options */}
       <div className="flex gap-2 justify-center mt-2">
         <button
@@ -229,6 +245,11 @@ export const ProductGrid = ({
                         if (canAdd) onAddItem(item);
                       }}
                       disabled={!canAdd}
+                      title={
+                        !canAdd && selectedWristSize !== null
+                          ? "Bracelet is now full – adding more may affect fit"
+                          : undefined
+                      }
                       className={cn(
                         "w-8 h-8 rounded-full flex items-center justify-center shadow-lg transition-colors",
                         canAdd
