@@ -16,6 +16,7 @@ interface BraceletPreview3DProps {
   items: (Charm | Bead)[];
   wristSize: WristSize | null;
   maxSlots: number;
+  debugOverrides?: Record<string, [number, number, number]>;
 }
 
 // Error boundary for catching 3D component errors
@@ -236,15 +237,11 @@ function LoadingFallback() {
 function BraceletRing({
   items,
   maxSlots,
-  hamsaDebugEnabled,
-  hamsaDebugXDeg,
-  hamsaDebugYDeg,
+  debugOverrides,
 }: {
   items: (Charm | Bead)[];
   maxSlots: number;
-  hamsaDebugEnabled?: boolean;
-  hamsaDebugXDeg?: number;
-  hamsaDebugYDeg?: number;
+  debugOverrides?: Record<string, [number, number, number]>;
 }) {
   // Combine Kompsos + user items
   const allItems = useMemo(
@@ -301,14 +298,7 @@ function BraceletRing({
           );
         }
 
-        const debugRotation =
-          hamsaDebugEnabled && charm.id === "hamsa"
-            ? [
-                ((hamsaDebugXDeg ?? 0) * Math.PI) / 180,
-                ((hamsaDebugYDeg ?? 0) * Math.PI) / 180,
-                0,
-              ]
-            : undefined;
+        const debugRotation = debugOverrides?.[charm.id];
 
         return (
           <SafeCharmModel
@@ -327,12 +317,12 @@ function BraceletRing({
   );
 }
 
-export const BraceletPreview3D = ({ items, maxSlots }: BraceletPreview3DProps) => {
+export const BraceletPreview3D = ({
+  items,
+  maxSlots,
+  debugOverrides,
+}: BraceletPreview3DProps) => {
   const [isAutoRotate, setIsAutoRotate] = useState(true);
-  // Debug controls for Hamsa rotation
-  const [hamsaDebugEnabled, setHamsaDebugEnabled] = useState(false);
-  const [hamsaDebugXDeg, setHamsaDebugXDeg] = useState(110); // degrees
-  const [hamsaDebugYDeg, setHamsaDebugYDeg] = useState(0); // degrees
 
   return (
     <div className="w-full h-[400px] rounded-xl overflow-hidden bg-white border border-gray-200 relative">
@@ -353,40 +343,6 @@ export const BraceletPreview3D = ({ items, maxSlots }: BraceletPreview3DProps) =
           </>
         )}
       </button>
-
-      {/* Debug controls for rotating Hamsa only */}
-      <div className="absolute top-12 right-3 z-10 bg-white/90 px-3 py-2 rounded-md text-xs text-gray-700 shadow-md border border-gray-200">
-        <label className="flex items-center gap-2">
-          <input
-            type="checkbox"
-            checked={hamsaDebugEnabled}
-            onChange={(e) => setHamsaDebugEnabled(e.target.checked)}
-          />
-          Rotate Hamsa Only
-        </label>
-        <div className="mt-2">
-          <input
-            type="range"
-            min={-180}
-            max={180}
-            step={1}
-            value={hamsaDebugXDeg}
-            onChange={(e) => setHamsaDebugXDeg(Number(e.target.value))}
-          />
-          <div className="text-right text-[11px] mt-1">X: {hamsaDebugXDeg}°</div>
-        </div>
-        <div className="mt-2">
-          <input
-            type="range"
-            min={-180}
-            max={180}
-            step={1}
-            value={hamsaDebugYDeg}
-            onChange={(e) => setHamsaDebugYDeg(Number(e.target.value))}
-          />
-          <div className="text-right text-[11px] mt-1">Y: {hamsaDebugYDeg}°</div>
-        </div>
-      </div>
 
       <Canvas
         camera={{ position: [0, 4, 6], fov: 45 }}
@@ -409,13 +365,7 @@ export const BraceletPreview3D = ({ items, maxSlots }: BraceletPreview3DProps) =
 
         <Suspense fallback={<LoadingFallback />}>
           <Center>
-            <BraceletRing
-              items={items}
-              maxSlots={maxSlots}
-              hamsaDebugEnabled={hamsaDebugEnabled}
-              hamsaDebugXDeg={hamsaDebugXDeg}
-              hamsaDebugYDeg={hamsaDebugYDeg}
-            />
+            <BraceletRing items={items} maxSlots={maxSlots} debugOverrides={debugOverrides} />
           </Center>
           <Environment preset="apartment" />
         </Suspense>
