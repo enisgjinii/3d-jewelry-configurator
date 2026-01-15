@@ -321,7 +321,7 @@ export function analyzeModelGeometry(scene: THREE.Object3D): CharmModelMetadata 
   if (!attachmentPoint) {
     // This finds the *axis* and *center* of a real tunnel-like hole (e.g. for elastic band).
     const hole = detectThroughHole(scene, box);
-    if (hole && hole.confidence > 0.06) {
+    if (hole && hole.confidence > 0.02) {
       attachmentPoint = hole.center.clone().sub(center);
       holeAxis = hole.axis.clone().normalize();
       holeConfidence = hole.confidence;

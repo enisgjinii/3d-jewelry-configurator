@@ -97,6 +97,8 @@ function CharmModel({
 }) {
   const { scene } = useGLTF(modelPath);
 
+  const disableHoleAlignment = charmId === "clover";
+
   const metadata = useMemo(() => {
     const cached = modelAnalysisCache.get(modelPath);
     if (cached) return cached;
@@ -127,7 +129,7 @@ function CharmModel({
 
     // Shift model so the detected hole center becomes the local origin.
     // This guarantees the elastic band (placed at the charm position) passes through the hole.
-    if (metadata?.attachmentPoint) {
+    if (!disableHoleAlignment && metadata?.attachmentPoint) {
       const holeCenter = metadata.attachmentPoint.clone().multiplyScalar(scaleFactor);
       cloned.position.sub(holeCenter);
     }
@@ -147,12 +149,20 @@ function CharmModel({
   );
   const qBase = new THREE.Quaternion().setFromEuler(baseEuler);
 
-  // Align detected hole axis to the bracelet tangent direction at this angle.
-  // Bracelet circle: x=cos(a)*r, z=sin(a)*r -> tangent is (-sin(a), 0, cos(a))
+  const shouldAlignHoleAxis =
+    !disableHoleAlignment &&
+    !!metadata?.holeAxis &&
+    (metadata?.holeConfidence ?? 0) >= 0.02;
+
+  // Align detected hole axis to the desired target direction.
+  // Default target = bracelet tangent. For Hamsa, target = world-down so the hole points to ground.
   const tangent = new THREE.Vector3(-Math.sin(angle), 0, Math.cos(angle)).normalize();
+  const worldDown = new THREE.Vector3(0, -1, 0);
+
   const holeAxisAfterBase = holeAxis.clone().applyQuaternion(qBase).normalize();
-  const qAlign = new THREE.Quaternion().setFromUnitVectors(holeAxisAfterBase, tangent);
-  const finalQuaternion = qAlign.multiply(qBase);
+  const target = tangent;
+  const qAlign = new THREE.Quaternion().setFromUnitVectors(holeAxisAfterBase, target);
+  const finalQuaternion = shouldAlignHoleAxis ? qAlign.multiply(qBase) : qBase;
 
   return <primitive object={clonedScene} position={position} quaternion={finalQuaternion} />;
 }
