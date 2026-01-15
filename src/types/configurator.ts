@@ -10,6 +10,7 @@ export interface Charm {
   salePrice?: number;
   color?: string;
   rotationOffset?: [number, number, number]; // [x, y, z] rotation offset in radians for 3D display
+  positionOffset?: [number, number, number]; // [x, y, z] position offset for 3D display
   scaleMultiplier?: number; // Scale multiplier for 3D display (default 1.0)
 }
 

@@ -177,7 +177,9 @@ export const charms: Charm[] = [
     model3d: "/models/Fixed/Hamsa_Eye_V2_Fixed.glb",
     price: 6,
     category: "symbols",
-    rotationOffset: [0, 0, Math.PI / 2], // 90° Z rotation for upright display
+    rotationOffset: [1.3089969389957472, 0, 0],
+    positionOffset: [0, 0.01, 0],
+    scaleMultiplier: 0.72,
   },
   {
     id: "eye",

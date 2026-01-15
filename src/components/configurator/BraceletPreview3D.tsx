@@ -321,17 +321,25 @@ function BraceletRing({
         const debugPosition = debugOverrides?.[charm.id]?.position;
         const debugScale = debugOverrides?.[charm.id]?.scale;
 
+        // Combine charm's built-in position offset with debug position
+        const charmPosOffset = charm.positionOffset || [0, 0, 0];
+        const combinedPosition: [number, number, number] = [
+          modelPosition[0] + charmPosOffset[0] + (debugPosition?.[0] || 0),
+          modelPosition[1] + charmPosOffset[1] + (debugPosition?.[1] || 0),
+          modelPosition[2] + charmPosOffset[2] + (debugPosition?.[2] || 0),
+        ];
+
         return (
           <SafeCharmModel
             key={`${charm.id}-${index}`}
             modelPath={charm.model3d}
-            position={modelPosition}
+            position={combinedPosition}
             angle={angle}
             charmId={charm.id}
             rotationOffset={charm.rotationOffset}
             scaleMultiplier={charm.scaleMultiplier}
             debugRotation={debugRotation}
-            debugPosition={debugPosition}
+            debugPosition={undefined}
             debugScale={debugScale}
           />
         );
