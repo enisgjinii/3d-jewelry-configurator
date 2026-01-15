@@ -5,6 +5,7 @@ import { Charm, Bead, WristSize } from "@/types/configurator";
 import { KOMPSOS_CHARM } from "@/data/products";
 import { analyzeModelGeometry } from "@/utils/charmPlacement";
 import * as THREE from "three";
+import type { DebugOverride } from "./CharmDebugger";
 
 const modelAnalysisCache = new Map<string, ReturnType<typeof analyzeModelGeometry>>();
 
@@ -16,7 +17,7 @@ interface BraceletPreview3DProps {
   items: (Charm | Bead)[];
   wristSize: WristSize | null;
   maxSlots: number;
-  debugOverrides?: Record<string, [number, number, number]>;
+  debugOverrides?: Record<string, DebugOverride>;
 }
 
 // Error boundary for catching 3D component errors
@@ -89,6 +90,8 @@ function CharmModel({
   rotationOffset,
   scaleMultiplier = 1,
   debugRotation,
+  debugPosition,
+  debugScale,
 }: {
   modelPath: string;
   position: [number, number, number];
@@ -97,6 +100,8 @@ function CharmModel({
   rotationOffset?: [number, number, number];
   scaleMultiplier?: number;
   debugRotation?: [number, number, number] | undefined;
+  debugPosition?: [number, number, number] | undefined;
+  debugScale?: number | undefined;
 }) {
   const { scene } = useGLTF(modelPath);
 
@@ -114,7 +119,7 @@ function CharmModel({
   const { clonedScene, holeAxis } = useMemo(() => {
     const cloned = scene.clone(true);
 
-    const scaleFactor = (metadata?.optimalScale || 1) * scaleMultiplier;
+    const scaleFactor = (metadata?.optimalScale || 1) * scaleMultiplier * (debugScale || 1);
 
     cloned.traverse((child) => {
       if (!isThreeMesh(child)) return;
@@ -179,7 +184,15 @@ function CharmModel({
   const qAlign = new THREE.Quaternion().setFromUnitVectors(holeAxisAfterBase, target);
   const finalQuaternion = shouldAlignHoleAxis ? qAlign.multiply(qBase) : qBase;
 
-  return <primitive object={clonedScene} position={position} quaternion={finalQuaternion} />;
+  const finalPosition: [number, number, number] = debugPosition
+    ? [
+        position[0] + debugPosition[0],
+        position[1] + debugPosition[1],
+        position[2] + debugPosition[2],
+      ]
+    : position;
+
+  return <primitive object={clonedScene} position={finalPosition} quaternion={finalQuaternion} />;
 }
 
 // Wrapped charm model with error boundary
@@ -191,6 +204,8 @@ function SafeCharmModel({
   rotationOffset,
   scaleMultiplier,
   debugRotation,
+  debugPosition,
+  debugScale,
 }: {
   modelPath: string;
   position: [number, number, number];
@@ -199,6 +214,8 @@ function SafeCharmModel({
   rotationOffset?: [number, number, number];
   scaleMultiplier?: number;
   debugRotation?: [number, number, number] | undefined;
+  debugPosition?: [number, number, number] | undefined;
+  debugScale?: number | undefined;
 }) {
   // Fallback rotation for error/loading states
   const fallbackRotation: [number, number, number] = [0, -angle + Math.PI / 2, 0];
@@ -218,6 +235,8 @@ function SafeCharmModel({
           rotationOffset={rotationOffset}
           scaleMultiplier={scaleMultiplier}
           debugRotation={debugRotation}
+          debugPosition={debugPosition}
+          debugScale={debugScale}
         />
       </Suspense>
     </ModelErrorBoundary>
@@ -241,7 +260,7 @@ function BraceletRing({
 }: {
   items: (Charm | Bead)[];
   maxSlots: number;
-  debugOverrides?: Record<string, [number, number, number]>;
+  debugOverrides?: Record<string, DebugOverride>;
 }) {
   // Combine Kompsos + user items
   const allItems = useMemo(
@@ -298,7 +317,9 @@ function BraceletRing({
           );
         }
 
-        const debugRotation = debugOverrides?.[charm.id];
+        const debugRotation = debugOverrides?.[charm.id]?.rotation;
+        const debugPosition = debugOverrides?.[charm.id]?.position;
+        const debugScale = debugOverrides?.[charm.id]?.scale;
 
         return (
           <SafeCharmModel
@@ -310,6 +331,8 @@ function BraceletRing({
             rotationOffset={charm.rotationOffset}
             scaleMultiplier={charm.scaleMultiplier}
             debugRotation={debugRotation}
+            debugPosition={debugPosition}
+            debugScale={debugScale}
           />
         );
       })}

@@ -27,7 +27,7 @@ import { Loader2 } from "lucide-react";
 
 import { useNavigate, useLocation } from "react-router-dom";
 import { Preview3DProvider } from "./Charm3DThumbnail";
-import { CharmDebugger } from "./CharmDebugger";
+import { CharmDebugger, DebugOverride } from "./CharmDebugger";
 
 interface ConfiguratorPageProps {
   defaultView?: "2d" | "3d";
@@ -51,14 +51,12 @@ export const ConfiguratorPage = ({ defaultView = "3d" }: ConfiguratorPageProps) 
 
   // Debugger State
   const [debugSelectedCharmId, setDebugSelectedCharmId] = useState<string | null>(null);
-  const [debugOverrides, setDebugOverrides] = useState<
-    Record<string, [number, number, number]>
-  >({});
+  const [debugOverrides, setDebugOverrides] = useState<Record<string, DebugOverride>>({});
 
-  const handleUpdateOverride = (id: string, rotation: [number, number, number]) => {
+  const handleUpdateOverride = (id: string, override: DebugOverride) => {
     setDebugOverrides((prev) => ({
       ...prev,
-      [id]: rotation,
+      [id]: override,
     }));
   };
 
