@@ -186,6 +186,7 @@ export const charms: Charm[] = [
     model3d: "/models/Fixed/Eye_v2_Fixed.glb",
     price: 6,
     category: "symbols",
+    rotationOffset: [0, 1.4835298641951802, 0],
   },
   {
     id: "moon",
