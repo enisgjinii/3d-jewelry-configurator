@@ -87,6 +87,7 @@ function CharmModel({
   charmId,
   rotationOffset,
   scaleMultiplier = 1,
+  debugRotation,
 }: {
   modelPath: string;
   position: [number, number, number];
@@ -94,6 +95,7 @@ function CharmModel({
   charmId: string;
   rotationOffset?: [number, number, number];
   scaleMultiplier?: number;
+  debugRotation?: [number, number, number] | undefined;
 }) {
   const { scene } = useGLTF(modelPath);
 
@@ -141,10 +143,22 @@ function CharmModel({
   }, [scene, metadata, scaleMultiplier]);
 
   // Base rotation: face outward (same behavior as before)
+  // Small per-charm manual tweaks (fine adjustments)
+  // Default X rotation in degrees for specific charms
+  const DEFAULT_X_ROT_DEG = 110;
+  const DEFAULT_X_ROT_RAD = (DEFAULT_X_ROT_DEG * Math.PI) / 180;
+  const MANUAL_EXTRA_ROTATION: [number, number, number] = [DEFAULT_X_ROT_RAD, 0, 0];
+  const manualExtra =
+    charmId === "hamsa" || charmId === "blue-eye-hand" ? MANUAL_EXTRA_ROTATION : [0, 0, 0];
+  
+  // If debug rotation is active (slider on), it OVERRIDES the default manual extra.
+  // Otherwise, we use the default manual extra.
+  const effectiveExtra = debugRotation !== undefined ? debugRotation : manualExtra;
+
   const baseEuler = new THREE.Euler(
-    0 + (rotationOffset?.[0] || 0),
-    -angle + Math.PI / 2 + (rotationOffset?.[1] || 0),
-    0 + (rotationOffset?.[2] || 0),
+    0 + (rotationOffset?.[0] || 0) + (effectiveExtra[0] || 0),
+    -angle + Math.PI / 2 + (rotationOffset?.[1] || 0) + (effectiveExtra[1] || 0),
+    0 + (rotationOffset?.[2] || 0) + (effectiveExtra[2] || 0),
     "XYZ",
   );
   const qBase = new THREE.Quaternion().setFromEuler(baseEuler);
@@ -175,6 +189,7 @@ function SafeCharmModel({
   charmId,
   rotationOffset,
   scaleMultiplier,
+  debugRotation,
 }: {
   modelPath: string;
   position: [number, number, number];
@@ -182,6 +197,7 @@ function SafeCharmModel({
   charmId: string;
   rotationOffset?: [number, number, number];
   scaleMultiplier?: number;
+  debugRotation?: [number, number, number] | undefined;
 }) {
   // Fallback rotation for error/loading states
   const fallbackRotation: [number, number, number] = [0, -angle + Math.PI / 2, 0];
@@ -200,6 +216,7 @@ function SafeCharmModel({
           charmId={charmId}
           rotationOffset={rotationOffset}
           scaleMultiplier={scaleMultiplier}
+          debugRotation={debugRotation}
         />
       </Suspense>
     </ModelErrorBoundary>
@@ -216,7 +233,19 @@ function LoadingFallback() {
   );
 }
 
-function BraceletRing({ items, maxSlots }: { items: (Charm | Bead)[]; maxSlots: number }) {
+function BraceletRing({
+  items,
+  maxSlots,
+  hamsaDebugEnabled,
+  hamsaDebugXDeg,
+  hamsaDebugYDeg,
+}: {
+  items: (Charm | Bead)[];
+  maxSlots: number;
+  hamsaDebugEnabled?: boolean;
+  hamsaDebugXDeg?: number;
+  hamsaDebugYDeg?: number;
+}) {
   // Combine Kompsos + user items
   const allItems = useMemo(
     () => [
@@ -272,6 +301,15 @@ function BraceletRing({ items, maxSlots }: { items: (Charm | Bead)[]; maxSlots: 
           );
         }
 
+        const debugRotation =
+          hamsaDebugEnabled && charm.id === "hamsa"
+            ? [
+                ((hamsaDebugXDeg ?? 0) * Math.PI) / 180,
+                ((hamsaDebugYDeg ?? 0) * Math.PI) / 180,
+                0,
+              ]
+            : undefined;
+
         return (
           <SafeCharmModel
             key={`${charm.id}-${index}`}
@@ -281,6 +319,7 @@ function BraceletRing({ items, maxSlots }: { items: (Charm | Bead)[]; maxSlots: 
             charmId={charm.id}
             rotationOffset={charm.rotationOffset}
             scaleMultiplier={charm.scaleMultiplier}
+            debugRotation={debugRotation}
           />
         );
       })}
@@ -290,6 +329,10 @@ function BraceletRing({ items, maxSlots }: { items: (Charm | Bead)[]; maxSlots: 
 
 export const BraceletPreview3D = ({ items, maxSlots }: BraceletPreview3DProps) => {
   const [isAutoRotate, setIsAutoRotate] = useState(true);
+  // Debug controls for Hamsa rotation
+  const [hamsaDebugEnabled, setHamsaDebugEnabled] = useState(false);
+  const [hamsaDebugXDeg, setHamsaDebugXDeg] = useState(110); // degrees
+  const [hamsaDebugYDeg, setHamsaDebugYDeg] = useState(0); // degrees
 
   return (
     <div className="w-full h-[400px] rounded-xl overflow-hidden bg-white border border-gray-200 relative">
@@ -310,6 +353,40 @@ export const BraceletPreview3D = ({ items, maxSlots }: BraceletPreview3DProps) =
           </>
         )}
       </button>
+
+      {/* Debug controls for rotating Hamsa only */}
+      <div className="absolute top-12 right-3 z-10 bg-white/90 px-3 py-2 rounded-md text-xs text-gray-700 shadow-md border border-gray-200">
+        <label className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={hamsaDebugEnabled}
+            onChange={(e) => setHamsaDebugEnabled(e.target.checked)}
+          />
+          Rotate Hamsa Only
+        </label>
+        <div className="mt-2">
+          <input
+            type="range"
+            min={-180}
+            max={180}
+            step={1}
+            value={hamsaDebugXDeg}
+            onChange={(e) => setHamsaDebugXDeg(Number(e.target.value))}
+          />
+          <div className="text-right text-[11px] mt-1">X: {hamsaDebugXDeg}°</div>
+        </div>
+        <div className="mt-2">
+          <input
+            type="range"
+            min={-180}
+            max={180}
+            step={1}
+            value={hamsaDebugYDeg}
+            onChange={(e) => setHamsaDebugYDeg(Number(e.target.value))}
+          />
+          <div className="text-right text-[11px] mt-1">Y: {hamsaDebugYDeg}°</div>
+        </div>
+      </div>
 
       <Canvas
         camera={{ position: [0, 4, 6], fov: 45 }}
@@ -332,7 +409,13 @@ export const BraceletPreview3D = ({ items, maxSlots }: BraceletPreview3DProps) =
 
         <Suspense fallback={<LoadingFallback />}>
           <Center>
-            <BraceletRing items={items} maxSlots={maxSlots} />
+            <BraceletRing
+              items={items}
+              maxSlots={maxSlots}
+              hamsaDebugEnabled={hamsaDebugEnabled}
+              hamsaDebugXDeg={hamsaDebugXDeg}
+              hamsaDebugYDeg={hamsaDebugYDeg}
+            />
           </Center>
           <Environment preset="apartment" />
         </Suspense>
