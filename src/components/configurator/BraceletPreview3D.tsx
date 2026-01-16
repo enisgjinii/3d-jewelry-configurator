@@ -125,7 +125,14 @@ function CharmModel({
       if (!isThreeMesh(child)) return;
       child.castShadow = true;
       child.receiveShadow = true;
-      child.material = child.material?.clone?.() ?? child.material;
+      // Clone material safely whether it's an array or a single material
+      if (Array.isArray(child.material)) {
+        child.material = child.material.map((m) =>
+          m && typeof (m as THREE.Material).clone === "function" ? (m as THREE.Material).clone() : m,
+        );
+      } else if (child.material && typeof (child.material as THREE.Material).clone === "function") {
+        child.material = (child.material as THREE.Material).clone();
+      }
     });
     cloned.scale.setScalar(scaleFactor);
 
@@ -146,7 +153,7 @@ function CharmModel({
       clonedScene: cloned,
       holeAxis: (metadata?.holeAxis ?? new THREE.Vector3(1, 0, 0)).clone().normalize(),
     };
-  }, [scene, metadata, scaleMultiplier]);
+  }, [scene, metadata, scaleMultiplier, debugScale, disableHoleAlignment]);
 
   // Base rotation: face outward (same behavior as before)
   // Small per-charm manual tweaks (fine adjustments)
@@ -273,7 +280,8 @@ function BraceletRing({
 
   // Fixed angle step for flush positioning - charms sit next to each other
   // This creates a tighter spacing so charms hide the elastic cord
-  const charmAngularWidth = 0.28; // ~16 degrees per charm, adjust for charm size
+  const minSlots = Math.max(1, maxSlots);
+  const charmAngularWidth = (Math.PI * 2) / minSlots;
   const radius = 2;
   // Start angle: top-left of the bracelet (-135 degrees from top)
   const startAngle = -Math.PI * 0.75;
@@ -286,7 +294,7 @@ function BraceletRing({
   return (
     <group>
       {/* Bracelet Ring */}
-      <mesh geometry={ringGeometry} rotation={[Math.PI / 2, 0, 0]}>
+      <mesh geometry={ringGeometry} rotation={[Math.PI / 2, Math.PI, 0]}>
         <meshStandardMaterial color="#c0c0c0" metalness={0.8} roughness={0.2} />
       </mesh>
 
