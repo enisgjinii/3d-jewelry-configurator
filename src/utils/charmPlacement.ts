@@ -365,13 +365,15 @@ export function calculateCharmPositions(
   // Calculate total arc needed for all charms
   let totalArcNeeded = 0;
   const arcWidths: number[] = [];
+  const isFull = charmsMetadata.length >= totalSlots;
+  const padding = isFull ? CHARM_PADDING * 0.5 : CHARM_PADDING;
 
   for (const metadata of charmsMetadata) {
     // Use default width for charms without metadata
     const arcWidth = metadata?.arcWidth ?? TARGET_CHARM_SIZE;
     arcWidths.push(arcWidth);
     // Convert arc width to angle: angle = arcWidth / radius
-    totalArcNeeded += arcWidth / braceletRadius + CHARM_PADDING;
+    totalArcNeeded += arcWidth / braceletRadius + padding;
   }
 
   // Available arc is the full circle (2π)
@@ -381,14 +383,17 @@ export function calculateCharmPositions(
   let useEvenDistribution = false;
   let extraPadding = 0;
 
-  if (totalArcNeeded < availableArc * 0.7) {
+  if (isFull) {
+    useEvenDistribution = true;
+    extraPadding = (availableArc - totalArcNeeded) / charmsMetadata.length;
+  } else if (totalArcNeeded < availableArc * 0.7) {
     // If charms don't fill 70% of bracelet, distribute evenly with extra spacing
     useEvenDistribution = true;
     extraPadding = (availableArc - totalArcNeeded) / charmsMetadata.length;
   }
 
   // Calculate positions
-  let currentAngle = -Math.PI / 2; // Start at top
+  let currentAngle = Math.PI / 2; // Start at bottom (match 2D preview)
 
   for (let i = 0; i < charmsMetadata.length; i++) {
     const metadata = charmsMetadata[i];
@@ -422,7 +427,7 @@ export function calculateCharmPositions(
     });
 
     // Move past this charm and add padding
-    currentAngle += halfAngular + CHARM_PADDING;
+    currentAngle += halfAngular + padding;
     if (useEvenDistribution) {
       currentAngle += extraPadding;
     }

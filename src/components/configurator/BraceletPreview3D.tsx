@@ -315,8 +315,8 @@ function BraceletRing({
   );
 
   const minSlots = Math.max(1, maxSlots);
+  const totalSlots = minSlots + 1;
   const radius = 2;
-  const angleOffset = -Math.PI / 4;
 
   const metadataForItems = useMemo(() => {
     void metadataVersion;
@@ -335,8 +335,8 @@ function BraceletRing({
   }, [allItems, metadataVersion]);
 
   const positions = useMemo(() => {
-    return calculateCharmPositions(metadataForItems, radius, minSlots);
-  }, [metadataForItems, radius, minSlots]);
+    return calculateCharmPositions(metadataForItems, radius, totalSlots);
+  }, [metadataForItems, radius, totalSlots]);
 
   // Create the bracelet ring geometry
   const ringGeometry = useMemo(() => {
@@ -355,8 +355,7 @@ function BraceletRing({
         const charm = item as Charm;
 
         const positionData = positions[index];
-        const baseAngle = positionData?.angle ?? 0;
-        const angle = baseAngle + angleOffset;
+        const angle = positionData?.angle ?? 0;
         const x = Math.cos(angle) * radius;
         const z = Math.sin(angle) * radius;
         // Y position: negative offset to DROP charms so the band passes

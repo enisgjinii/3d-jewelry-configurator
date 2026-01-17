@@ -160,6 +160,9 @@ export const charms: Charm[] = [
     model3d: "/models/Clover.glb",
     price: 6,
     category: "flowers",
+    rotationOffset: [0, -0.4363323129985824, 0],
+    positionOffset: [0, 0.1, 0],
+    scaleMultiplier: 1,
   },
 
   // Symbols
