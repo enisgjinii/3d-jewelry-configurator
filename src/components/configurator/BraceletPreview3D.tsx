@@ -1,9 +1,18 @@
-import { Suspense, useMemo, Component, ReactNode, useState } from "react";
+import {
+  Suspense,
+  useMemo,
+  Component,
+  ReactNode,
+  useState,
+  useEffect,
+  useCallback,
+  Fragment,
+} from "react";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, useGLTF, Environment, Center, Html } from "@react-three/drei";
 import { Charm, Bead, WristSize } from "@/types/configurator";
 import { KOMPSOS_CHARM } from "@/data/products";
-import { analyzeModelGeometry } from "@/utils/charmPlacement";
+import { analyzeModelGeometry, calculateCharmPositions } from "@/utils/charmPlacement";
 import * as THREE from "three";
 import type { DebugOverride } from "./CharmDebugger";
 
@@ -260,6 +269,28 @@ function LoadingFallback() {
   );
 }
 
+function CharmMetadataLoader({
+  modelPath,
+  onReady,
+}: {
+  modelPath: string;
+  onReady: () => void;
+}) {
+  const { scene } = useGLTF(modelPath);
+
+  const computed = useMemo(() => analyzeModelGeometry(scene), [scene]);
+
+  useEffect(() => {
+    const cached = modelAnalysisCache.get(modelPath);
+    if (cached !== computed) {
+      modelAnalysisCache.set(modelPath, computed);
+      onReady();
+    }
+  }, [modelPath, computed, onReady]);
+
+  return null;
+}
+
 function BraceletRing({
   items,
   maxSlots,
@@ -269,6 +300,11 @@ function BraceletRing({
   maxSlots: number;
   debugOverrides?: Record<string, DebugOverride>;
 }) {
+  const [metadataVersion, setMetadataVersion] = useState(0);
+  const handleMetadataReady = useCallback(() => {
+    setMetadataVersion((value) => value + 1);
+  }, []);
+
   // Combine Kompsos + user items
   const allItems = useMemo(
     () => [
@@ -278,13 +314,29 @@ function BraceletRing({
     [items],
   );
 
-  // Fixed angle step for flush positioning - charms sit next to each other
-  // This creates a tighter spacing so charms hide the elastic cord
   const minSlots = Math.max(1, maxSlots);
-  const charmAngularWidth = (Math.PI * 2) / minSlots;
   const radius = 2;
-  // Start angle: top-left of the bracelet (-135 degrees from top)
-  const startAngle = -Math.PI * 0.75;
+  const angleOffset = -Math.PI / 4;
+
+  const metadataForItems = useMemo(() => {
+    void metadataVersion;
+    return allItems.map((item) => {
+      const charm = item as Charm;
+      if (!charm.model3d) return null;
+      const base = modelAnalysisCache.get(charm.model3d);
+      if (!base) return null;
+      const scaleMultiplier = charm.scaleMultiplier ?? 1;
+      return {
+        ...base,
+        optimalScale: (base.optimalScale ?? 1) * scaleMultiplier,
+        arcWidth: base.arcWidth * scaleMultiplier,
+      };
+    });
+  }, [allItems, metadataVersion]);
+
+  const positions = useMemo(() => {
+    return calculateCharmPositions(metadataForItems, radius, minSlots);
+  }, [metadataForItems, radius, minSlots]);
 
   // Create the bracelet ring geometry
   const ringGeometry = useMemo(() => {
@@ -302,14 +354,14 @@ function BraceletRing({
       {allItems.map((item, index) => {
         const charm = item as Charm;
 
-        // Each charm is placed at startAngle + (index * charmAngularWidth)
-        // This creates flush positioning where charms sit next to each other
-        const angle = startAngle + index * charmAngularWidth;
+        const positionData = positions[index];
+        const baseAngle = positionData?.angle ?? 0;
+        const angle = baseAngle + angleOffset;
         const x = Math.cos(angle) * radius;
         const z = Math.sin(angle) * radius;
         // Y position: negative offset to DROP charms so the band passes
         // through their detected HOLE center (we shift the model origin to the hole)
-        const yOffset = 0;
+        const yOffset = positionData?.position.y ?? 0;
         const modelPosition: [number, number, number] = [x, yOffset, z];
         const modelRotation: [number, number, number] = [0, -angle + Math.PI / 2, 0];
 
@@ -338,18 +390,20 @@ function BraceletRing({
         ];
 
         return (
-          <SafeCharmModel
-            key={`${charm.id}-${index}`}
-            modelPath={charm.model3d}
-            position={combinedPosition}
-            angle={angle}
-            charmId={charm.id}
-            rotationOffset={charm.rotationOffset}
-            scaleMultiplier={charm.scaleMultiplier}
-            debugRotation={debugRotation}
-            debugPosition={undefined}
-            debugScale={debugScale}
-          />
+          <Fragment key={`${charm.id}-${index}`}>
+            <CharmMetadataLoader modelPath={charm.model3d} onReady={handleMetadataReady} />
+            <SafeCharmModel
+              modelPath={charm.model3d}
+              position={combinedPosition}
+              angle={angle}
+              charmId={charm.id}
+              rotationOffset={charm.rotationOffset}
+              scaleMultiplier={charm.scaleMultiplier}
+              debugRotation={debugRotation}
+              debugPosition={undefined}
+              debugScale={debugScale}
+            />
+          </Fragment>
         );
       })}
     </group>
