@@ -366,7 +366,7 @@ export function calculateCharmPositions(
   let totalArcNeeded = 0;
   const arcWidths: number[] = [];
   const isFull = charmsMetadata.length >= totalSlots;
-  const padding = isFull ? CHARM_PADDING * 0.5 : CHARM_PADDING;
+  const padding = isFull ? CHARM_PADDING * 0.2 : CHARM_PADDING * 0.8;
 
   for (const metadata of charmsMetadata) {
     // Use default width for charms without metadata
