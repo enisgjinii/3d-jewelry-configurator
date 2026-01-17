@@ -14,6 +14,9 @@ export const threadSizes: ThreadSize[] = [
     diameter: "17cm",
     price: 28,
     image: "https://images.unsplash.com/photo-1573408301185-9146fe634ad0?w=200&h=200&fit=crop",
+    rotationOffset: [-0.17453292519943295, 0, 0],
+    positionOffset: [0, 0, 0],
+    scaleMultiplier: 1,
   },
   {
     id: "m",
