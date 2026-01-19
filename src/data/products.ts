@@ -233,6 +233,9 @@ export const charms: Charm[] = [
     model3d: "/models/Heart_5Colors.glb",
     price: 6,
     category: "symbols",
+    rotationOffset: [0, 0, 0],
+    positionOffset: [0, 0.11, 0.02],
+    scaleMultiplier: 1,
   },
   {
     id: "heart-silver",
