@@ -174,6 +174,9 @@ export const charms: Charm[] = [
     model3d: "/models/Fixed/Eye_Circle_v2_Fixed.glb",
     price: 6,
     category: "symbols",
+    rotationOffset: [0, 1.6231562043547263, 0],
+    positionOffset: [0, 0.03, 0],
+    scaleMultiplier: 1,
   },
   {
     id: "blue-eye-hand",
