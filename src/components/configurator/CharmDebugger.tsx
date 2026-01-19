@@ -7,6 +7,7 @@ export type DebugOverride = {
   rotation: [number, number, number];
   position: [number, number, number];
   scale: number;
+  wireframe?: boolean;
 };
 
 interface CharmDebuggerProps {
@@ -36,6 +37,7 @@ export function CharmDebugger({
       rotation: [0, 0, 0],
       position: [0, 0, 0],
       scale: 1,
+      wireframe: false,
     };
 
   const [rotX, rotY, rotZ] = currentOverride.rotation.map((r) =>
@@ -43,6 +45,7 @@ export function CharmDebugger({
   );
   const [posX, posY, posZ] = currentOverride.position;
   const scale = currentOverride.scale;
+  const isWireframe = !!currentOverride.wireframe;
 
   const updateRotation = (idx: 0 | 1 | 2, deg: number) => {
     if (!selectedCharmId) return;
@@ -72,12 +75,21 @@ export function CharmDebugger({
     });
   };
 
+  const toggleWireframe = () => {
+    if (!selectedCharmId) return;
+    onUpdateOverride(selectedCharmId, {
+      ...currentOverride,
+      wireframe: !isWireframe,
+    });
+  };
+
   const handleReset = () => {
     if (!selectedCharmId) return;
     onUpdateOverride(selectedCharmId, {
       rotation: [0, 0, 0],
       position: [0, 0, 0],
       scale: 1,
+      wireframe: false,
     });
   };
 
@@ -133,70 +145,173 @@ export function CharmDebugger({
           </div>
 
           {selectedCharmId && (
-            <div className="space-y-3">
-              {[
-                { label: "X Rotation", val: rotX, idx: 0 },
-                { label: "Y Rotation", val: rotY, idx: 1 },
-                { label: "Z Rotation", val: rotZ, idx: 2 },
-              ].map((axis) => (
-                <div key={axis.label}>
-                  <div className="flex justify-between text-xs mb-1">
-                    <span>{axis.label}</span>
-                    <span className="font-mono">{axis.val}°</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={-180}
-                    max={180}
-                    step={1}
-                    value={axis.val}
-                    onChange={(e) => updateRotation(axis.idx as 0 | 1 | 2, Number(e.target.value))}
-                    className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+            <div className="space-y-6">
+              {/* Inspection Mode */}
+              <div className="flex items-center justify-between bg-white p-2 rounded border border-gray-100">
+                <label className="text-xs font-medium text-gray-700">Show Wireframe</label>
+                <div
+                  className={`w-8 h-4 rounded-full p-0.5 cursor-pointer transition-colors ${
+                    isWireframe ? "bg-blue-500" : "bg-gray-300"
+                  }`}
+                  onClick={toggleWireframe}
+                >
+                  <div
+                    className={`w-3 h-3 bg-white rounded-full shadow-sm transform transition-transform ${
+                      isWireframe ? "translate-x-4" : "translate-x-0"
+                    }`}
                   />
                 </div>
-              ))}
-
-              {[
-                { label: "X Position", val: posX, idx: 0 },
-                { label: "Y Position", val: posY, idx: 1 },
-                { label: "Z Position", val: posZ, idx: 2 },
-              ].map((axis) => (
-                <div key={axis.label}>
-                  <div className="flex justify-between text-xs mb-1">
-                    <span>{axis.label}</span>
-                    <span className="font-mono">{axis.val.toFixed(2)}</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={-0.5}
-                    max={0.5}
-                    step={0.01}
-                    value={axis.val}
-                    onChange={(e) => updatePosition(axis.idx as 0 | 1 | 2, Number(e.target.value))}
-                    className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer"
-                  />
-                </div>
-              ))}
-
-              <div>
-                <div className="flex justify-between text-xs mb-1">
-                  <span>Scale</span>
-                  <span className="font-mono">{scale.toFixed(2)}x</span>
-                </div>
-                <input
-                  type="range"
-                  min={0.5}
-                  max={2}
-                  step={0.01}
-                  value={scale}
-                  onChange={(e) => updateScale(Number(e.target.value))}
-                  className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer"
-                />
               </div>
 
-              <div className="flex gap-2">
+              {/* Rotation */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    Rotation ({currentOverride.rotation.map((r) => Math.round((r * 180) / Math.PI)).join(", ")})
+                  </h4>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() =>
+                      onUpdateOverride(selectedCharmId, {
+                        ...currentOverride,
+                        rotation: [0, 0, 0],
+                      })
+                    }
+                    className="h-5 text-[10px] px-2 text-red-500 hover:text-red-600 hover:bg-red-50"
+                  >
+                    Reset Rot
+                  </Button>
+                </div>
+                {[
+                  { label: "X", val: rotX, idx: 0 },
+                  { label: "Y", val: rotY, idx: 1 },
+                  { label: "Z", val: rotZ, idx: 2 },
+                ].map((axis) => (
+                  <div key={axis.label} className="flex items-center gap-2">
+                    <span className="w-4 text-xs font-medium text-gray-400">{axis.label}</span>
+                    <input
+                      type="range"
+                      min={-180}
+                      max={180}
+                      step={1}
+                      value={axis.val}
+                      onChange={(e) => updateRotation(axis.idx as 0 | 1 | 2, Number(e.target.value))}
+                      className="flex-1 h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                    />
+                    <div className="relative">
+                      <input
+                        type="number"
+                        min={-180}
+                        max={180}
+                        value={axis.val}
+                        onChange={(e) =>
+                          updateRotation(axis.idx as 0 | 1 | 2, Number(e.target.value))
+                        }
+                        className="w-12 text-xs border border-gray-200 rounded px-1 py-0.5 text-right font-mono"
+                      />
+                      <span className="absolute right-4 top-0.5 text-[10px] text-gray-400 pointer-events-none opacity-0">
+                        °
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Position */}
+              <div className="space-y-3 pt-3 border-t border-gray-100">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    Position ({currentOverride.position.map((p) => p.toFixed(2)).join(", ")})
+                  </h4>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() =>
+                      onUpdateOverride(selectedCharmId, {
+                        ...currentOverride,
+                        position: [0, 0, 0],
+                      })
+                    }
+                    className="h-5 text-[10px] px-2 text-red-500 hover:text-red-600 hover:bg-red-50"
+                  >
+                    Reset Pos
+                  </Button>
+                </div>
+                {[
+                  { label: "X", val: posX, idx: 0 },
+                  { label: "Y", val: posY, idx: 1 },
+                  { label: "Z", val: posZ, idx: 2 },
+                ].map((axis) => (
+                  <div key={axis.label} className="flex items-center gap-2">
+                    <span className="w-4 text-xs font-medium text-gray-400">{axis.label}</span>
+                    <input
+                      type="range"
+                      min={-0.5}
+                      max={0.5}
+                      step={0.01}
+                      value={axis.val}
+                      onChange={(e) => updatePosition(axis.idx as 0 | 1 | 2, Number(e.target.value))}
+                      className="flex-1 h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                    />
+                    <input
+                      type="number"
+                      step={0.01}
+                      value={Number(axis.val.toFixed(2))}
+                      onChange={(e) =>
+                        updatePosition(axis.idx as 0 | 1 | 2, Number(e.target.value))
+                      }
+                      className="w-12 text-xs border border-gray-200 rounded px-1 py-0.5 text-right font-mono"
+                    />
+                  </div>
+                ))}
+              </div>
+
+              {/* Scale */}
+              <div className="space-y-3 pt-3 border-t border-gray-100">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    Scale
+                  </h4>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() =>
+                      onUpdateOverride(selectedCharmId, {
+                        ...currentOverride,
+                        scale: 1,
+                      })
+                    }
+                    className="h-5 text-[10px] px-2 text-red-500 hover:text-red-600 hover:bg-red-50"
+                  >
+                    Reset Scale
+                  </Button>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="w-4 text-xs font-medium text-gray-400">S</span>
+                  <input
+                    type="range"
+                    min={0.1}
+                    max={3}
+                    step={0.01}
+                    value={scale}
+                    onChange={(e) => updateScale(Number(e.target.value))}
+                    className="flex-1 h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                  />
+                  <input
+                    type="number"
+                    step={0.01}
+                    value={Number(scale.toFixed(2))}
+                    onChange={(e) => updateScale(Number(e.target.value))}
+                    className="w-12 text-xs border border-gray-200 rounded px-1 py-0.5 text-right font-mono"
+                  />
+                </div>
+              </div>
+
+              {/* Actions */}
+              <div className="pt-4 border-t border-gray-100 flex gap-2">
                 <Button onClick={handleReset} size="sm" variant="outline" className="flex-1">
-                  Reset
+                  Reset All
                 </Button>
                 <Button onClick={handleCopy} size="sm" className="flex-1 gap-2">
                   <Copy className="w-3.5 h-3.5" />

@@ -101,6 +101,7 @@ function CharmModel({
   debugRotation,
   debugPosition,
   debugScale,
+  debugWireframe,
 }: {
   modelPath: string;
   position: [number, number, number];
@@ -111,10 +112,11 @@ function CharmModel({
   debugRotation?: [number, number, number] | undefined;
   debugPosition?: [number, number, number] | undefined;
   debugScale?: number | undefined;
+  debugWireframe?: boolean | undefined;
 }) {
   const { scene } = useGLTF(modelPath);
 
-  const disableHoleAlignment = charmId === "clover";
+  const disableHoleAlignment = charmId === "clover" || charmId === "blue-eye";
 
   const metadata = useMemo(() => {
     const cached = modelAnalysisCache.get(modelPath);
@@ -139,8 +141,12 @@ function CharmModel({
         child.material = child.material.map((m) =>
           m && typeof (m as THREE.Material).clone === "function" ? (m as THREE.Material).clone() : m,
         );
+        child.material.forEach((m) => {
+          if (m) (m as THREE.MeshStandardMaterial).wireframe = !!debugWireframe;
+        });
       } else if (child.material && typeof (child.material as THREE.Material).clone === "function") {
         child.material = (child.material as THREE.Material).clone();
+        (child.material as THREE.MeshStandardMaterial).wireframe = !!debugWireframe;
       }
     });
     cloned.scale.setScalar(scaleFactor);
@@ -162,7 +168,7 @@ function CharmModel({
       clonedScene: cloned,
       holeAxis: (metadata?.holeAxis ?? new THREE.Vector3(1, 0, 0)).clone().normalize(),
     };
-  }, [scene, metadata, scaleMultiplier, debugScale, disableHoleAlignment]);
+  }, [scene, metadata, scaleMultiplier, debugScale, debugWireframe, disableHoleAlignment]);
 
   // Base rotation: face outward (same behavior as before)
   // Small per-charm manual tweaks (fine adjustments)
@@ -222,6 +228,7 @@ function SafeCharmModel({
   debugRotation,
   debugPosition,
   debugScale,
+  debugWireframe,
 }: {
   modelPath: string;
   position: [number, number, number];
@@ -232,6 +239,7 @@ function SafeCharmModel({
   debugRotation?: [number, number, number] | undefined;
   debugPosition?: [number, number, number] | undefined;
   debugScale?: number | undefined;
+  debugWireframe?: boolean | undefined;
 }) {
   // Fallback rotation for error/loading states
   const fallbackRotation: [number, number, number] = [0, -angle + Math.PI / 2, 0];
@@ -253,6 +261,7 @@ function SafeCharmModel({
           debugRotation={debugRotation}
           debugPosition={debugPosition}
           debugScale={debugScale}
+          debugWireframe={debugWireframe}
         />
       </Suspense>
     </ModelErrorBoundary>
@@ -379,6 +388,7 @@ function BraceletRing({
         const debugRotation = debugOverrides?.[charm.id]?.rotation;
         const debugPosition = debugOverrides?.[charm.id]?.position;
         const debugScale = debugOverrides?.[charm.id]?.scale;
+        const debugWireframe = debugOverrides?.[charm.id]?.wireframe;
 
         // Combine charm's built-in position offset with debug position
         const charmPosOffset = charm.positionOffset || [0, 0, 0];
@@ -401,6 +411,7 @@ function BraceletRing({
               debugRotation={debugRotation}
               debugPosition={undefined}
               debugScale={debugScale}
+              debugWireframe={debugWireframe}
             />
           </Fragment>
         );
