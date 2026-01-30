@@ -261,7 +261,7 @@ export const charms: Charm[] = [
     price: 6,
     category: "symbols",
     rotationOffset: [-0.034906585039886584, -1.5009831567151233, 0],
-    positionOffset: [-0.05, 0.01, 0.03],
+    positionOffset: [0, 0.01, 0.03],
     scaleMultiplier: 0.7,
   },
   {
