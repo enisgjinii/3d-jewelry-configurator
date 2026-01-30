@@ -35,14 +35,14 @@ export interface CharmPosition {
   scale: number;
 }
 
-// Target size for normalized charms - increased for better visibility
-const TARGET_CHARM_SIZE = 0.85;
+// Target size for normalized charms - adjusted for proper visibility
+const TARGET_CHARM_SIZE = 0.45;
 
-// Padding between charms (in radians) - minimal gap
-const CHARM_PADDING = 0.01;
+// Minimum padding between charms (in radians) - ensures small gap
+const CHARM_PADDING = 0.05;
 
 // Minimum gap multiplier when bracelet is nearly full
-const MIN_PADDING_MULTIPLIER = 0.5;
+const MIN_PADDING_MULTIPLIER = 0.4;
 
 // Attachment point mesh name patterns
 const ATTACHMENT_PATTERNS = ["attachment", "connector", "hook", "anchor", "mount", "ring", "loop"];
@@ -354,7 +354,7 @@ export function analyzeModelGeometry(scene: THREE.Object3D): CharmModelMetadata 
 
 /**
  * Calculate positions for all charms on the bracelet
- * Uses dynamic spacing based on actual model widths
+ * Uses even distribution around the full circle
  */
 export function calculateCharmPositions(
   charmsMetadata: (CharmModelMetadata | null)[],
@@ -362,61 +362,32 @@ export function calculateCharmPositions(
   totalSlots: number,
 ): CharmPosition[] {
   const positions: CharmPosition[] = [];
+  const numCharms = charmsMetadata.length;
 
-  if (charmsMetadata.length === 0) {
+  if (numCharms === 0) {
     return positions;
   }
 
-  // Calculate total arc needed for all charms
-  let totalArcNeeded = 0;
-  const arcWidths: number[] = [];
-  const isFull = charmsMetadata.length >= totalSlots;
-  
-  // Base padding between charms
-  const basePadding = CHARM_PADDING;
-
-  for (const metadata of charmsMetadata) {
-    // Use default width for charms without metadata
-    const arcWidth = metadata?.arcWidth ?? TARGET_CHARM_SIZE;
-    arcWidths.push(arcWidth);
-    // Convert arc width to angle: angle = arcWidth / radius
-    totalArcNeeded += arcWidth / braceletRadius + basePadding;
-  }
-
   // Available arc is the full circle (2π)
-  const availableArc = 2 * Math.PI;
-
-  // Calculate the gap that would be left if we pack tightly
-  const remainingArc = availableArc - totalArcNeeded;
+  const fullCircle = 2 * Math.PI;
   
-  // Smart distribution:
-  // Always distribute evenly around the circle to avoid a single large gap
-  // The extra padding per charm fills the remaining space evenly
-  let extraPadding = 0;
+  // Evenly distribute all charms around the circle
+  // Each charm gets an equal angular slice
+  const angleStep = fullCircle / numCharms;
   
-  if (charmsMetadata.length > 0 && remainingArc > 0) {
-    // Distribute remaining space evenly between all charms
-    extraPadding = remainingArc / charmsMetadata.length;
-  }
-  
-  // Final padding per charm
-  const padding = basePadding + extraPadding;
+  // Start at bottom (π/2) to match the 2D preview
+  // Kompsos is at bottom, charms fill clockwise
+  const startAngle = Math.PI / 2;
 
-  // Calculate positions
-  let currentAngle = Math.PI / 2; // Start at bottom (match 2D preview)
-
-  for (let i = 0; i < charmsMetadata.length; i++) {
+  for (let i = 0; i < numCharms; i++) {
     const metadata = charmsMetadata[i];
-    const arcWidth = arcWidths[i];
-    const angularWidth = arcWidth / braceletRadius;
-
-    // Move to center of this charm's space
-    const halfAngular = angularWidth / 2;
-    currentAngle += halfAngular;
+    
+    // Calculate the angle for this charm (center of its slot)
+    const angle = startAngle + (i * angleStep);
 
     // Calculate 3D position on the bracelet ring
-    const x = Math.cos(currentAngle) * braceletRadius;
-    const z = Math.sin(currentAngle) * braceletRadius;
+    const x = Math.cos(angle) * braceletRadius;
+    const z = Math.sin(angle) * braceletRadius;
 
     // Base Y position is on the ring (0), adjust by attachment point if available
     let y = 0;
@@ -425,19 +396,12 @@ export function calculateCharmPositions(
       y = -metadata.attachmentPoint.y * (metadata?.optimalScale ?? 1);
     }
 
-    // Calculate rotation to face outward
-    // The model should face away from the center of the bracelet
-    const outwardAngle = currentAngle + Math.PI / 2;
-
     positions.push({
       position: new THREE.Vector3(x, y, z),
-      rotation: new THREE.Euler(0, -currentAngle + Math.PI / 2, 0),
-      angle: currentAngle,
+      rotation: new THREE.Euler(0, -angle + Math.PI / 2, 0),
+      angle: angle,
       scale: metadata?.optimalScale ?? 1,
     });
-
-    // Move past this charm and add padding
-    currentAngle += halfAngular + padding;
   }
 
   return positions;

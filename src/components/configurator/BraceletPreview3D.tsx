@@ -129,7 +129,7 @@ function CharmModel({
   }, [modelPath, scene]);
 
   // Calculate proper positioning using bounding box
-  const { clonedScene, holeAxis } = useMemo(() => {
+  const clonedScene = useMemo(() => {
     const cloned = scene.clone(true);
 
     const scaleFactor = (metadata?.optimalScale || 1) * scaleMultiplier * (debugScale || 1);
@@ -176,47 +176,25 @@ function CharmModel({
       cloned.position.sub(holeCenter);
     }
 
-    return {
-      clonedScene: cloned,
-      holeAxis: (metadata?.holeAxis ?? new THREE.Vector3(1, 0, 0)).clone().normalize(),
-    };
+    return cloned;
   }, [scene, metadata, scaleMultiplier, debugScale, debugWireframe, disableHoleAlignment, enamelColor]);
 
-  // Base rotation: face outward (same behavior as before)
-  // Small per-charm manual tweaks (fine adjustments)
-  // Default X rotation in degrees for specific charms
-  const DEFAULT_X_ROT_DEG = 110;
-  const DEFAULT_X_ROT_RAD = (DEFAULT_X_ROT_DEG * Math.PI) / 180;
-  const MANUAL_EXTRA_ROTATION: [number, number, number] = [DEFAULT_X_ROT_RAD, 0, 0];
-  const manualExtra =
-    charmId === "hamsa" || charmId === "blue-eye-hand" ? MANUAL_EXTRA_ROTATION : [0, 0, 0];
-  
-  // If debug rotation is active (slider on), it OVERRIDES the default manual extra.
-  // Otherwise, we use the default manual extra.
-  const effectiveExtra = debugRotation !== undefined ? debugRotation : manualExtra;
+  // Base rotation: face outward from the bracelet center
+  // Charms should lay flat on the bracelet plane and face outward
+  // No extra rotation needed for most charms - they should naturally face outward
+  const effectiveExtra: [number, number, number] = debugRotation !== undefined 
+    ? debugRotation 
+    : [0, 0, 0];
 
+  // Calculate rotation to face outward from the bracelet center
+  // The charm's front should face radially outward
   const baseEuler = new THREE.Euler(
-    0 + (rotationOffset?.[0] || 0) + (effectiveExtra[0] || 0),
+    (rotationOffset?.[0] || 0) + (effectiveExtra[0] || 0),
     -angle + Math.PI / 2 + (rotationOffset?.[1] || 0) + (effectiveExtra[1] || 0),
-    0 + (rotationOffset?.[2] || 0) + (effectiveExtra[2] || 0),
-    "XYZ",
+    (rotationOffset?.[2] || 0) + (effectiveExtra[2] || 0),
+    "YXZ",
   );
-  const qBase = new THREE.Quaternion().setFromEuler(baseEuler);
-
-  const shouldAlignHoleAxis =
-    !disableHoleAlignment &&
-    !!metadata?.holeAxis &&
-    (metadata?.holeConfidence ?? 0) >= 0.02;
-
-  // Align detected hole axis to the desired target direction.
-  // Default target = bracelet tangent. For Hamsa, target = world-down so the hole points to ground.
-  const tangent = new THREE.Vector3(-Math.sin(angle), 0, Math.cos(angle)).normalize();
-  const worldDown = new THREE.Vector3(0, -1, 0);
-
-  const holeAxisAfterBase = holeAxis.clone().applyQuaternion(qBase).normalize();
-  const target = tangent;
-  const qAlign = new THREE.Quaternion().setFromUnitVectors(holeAxisAfterBase, target);
-  const finalQuaternion = shouldAlignHoleAxis ? qAlign.multiply(qBase) : qBase;
+  const finalQuaternion = new THREE.Quaternion().setFromEuler(baseEuler);
 
   const finalPosition: [number, number, number] = debugPosition
     ? [
@@ -340,7 +318,7 @@ function BraceletRing({
 
   const minSlots = Math.max(1, maxSlots);
   const totalSlots = minSlots + 1;
-  const radius = 1.2;
+  const radius = 1.5;
 
   const metadataForItems = useMemo(() => {
     void metadataVersion;
@@ -362,10 +340,10 @@ function BraceletRing({
     return calculateCharmPositions(metadataForItems, radius, totalSlots);
   }, [metadataForItems, radius, totalSlots]);
 
-  // Create the bracelet ring geometry
+  // Create the bracelet ring geometry - slightly thinner band
   const ringGeometry = useMemo(() => {
     return new THREE.TorusGeometry(radius, 0.02, 16, 100);
-  }, []);
+  }, [radius]);
 
   return (
     <group>
@@ -444,7 +422,7 @@ export const BraceletPreview3D = ({
   const [isAutoRotate, setIsAutoRotate] = useState(true);
 
   return (
-    <div className="w-full h-[400px] rounded-xl overflow-hidden bg-white border border-gray-200 relative">
+    <div className="w-full h-[300px] sm:h-[350px] md:h-[400px] rounded-xl overflow-hidden bg-white border border-gray-200 relative touch-none">
       {/* Auto-rotate toggle button */}
       <button
         onClick={() => setIsAutoRotate(!isAutoRotate)}
@@ -464,12 +442,14 @@ export const BraceletPreview3D = ({
       </button>
 
       <Canvas
-        camera={{ position: [0, 4, 6], fov: 45 }}
+        camera={{ position: [0, 3.5, 5], fov: 50 }}
         style={{ width: "100%", height: "100%", background: "#ffffff" }}
+        dpr={[1, 2]}
         gl={{
           antialias: true,
           powerPreference: "high-performance",
           preserveDrawingBuffer: true,
+          alpha: true,
         }}
       >
         {/* White background color */}
@@ -492,10 +472,16 @@ export const BraceletPreview3D = ({
         <OrbitControls
           enableZoom={true}
           enablePan={false}
-          minDistance={3}
-          maxDistance={10}
+          minDistance={2.5}
+          maxDistance={8}
           autoRotate={isAutoRotate}
           autoRotateSpeed={0.5}
+          touches={{
+            ONE: 1, // ROTATE
+            TWO: 2, // DOLLY_PAN
+          }}
+          enableDamping={true}
+          dampingFactor={0.1}
         />
       </Canvas>
     </div>
