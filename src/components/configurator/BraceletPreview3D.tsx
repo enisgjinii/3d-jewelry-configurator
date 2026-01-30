@@ -405,12 +405,12 @@ function BraceletRing({
         const debugScale = debugOverrides?.[charm.id]?.scale;
         const debugWireframe = debugOverrides?.[charm.id]?.wireframe;
 
-        // Combine charm's built-in position offset with debug position
+        // Combine charm's built-in position offset with debug position (both in local space)
         const charmPosOffset = charm.positionOffset || [0, 0, 0];
-        const combinedPosition: [number, number, number] = [
-          modelPosition[0] + charmPosOffset[0] + (debugPosition?.[0] || 0),
-          modelPosition[1] + charmPosOffset[1] + (debugPosition?.[1] || 0),
-          modelPosition[2] + charmPosOffset[2] + (debugPosition?.[2] || 0),
+        const combinedDebugPosition: [number, number, number] = [
+          charmPosOffset[0] + (debugPosition?.[0] || 0),
+          charmPosOffset[1] + (debugPosition?.[1] || 0),
+          charmPosOffset[2] + (debugPosition?.[2] || 0),
         ];
 
         return (
@@ -418,14 +418,14 @@ function BraceletRing({
             <CharmMetadataLoader modelPath={charm.model3d} onReady={handleMetadataReady} />
             <SafeCharmModel
               modelPath={charm.model3d}
-              position={combinedPosition}
+              position={modelPosition}
               angle={angle}
               charmId={charm.id}
               rotationOffset={charm.rotationOffset}
               scaleMultiplier={charm.scaleMultiplier}
               enamelColor={charm.enamelColor}
               debugRotation={debugRotation}
-              debugPosition={undefined}
+              debugPosition={combinedDebugPosition}
               debugScale={debugScale}
               debugWireframe={debugWireframe}
             />
