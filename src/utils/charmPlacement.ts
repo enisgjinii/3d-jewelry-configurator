@@ -36,10 +36,10 @@ export interface CharmPosition {
 }
 
 // Target size for normalized charms - adjusted for proper visibility
-const TARGET_CHARM_SIZE = 0.45;
+const TARGET_CHARM_SIZE = 0.55;
 
 // Minimum padding between charms (in radians) - ensures small gap
-const CHARM_PADDING = 0.05;
+const CHARM_PADDING = 0.03;
 
 // Minimum gap multiplier when bracelet is nearly full
 const MIN_PADDING_MULTIPLIER = 0.4;

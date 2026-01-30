@@ -318,7 +318,7 @@ function BraceletRing({
 
   const minSlots = Math.max(1, maxSlots);
   const totalSlots = minSlots + 1;
-  const radius = 1.5;
+  const radius = 1.35;
 
   const metadataForItems = useMemo(() => {
     void metadataVersion;
@@ -340,9 +340,9 @@ function BraceletRing({
     return calculateCharmPositions(metadataForItems, radius, totalSlots);
   }, [metadataForItems, radius, totalSlots]);
 
-  // Create the bracelet ring geometry - slightly thinner band
+  // Create the bracelet ring geometry - thin elastic band
   const ringGeometry = useMemo(() => {
-    return new THREE.TorusGeometry(radius, 0.02, 16, 100);
+    return new THREE.TorusGeometry(radius, 0.018, 16, 100);
   }, [radius]);
 
   return (
@@ -442,7 +442,7 @@ export const BraceletPreview3D = ({
       </button>
 
       <Canvas
-        camera={{ position: [0, 3.5, 5], fov: 50 }}
+        camera={{ position: [0, 3.2, 4.8], fov: 50 }}
         style={{ width: "100%", height: "100%", background: "#ffffff" }}
         dpr={[1, 2]}
         gl={{
