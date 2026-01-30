@@ -38,8 +38,11 @@ export interface CharmPosition {
 // Target size for normalized charms - increased for better visibility
 const TARGET_CHARM_SIZE = 0.85;
 
-// Padding between charms (in radians) - reduced for tighter spacing
+// Padding between charms (in radians) - minimal gap
 const CHARM_PADDING = 0.02;
+
+// Minimum gap multiplier when bracelet is nearly full
+const MIN_PADDING_MULTIPLIER = 0.5;
 
 // Attachment point mesh name patterns
 const ATTACHMENT_PATTERNS = ["attachment", "connector", "hook", "anchor", "mount", "ring", "loop"];
@@ -368,31 +371,36 @@ export function calculateCharmPositions(
   let totalArcNeeded = 0;
   const arcWidths: number[] = [];
   const isFull = charmsMetadata.length >= totalSlots;
-  const padding = isFull ? CHARM_PADDING * 0.2 : CHARM_PADDING * 0.8;
+  
+  // Base padding between charms
+  const basePadding = CHARM_PADDING;
 
   for (const metadata of charmsMetadata) {
     // Use default width for charms without metadata
     const arcWidth = metadata?.arcWidth ?? TARGET_CHARM_SIZE;
     arcWidths.push(arcWidth);
     // Convert arc width to angle: angle = arcWidth / radius
-    totalArcNeeded += arcWidth / braceletRadius + padding;
+    totalArcNeeded += arcWidth / braceletRadius + basePadding;
   }
 
   // Available arc is the full circle (2π)
   const availableArc = 2 * Math.PI;
 
-  // Determine spacing strategy
-  let useEvenDistribution = false;
+  // Calculate the gap that would be left if we pack tightly
+  const remainingArc = availableArc - totalArcNeeded;
+  
+  // Smart distribution:
+  // Always distribute evenly around the circle to avoid a single large gap
+  // The extra padding per charm fills the remaining space evenly
   let extraPadding = 0;
-
-  if (isFull) {
-    useEvenDistribution = true;
-    extraPadding = (availableArc - totalArcNeeded) / charmsMetadata.length;
-  } else if (totalArcNeeded < availableArc * 0.7) {
-    // If charms don't fill 70% of bracelet, distribute evenly with extra spacing
-    useEvenDistribution = true;
-    extraPadding = (availableArc - totalArcNeeded) / charmsMetadata.length;
+  
+  if (charmsMetadata.length > 0 && remainingArc > 0) {
+    // Distribute remaining space evenly between all charms
+    extraPadding = remainingArc / charmsMetadata.length;
   }
+  
+  // Final padding per charm
+  const padding = basePadding + extraPadding;
 
   // Calculate positions
   let currentAngle = Math.PI / 2; // Start at bottom (match 2D preview)
@@ -430,9 +438,6 @@ export function calculateCharmPositions(
 
     // Move past this charm and add padding
     currentAngle += halfAngular + padding;
-    if (useEvenDistribution) {
-      currentAngle += extraPadding;
-    }
   }
 
   return positions;

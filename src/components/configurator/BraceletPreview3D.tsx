@@ -340,7 +340,7 @@ function BraceletRing({
 
   const minSlots = Math.max(1, maxSlots);
   const totalSlots = minSlots + 1;
-  const radius = 2;
+  const radius = 1.2;
 
   const metadataForItems = useMemo(() => {
     void metadataVersion;
