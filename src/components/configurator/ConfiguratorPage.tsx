@@ -27,7 +27,6 @@ import { Loader2 } from "lucide-react";
 
 import { useNavigate, useLocation } from "react-router-dom";
 import { Preview3DProvider } from "./Charm3DThumbnail";
-import { CharmDebugger, DebugOverride } from "./CharmDebugger";
 
 interface ConfiguratorPageProps {
   defaultView?: "2d" | "3d";
@@ -48,17 +47,6 @@ export const ConfiguratorPage = ({ defaultView = "3d" }: ConfiguratorPageProps) 
     location.state?.selectedWristSize || null,
   );
   const [loading, setLoading] = useState(false);
-
-  // Debugger State
-  const [debugSelectedCharmId, setDebugSelectedCharmId] = useState<string | null>(null);
-  const [debugOverrides, setDebugOverrides] = useState<Record<string, DebugOverride>>({});
-
-  const handleUpdateOverride = (id: string, override: DebugOverride) => {
-    setDebugOverrides((prev) => ({
-      ...prev,
-      [id]: override,
-    }));
-  };
 
   // Set initial view based on prop
   const [is3DView, setIs3DView] = useState(defaultView === "3d");
@@ -274,7 +262,6 @@ export const ConfiguratorPage = ({ defaultView = "3d" }: ConfiguratorPageProps) 
                     items={selectedItems}
                     wristSize={selectedWristSize}
                     maxSlots={maxItems}
-                    debugOverrides={debugOverrides}
                   />
                 ) : (
                   <BraceletPreview
@@ -290,15 +277,6 @@ export const ConfiguratorPage = ({ defaultView = "3d" }: ConfiguratorPageProps) 
                 <div className="mt-4 sm:mt-6 md:mt-8 pt-4 sm:pt-6 border-t border-gray-100">
                   <WristSizeSelector selected={selectedWristSize} onSelect={setSelectedWristSize} />
                 </div>
-
-                {/* Debugger Tool */}
-                <CharmDebugger
-                  items={[KOMPSOS_CHARM, ...selectedItems]}
-                  selectedCharmId={debugSelectedCharmId}
-                  onSelectCharm={setDebugSelectedCharmId}
-                  overrides={debugOverrides}
-                  onUpdateOverride={handleUpdateOverride}
-                />
               </div>
             </motion.div>
 

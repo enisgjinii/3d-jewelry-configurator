@@ -15,7 +15,6 @@ import { Charm, Bead, WristSize } from "@/types/configurator";
 import { KOMPSOS_CHARM } from "@/data/products";
 import { analyzeModelGeometry, calculateCharmPositions } from "@/utils/charmPlacement";
 import * as THREE from "three";
-import type { DebugOverride } from "./CharmDebugger";
 
 const modelAnalysisCache = new Map<string, ReturnType<typeof analyzeModelGeometry>>();
 
@@ -27,7 +26,6 @@ interface BraceletPreview3DProps {
   items: (Charm | Bead)[];
   wristSize: WristSize | null;
   maxSlots: number;
-  debugOverrides?: Record<string, DebugOverride>;
 }
 
 // Error boundary for catching 3D component errors
@@ -297,11 +295,9 @@ function CharmMetadataLoader({
 function BraceletRing({
   items,
   maxSlots,
-  debugOverrides,
 }: {
   items: (Charm | Bead)[];
   maxSlots: number;
-  debugOverrides?: Record<string, DebugOverride>;
 }) {
   const [metadataVersion, setMetadataVersion] = useState(0);
   const handleMetadataReady = useCallback(() => {
@@ -379,18 +375,8 @@ function BraceletRing({
           );
         }
 
-        const debugRotation = debugOverrides?.[charm.id]?.rotation;
-        const debugPosition = debugOverrides?.[charm.id]?.position;
-        const debugScale = debugOverrides?.[charm.id]?.scale;
-        const debugWireframe = debugOverrides?.[charm.id]?.wireframe;
-
-        // Combine charm's built-in position offset with debug position (both in local space)
+        // Combine charm's built-in position offset
         const charmPosOffset = charm.positionOffset || [0, 0, 0];
-        const combinedDebugPosition: [number, number, number] = [
-          charmPosOffset[0] + (debugPosition?.[0] || 0),
-          charmPosOffset[1] + (debugPosition?.[1] || 0),
-          charmPosOffset[2] + (debugPosition?.[2] || 0),
-        ];
 
         return (
           <Fragment key={`${charm.id}-${index}`}>
@@ -403,10 +389,10 @@ function BraceletRing({
               rotationOffset={charm.rotationOffset}
               scaleMultiplier={charm.scaleMultiplier}
               enamelColor={charm.enamelColor}
-              debugRotation={debugRotation}
-              debugPosition={combinedDebugPosition}
-              debugScale={debugScale}
-              debugWireframe={debugWireframe}
+              debugRotation={undefined}
+              debugPosition={charmPosOffset}
+              debugScale={undefined}
+              debugWireframe={undefined}
             />
           </Fragment>
         );
@@ -418,7 +404,6 @@ function BraceletRing({
 export const BraceletPreview3D = ({
   items,
   maxSlots,
-  debugOverrides,
 }: BraceletPreview3DProps) => {
   const [isAutoRotate, setIsAutoRotate] = useState(true);
   const controlsRef = useRef<React.ElementRef<typeof OrbitControls>>(null);
@@ -545,7 +530,7 @@ export const BraceletPreview3D = ({
 
         <Suspense fallback={<LoadingFallback />}>
           <Center>
-            <BraceletRing items={items} maxSlots={maxSlots} debugOverrides={debugOverrides} />
+            <BraceletRing items={items} maxSlots={maxSlots} />
           </Center>
           <Environment preset="apartment" />
         </Suspense>
