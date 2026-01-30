@@ -134,8 +134,8 @@ export const Charm3DThumbnail = memo(({ charm, size = 80 }: Charm3DThumbnailProp
     return () => observer.disconnect();
   }, []);
 
-  // MOBILE: Use static images for performance
-  if (isMobile || !charm.model3d) {
+  // If no 3D model, show static image
+  if (!charm.model3d) {
     return (
       <div ref={trackRef} style={{ width: size, height: size }} className="mx-auto relative">
         <img
@@ -144,16 +144,45 @@ export const Charm3DThumbnail = memo(({ charm, size = 80 }: Charm3DThumbnailProp
           className="w-full h-full object-contain"
           loading="lazy"
         />
-        {charm.model3d && (
-          <div className="absolute bottom-0.5 right-0.5 w-4 h-4 bg-indigo-600 rounded-full flex items-center justify-center">
-            <span className="text-[7px] text-white font-bold">3D</span>
-          </div>
-        )}
       </div>
     );
   }
 
-  // DESKTOP: Use 3D with View component
+  // MOBILE: Use individual Canvas for each thumbnail (simpler, works without View.Port)
+  if (isMobile) {
+    return (
+      <div
+        ref={trackRef}
+        style={{ width: size, height: size }}
+        className="mx-auto relative bg-gradient-to-br from-slate-50 to-white rounded-lg border border-slate-200"
+      >
+        {isVisible && (
+          <Canvas
+            className="!absolute !inset-0"
+            camera={{ position: [0, 3.32, 0], rotation: [-Math.PI / 2, 0, 0], fov: 50 }}
+            dpr={1}
+            gl={{
+              antialias: false,
+              alpha: true,
+              powerPreference: "low-power",
+            }}
+          >
+            <CommonLighting />
+            <Suspense fallback={<LoadingSpinner />}>
+              <Center>
+                <CharmModel modelPath={charm.model3d} enamelColor={charm.enamelColor} />
+              </Center>
+            </Suspense>
+          </Canvas>
+        )}
+        <div className="absolute bottom-0.5 right-0.5 w-4 h-4 bg-indigo-600 rounded-full flex items-center justify-center z-10">
+          <span className="text-[7px] text-white font-bold">3D</span>
+        </div>
+      </div>
+    );
+  }
+
+  // DESKTOP: Use 3D with View component (shared canvas)
   return (
     <div
       ref={trackRef}
