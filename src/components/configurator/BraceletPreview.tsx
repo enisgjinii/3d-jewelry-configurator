@@ -201,7 +201,7 @@ export const BraceletPreview = ({
 
           // Visual parameters
           const RING_RADIUS = 140; // Bracelet ring radius in pixels
-          const CHARM_SIZE = 56; // Fixed charm size for consistency
+          const CHARM_SIZE = 68; // Increased charm size for better visibility
 
           // Calculate total slots based on wrist size
           // Kompsos takes slot 0, user charms fill slots 1 to N

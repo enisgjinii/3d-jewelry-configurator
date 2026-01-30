@@ -35,11 +35,11 @@ export interface CharmPosition {
   scale: number;
 }
 
-// Target size for normalized charms
-const TARGET_CHARM_SIZE = 0.5;
+// Target size for normalized charms - increased for better visibility
+const TARGET_CHARM_SIZE = 0.85;
 
-// Padding between charms (in radians)
-const CHARM_PADDING = 0.08;
+// Padding between charms (in radians) - reduced for tighter spacing
+const CHARM_PADDING = 0.02;
 
 // Attachment point mesh name patterns
 const ATTACHMENT_PATTERNS = ["attachment", "connector", "hook", "anchor", "mount", "ring", "loop"];
