@@ -39,8 +39,9 @@ export const KOMPSOS_CHARM: Charm = {
   model3d: "/models/Kompsos_Charm.glb", // 3D model for bracelet preview
   price: 0, // Included in base price
   category: "symbols",
-  scaleMultiplier: 1.8,
-  rotationOffset: [Math.PI, 0, 0],
+  scaleMultiplier: 1,
+  rotationOffset: [0, 0, 0],
+  positionOffset: [0, 0, -0.1],
 };
 
 export const wristSizes: WristSize[] = [
