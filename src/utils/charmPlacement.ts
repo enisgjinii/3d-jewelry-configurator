@@ -39,7 +39,7 @@ export interface CharmPosition {
 const TARGET_CHARM_SIZE = 0.85;
 
 // Padding between charms (in radians) - minimal gap
-const CHARM_PADDING = 0.02;
+const CHARM_PADDING = 0.01;
 
 // Minimum gap multiplier when bracelet is nearly full
 const MIN_PADDING_MULTIPLIER = 0.5;
@@ -338,7 +338,7 @@ export function analyzeModelGeometry(scene: THREE.Object3D): CharmModelMetadata 
     attachmentPoint = new THREE.Vector3(0, 0, 0);
   }
 
-  // Calculate arc width (use the wider of width or depth for radial placement)
+  // Calculate arc width using bounding box - use max dimension for consistent spacing
   const arcWidth = Math.max(size.x, size.z) * optimalScale;
 
   return {

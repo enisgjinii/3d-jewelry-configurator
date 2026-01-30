@@ -96,12 +96,7 @@ export const ProductGrid = ({
   };
 
   return (
-    <div
-      className={cn(
-        "space-y-4",
-        isFull && "ring-2 ring-amber-300/80 ring-offset-2 ring-offset-white rounded-2xl",
-      )}
-    >
+    <div className="space-y-4">
       {/* Warning message if no wrist size selected */}
       {selectedWristSize === null && (
         <div className="bg-yellow-50 border-2 border-yellow-200 rounded-lg p-4 text-center">

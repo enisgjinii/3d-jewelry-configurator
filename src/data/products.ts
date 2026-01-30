@@ -101,7 +101,7 @@ export const charms: Charm[] = [
     enamelColor: "#FFFFFF", // White
     rotationOffset: [0, -0.22689280275926285, 0],
     positionOffset: [0, 0, 0],
-    scaleMultiplier: 0.52,
+    scaleMultiplier: 0.7,
   },
   {
     id: "blue-flower",
@@ -113,7 +113,7 @@ export const charms: Charm[] = [
     enamelColor: "#3B82F6", // Blue
     rotationOffset: [0, -0.22689280275926285, 0],
     positionOffset: [0, 0, 0],
-    scaleMultiplier: 0.52,
+    scaleMultiplier: 0.7,
   },
   {
     id: "pink-flower",
@@ -125,7 +125,7 @@ export const charms: Charm[] = [
     enamelColor: "#EC4899", // Pink
     rotationOffset: [0, -0.22689280275926285, 0],
     positionOffset: [0, 0, 0],
-    scaleMultiplier: 0.52,
+    scaleMultiplier: 0.7,
   },
   {
     id: "purple-flower",
@@ -137,7 +137,7 @@ export const charms: Charm[] = [
     enamelColor: "#8B5CF6", // Purple
     rotationOffset: [0, -0.22689280275926285, 0],
     positionOffset: [0, 0, 0],
-    scaleMultiplier: 0.52,
+    scaleMultiplier: 0.7,
   },
   {
     id: "orange-flower",
@@ -149,7 +149,7 @@ export const charms: Charm[] = [
     enamelColor: "#F97316", // Orange
     rotationOffset: [0, -0.22689280275926285, 0],
     positionOffset: [0, 0, 0],
-    scaleMultiplier: 0.52,
+    scaleMultiplier: 0.7,
   },
   {
     id: "yellow-flower",
@@ -161,7 +161,7 @@ export const charms: Charm[] = [
     enamelColor: "#EAB308", // Yellow
     rotationOffset: [0, -0.22689280275926285, 0],
     positionOffset: [0, 0, 0],
-    scaleMultiplier: 0.52,
+    scaleMultiplier: 0.7,
   },
   {
     id: "daisy-enamel",
@@ -170,7 +170,7 @@ export const charms: Charm[] = [
     model3d: "/models/Daisy_Enamel.glb",
     price: 6,
     category: "flowers",
-    scaleMultiplier: 0.55,
+    scaleMultiplier: 0.7,
   },
   {
     id: "daisy-enamel-white",
@@ -179,7 +179,7 @@ export const charms: Charm[] = [
     model3d: "/models/Daisy Enamel White.glb",
     price: 6,
     category: "flowers",
-    scaleMultiplier: 0.55,
+    scaleMultiplier: 0.7,
   },
   {
     id: "daisy-silver",
@@ -188,7 +188,7 @@ export const charms: Charm[] = [
     model3d: "/models/Fixed/Daisy_Silver_Blue.glb",
     price: 6,
     category: "flowers",
-    scaleMultiplier: 0.55,
+    scaleMultiplier: 0.7,
   },
   {
     id: "clover",
@@ -199,7 +199,7 @@ export const charms: Charm[] = [
     category: "flowers",
     rotationOffset: [0, -0.4363323129985824, 0],
     positionOffset: [0, 0.1, 0],
-    scaleMultiplier: 0.55,
+    scaleMultiplier: 0.7,
   },
 
   // Symbols
@@ -212,7 +212,7 @@ export const charms: Charm[] = [
     category: "symbols",
     rotationOffset: [0, 1.6231562043547263, 0],
     positionOffset: [0, 0.03, 0],
-    scaleMultiplier: 0.55,
+    scaleMultiplier: 0.7,
   },
   {
     id: "blue-eye-hand",
@@ -223,7 +223,7 @@ export const charms: Charm[] = [
     category: "symbols",
     rotationOffset: [1.3089969389957472, 0, 0],
     positionOffset: [0, 0.01, 0],
-    scaleMultiplier: 0.55,
+    scaleMultiplier: 0.7,
   },
   {
     id: "eye",
@@ -233,7 +233,7 @@ export const charms: Charm[] = [
     price: 6,
     category: "symbols",
     rotationOffset: [0, 1.4835298641951802, 0],
-    scaleMultiplier: 0.55,
+    scaleMultiplier: 0.7,
   },
   {
     id: "moon",
@@ -242,7 +242,7 @@ export const charms: Charm[] = [
     model3d: "/models/Fixed/Moon_v2_Fixed.glb",
     price: 6,
     category: "symbols",
-    scaleMultiplier: 0.55,
+    scaleMultiplier: 0.7,
   },
   {
     id: "broken-heart",
@@ -251,7 +251,7 @@ export const charms: Charm[] = [
     model3d: "/models/HeartBreak_Enamel.glb",
     price: 6,
     category: "symbols",
-    scaleMultiplier: 0.55,
+    scaleMultiplier: 0.7,
   },
   {
     id: "hamsa",
@@ -262,7 +262,7 @@ export const charms: Charm[] = [
     category: "symbols",
     rotationOffset: [1.3089969389957472, 0, 0],
     positionOffset: [0, 0.01, 0],
-    scaleMultiplier: 0.55,
+    scaleMultiplier: 0.7,
   },
   {
     id: "heart-5colors",
@@ -273,7 +273,7 @@ export const charms: Charm[] = [
     category: "symbols",
     rotationOffset: [0, 0, 0],
     positionOffset: [0, 0.07, -0.05],
-    scaleMultiplier: 0.55,
+    scaleMultiplier: 0.7,
   },
   {
     id: "heart-silver",
@@ -284,7 +284,7 @@ export const charms: Charm[] = [
     category: "symbols",
     rotationOffset: [0, 0, 0],
     positionOffset: [0, 0, -0.06],
-    scaleMultiplier: 0.55,
+    scaleMultiplier: 0.7,
   },
   {
     id: "peace",
@@ -293,7 +293,7 @@ export const charms: Charm[] = [
     model3d: "/models/Fixed/Peace_v2_Fixed.glb",
     price: 6,
     category: "symbols",
-    scaleMultiplier: 0.55,
+    scaleMultiplier: 0.7,
     rotationOffset: [0.17453292519943295, 2.1642082724729685, 0],
   },
 
@@ -305,7 +305,7 @@ export const charms: Charm[] = [
     model3d: "/models/Smiley.glb",
     price: 6,
     category: "pendants",
-    scaleMultiplier: 0.55,
+    scaleMultiplier: 0.7,
   },
   {
     id: "silver-smile",
@@ -314,7 +314,7 @@ export const charms: Charm[] = [
     model3d: "/models/Fixed/Smiley_Silver_v2_Fixed.glb",
     price: 6,
     category: "pendants",
-    scaleMultiplier: 0.55,
+    scaleMultiplier: 0.7,
   },
   {
     id: "yellow-smile",
@@ -323,7 +323,7 @@ export const charms: Charm[] = [
     model3d: "/models/Smiley.glb",
     price: 6,
     category: "pendants",
-    scaleMultiplier: 0.55,
+    scaleMultiplier: 0.7,
   },
 
   // Words
@@ -334,7 +334,7 @@ export const charms: Charm[] = [
     model3d: "/models/Love_Wins.glb",
     price: 6,
     category: "pendants",
-    scaleMultiplier: 0.55,
+    scaleMultiplier: 0.7,
   },
   {
     id: "more-life",
@@ -343,7 +343,7 @@ export const charms: Charm[] = [
     model3d: "/models/Fixed/More_Life_v2_Fixed.glb",
     price: 6,
     category: "pendants",
-    scaleMultiplier: 0.55,
+    scaleMultiplier: 0.7,
   },
 ];
 
