@@ -221,8 +221,8 @@ export const charms: Charm[] = [
     model3d: "/models/Fixed/Hamsa_Eye_V2_Fixed.glb",
     price: 6,
     category: "symbols",
-    rotationOffset: [1.3089969389957472, 0, 0],
-    positionOffset: [0, 0.01, 0],
+    rotationOffset: [0.05235987755982996, -1.5009831567151233, 0],
+    positionOffset: [-0.05, 0.01, 0.03],
     scaleMultiplier: 0.7,
   },
   {
@@ -260,8 +260,8 @@ export const charms: Charm[] = [
     model3d: "/models/Fixed/Hamsa_V2_Fixed.glb",
     price: 6,
     category: "symbols",
-    rotationOffset: [1.3089969389957472, 0, 0],
-    positionOffset: [0, 0.01, 0],
+    rotationOffset: [0.05235987755982996, -1.5009831567151233, 0],
+    positionOffset: [-0.05, 0.01, 0.03],
     scaleMultiplier: 0.7,
   },
   {

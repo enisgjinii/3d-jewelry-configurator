@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>3D Jewelry Configurator - Milestone Report</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/github-markdown-css@5.2.0/github-markdown.min.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">3D Jewelry Configurator - Milestone Report</h1>
+</header>
+<h1 id="d-jewelry-configurator">3D Jewelry Configurator</h1>
+<h2 id="mobile-responsiveness-milestone-delivery">Mobile Responsiveness
+Milestone Delivery</h2>
+<hr />
+<p><strong>Project:</strong> Kompsos Custom Bracelet Configurator<br />
+<strong>Version:</strong> 2.0<br />
+<strong>Date:</strong> January 30, 2026<br />
+<strong>Document Type:</strong> Client Delivery Report</p>
+<hr />
+<h2 id="table-of-contents">📋 Table of Contents</h2>
+<ol type="1">
+<li><a href="#1-executive-summary">Executive Summary</a></li>
+<li><a href="#2-deliverables-overview">Deliverables Overview</a></li>
+<li><a href="#3-mobile-responsiveness-improvements">Mobile
+Responsiveness Improvements</a></li>
+<li><a href="#4-3d-viewer-enhancements">3D Viewer Enhancements</a></li>
+<li><a href="#5-technical-architecture">Technical Architecture</a></li>
+<li><a href="#6-system-diagrams">System Diagrams</a></li>
+<li><a href="#7-device-compatibility">Device Compatibility</a></li>
+<li><a href="#8-performance-optimizations">Performance
+Optimizations</a></li>
+<li><a href="#9-files-modified">Files Modified</a></li>
+<li><a href="#10-testing-recommendations">Testing
+Recommendations</a></li>
+</ol>
+<hr />
+<h2 id="executive-summary">1. Executive Summary</h2>
+<h3 id="milestone-objective">Milestone Objective</h3>
+<p>Implement comprehensive mobile responsiveness across the 3D Jewelry
+Configurator application, ensuring a seamless user experience on all
+devices from small smartphones to large desktop displays.</p>
+<h3 id="key-achievements">Key Achievements</h3>
+<table>
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 43%" />
+<col style="width: 26%" />
+</colgroup>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Description</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>📱 <strong>Full Mobile Support</strong></td>
+<td>Responsive design from 320px to 2560px+ screen widths</td>
+<td>✅ Complete</td>
+</tr>
+<tr>
+<td>🔍 <strong>Touch Zoom Controls</strong></td>
+<td>Dedicated zoom buttons + improved pinch-to-zoom gestures</td>
+<td>✅ Complete</td>
+</tr>
+<tr>
+<td>⚡ <strong>Performance Optimized</strong></td>
+<td>React hooks with useCallback and proper state management</td>
+<td>✅ Complete</td>
+</tr>
+<tr>
+<td>🎨 <strong>Adaptive UI</strong></td>
+<td>Dynamic sizing for cards, buttons, and 3D thumbnails</td>
+<td>✅ Complete</td>
+</tr>
+</tbody>
+</table>
+<h3 id="technology-stack">Technology Stack</h3>
+<ul>
+<li><strong>React 18</strong> - Frontend framework with concurrent
+features</li>
+<li><strong>TypeScript</strong> - Full type safety</li>
+<li><strong>Vite</strong> - Lightning-fast build tool</li>
+<li><strong>Three.js / React Three Fiber</strong> - 3D WebGL
+rendering</li>
+<li><strong>Tailwind CSS</strong> - Utility-first styling</li>
+<li><strong>Framer Motion</strong> - Smooth animations</li>
+<li><strong>Shopify API</strong> - E-commerce integration</li>
+</ul>
+<hr />
+<h2 id="deliverables-overview">2. Deliverables Overview</h2>
+<table>
+<colgroup>
+<col style="width: 38%" />
+<col style="width: 38%" />
+<col style="width: 23%" />
+</colgroup>
+<thead>
+<tr>
+<th>Deliverable</th>
+<th>Description</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mobile Responsive Layout</td>
+<td>Flexible grid layouts that adapt to screen size</td>
+<td>✅ Complete</td>
+</tr>
+<tr>
+<td>Touch Controls</td>
+<td>Zoom buttons and improved pinch gestures for 3D viewer</td>
+<td>✅ Complete</td>
+</tr>
+<tr>
+<td>Responsive Typography</td>
+<td>Font sizes scale appropriately across devices</td>
+<td>✅ Complete</td>
+</tr>
+<tr>
+<td>Safe Area Support</td>
+<td>iPhone notch and home indicator handling</td>
+<td>✅ Complete</td>
+</tr>
+<tr>
+<td>Fixed Mobile Bottom Bar</td>
+<td>Sticky checkout bar for mobile devices</td>
+<td>✅ Enhanced</td>
+</tr>
+<tr>
+<td>Product Grid Optimization</td>
+<td>Adaptive grid columns and card sizing</td>
+<td>✅ Complete</td>
+</tr>
+<tr>
+<td>3D Viewer Optimization</td>
+<td>Aspect ratio based sizing with min/max constraints</td>
+<td>✅ Complete</td>
+</tr>
+<tr>
+<td>State Management Fix</td>
+<td>Fixed context loss during resize and interactions</td>
+<td>✅ Complete</td>
+</tr>
+</tbody>
+</table>
+<h3 id="browser-device-support">Browser &amp; Device Support</h3>
+<ul>
+<li>✅ <strong>iOS Safari:</strong> Full support including notch devices
+(iPhone X+)</li>
+<li>✅ <strong>Android Chrome:</strong> Full touch and gesture
+support</li>
+<li>✅ <strong>Desktop Browsers:</strong> Chrome, Firefox, Safari,
+Edge</li>
+<li>✅ <strong>Tablets:</strong> iPad, Android tablets in portrait and
+landscape</li>
+</ul>
+<hr />
+<h2 id="mobile-responsiveness-improvements">3. Mobile Responsiveness
+Improvements</h2>
+<h3 id="breakpoint-system">3.1 Breakpoint System</h3>
+<p>A comprehensive breakpoint system was implemented using Tailwind
+CSS:</p>
+<table>
+<thead>
+<tr>
+<th>Breakpoint</th>
+<th>Width</th>
+<th>Target Devices</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>xs</code></td>
+<td>375px+</td>
+<td>iPhone SE, small Android phones</td>
+</tr>
+<tr>
+<td><code>sm</code></td>
+<td>640px+</td>
+<td>Large phones, small tablets</td>
+</tr>
+<tr>
+<td><code>md</code></td>
+<td>768px+</td>
+<td>Tablets in portrait mode</td>
+</tr>
+<tr>
+<td><code>lg</code></td>
+<td>1024px+</td>
+<td>Tablets landscape, small laptops</td>
+</tr>
+<tr>
+<td><code>xl</code></td>
+<td>1280px+</td>
+<td>Desktop displays</td>
+</tr>
+<tr>
+<td><code>2xl</code></td>
+<td>1536px+</td>
+<td>Large desktop displays</td>
+</tr>
+</tbody>
+</table>
+<h3 id="layout-adaptations">3.2 Layout Adaptations</h3>
+<p><strong>ConfiguratorPage Layout:</strong></p>
+<ul>
+<li><strong>Mobile (&lt; 1024px):</strong> Single column, stacked layout
+with preview above product grid</li>
+<li><strong>Desktop (≥ 1024px):</strong> Two-column grid with sticky
+preview panel</li>
+</ul>
+<h3 id="component-specific-changes">3.3 Component-Specific Changes</h3>
+<h4 id="product-grid">Product Grid</h4>
+<ul>
+<li>2 columns on mobile, 3 on tablets, 4 on desktop</li>
+<li>Responsive card padding and image sizing</li>
+<li>Touch-friendly add/remove buttons (minimum 44px tap targets)</li>
+</ul>
+<h4 id="wrist-size-selector">Wrist Size Selector</h4>
+<ul>
+<li>Stacked label format on mobile for readability</li>
+<li>Responsive button sizing and spacing</li>
+<li>Clear touch feedback with active states</li>
+</ul>
+<h4 id="tab-selector">Tab Selector</h4>
+<ul>
+<li>Proportionally sized buttons across all screen sizes</li>
+<li>Active scale animation for touch feedback</li>
+</ul>
+<hr />
+<h2 id="d-viewer-enhancements">4. 3D Viewer Enhancements</h2>
+<h3 id="mobile-zoom-controls">4.1 Mobile Zoom Controls</h3>
+<p>The 3D viewer now includes dedicated button controls for users who
+may have difficulty with pinch gestures:</p>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Function</th>
+<th>Icon</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Zoom In</strong></td>
+<td>Moves camera closer to the bracelet</td>
+<td>🔍+</td>
+</tr>
+<tr>
+<td><strong>Zoom Out</strong></td>
+<td>Moves camera further from the bracelet</td>
+<td>🔍-</td>
+</tr>
+<tr>
+<td><strong>Reset View</strong></td>
+<td>Returns camera to default position</td>
+<td>↺</td>
+</tr>
+<tr>
+<td><strong>Auto Rotate</strong></td>
+<td>Pause/resume automatic rotation</td>
+<td>🔄</td>
+</tr>
+</tbody>
+</table>
+<h3 id="touch-gesture-support">4.2 Touch Gesture Support</h3>
+<table>
+<thead>
+<tr>
+<th>Gesture</th>
+<th>Action</th>
+<th>Implementation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One Finger Drag</td>
+<td>Rotate bracelet view</td>
+<td><code>THREE.TOUCH.ROTATE</code></td>
+</tr>
+<tr>
+<td>Two Finger Pinch</td>
+<td>Zoom in/out</td>
+<td><code>THREE.TOUCH.DOLLY_ROTATE</code></td>
+</tr>
+<tr>
+<td>Two Finger Rotate</td>
+<td>Combined zoom + rotate</td>
+<td>Simultaneous gesture</td>
+</tr>
+</tbody>
+</table>
+<h3 id="viewer-sizing">4.3 Viewer Sizing</h3>
+<p><strong>Responsive Aspect Ratios:</strong></p>
+<ul>
+<li><strong>Mobile:</strong> Square aspect ratio (1:1) for maximum charm
+visibility</li>
+<li><strong>Tablet/Desktop:</strong> 4:3 aspect ratio for comfortable
+viewing</li>
+<li><strong>Constraints:</strong> min-height: 280px, max-height:
+500px</li>
+</ul>
+<h3 id="user-hints">4.4 User Hints</h3>
+<p>A subtle hint text appears on mobile devices to educate users about
+touch controls:</p>
+<blockquote>
+<p><em>“Drag to rotate • Pinch to zoom”</em></p>
+</blockquote>
+<hr />
+<h2 id="technical-architecture">5. Technical Architecture</h2>
+<h3 id="application-stack">5.1 Application Stack</h3>
+<h4 id="frontend-framework">Frontend Framework</h4>
+<ul>
+<li><strong>React 18:</strong> Latest React with concurrent features and
+automatic batching</li>
+<li><strong>TypeScript:</strong> Full type safety across the
+codebase</li>
+<li><strong>Vite:</strong> Lightning-fast build tool with HMR</li>
+</ul>
+<h4 id="d-rendering">3D Rendering</h4>
+<ul>
+<li><strong>Three.js:</strong> Industry-standard WebGL library</li>
+<li><strong>React Three Fiber:</strong> React renderer for Three.js</li>
+<li><strong>React Three Drei:</strong> Useful helpers and
+abstractions</li>
+<li><strong>GLTF Models:</strong> Optimized 3D charm models</li>
+</ul>
+<h4 id="styling-ui">Styling &amp; UI</h4>
+<ul>
+<li><strong>Tailwind CSS:</strong> Utility-first CSS framework</li>
+<li><strong>Shadcn/ui:</strong> Accessible component primitives</li>
+<li><strong>Framer Motion:</strong> Animation library for smooth
+transitions</li>
+</ul>
+<h4 id="state-routing">State &amp; Routing</h4>
+<ul>
+<li><strong>React Router:</strong> Client-side routing with state
+preservation</li>
+<li><strong>React Context:</strong> Currency and 3D preview state
+management</li>
+<li><strong>Custom Hooks:</strong> Responsive sizing and breakpoint
+detection</li>
+</ul>
+<h4 id="external-integrations">External Integrations</h4>
+<ul>
+<li><strong>Shopify Storefront API:</strong> E-commerce checkout
+functionality</li>
+<li><strong>CDN Assets:</strong> 3D model and image delivery</li>
+</ul>
+<hr />
+<h2 id="system-diagrams">6. System Diagrams</h2>
+<h3 id="system-architecture">6.1 System Architecture</h3>
+<pre><code>┌─────────────────────────────────────────────────────────────────────────┐
+│                        FRONTEND APPLICATION                              │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                          │
+│  ┌──────────────────┐    ┌──────────────────┐    ┌──────────────────┐   │
+│  │    Home Page     │───▶│ Configurator Page│───▶│  Checkout Flow   │   │
+│  └──────────────────┘    └────────┬─────────┘    └──────────────────┘   │
+│                                   │                                      │
+│           ┌───────────────────────┼───────────────────────┐              │
+│           │                       │                       │              │
+│           ▼                       ▼                       ▼              │
+│  ┌────────────────┐    ┌──────────────────┐    ┌──────────────────┐     │
+│  │ BraceletPreview│    │   ProductGrid    │    │ WristSizeSelector│     │
+│  │      3D        │    │                  │    │                  │     │
+│  └───────┬────────┘    └──────────────────┘    └──────────────────┘     │
+│          │                                                               │
+│          ▼                                                               │
+│  ┌───────────────────────────────────────────────────────────────────┐  │
+│  │                      THREE.JS ENGINE                               │  │
+│  │  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐               │  │
+│  │  │   Canvas    │  │ OrbitControls│  │ GLTF Loader │               │  │
+│  │  │  Renderer   │  │   (Touch)   │  │   (Models)  │               │  │
+│  │  └─────────────┘  └─────────────┘  └─────────────┘               │  │
+│  └───────────────────────────────────────────────────────────────────┘  │
+│                                                                          │
+└─────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                        EXTERNAL SERVICES                                 │
+├───────────────────────────────┬─────────────────────────────────────────┤
+│       Shopify API             │              CDN Assets                  │
+│  ┌─────────────────────┐      │      ┌─────────────────────┐            │
+│  │  Storefront API     │      │      │   3D Models (.glb)  │            │
+│  │  - Product Data     │      │      │   Product Images    │            │
+│  │  - Checkout Session │      │      │   Thumbnails        │            │
+│  └─────────────────────┘      │      └─────────────────────┘            │
+└───────────────────────────────┴─────────────────────────────────────────┘</code></pre>
+<h3 id="user-flow-diagram">6.2 User Flow Diagram</h3>
+<pre><code>                              ┌─────────────────┐
+                              │   User Opens    │
+                              │      App        │
+                              └────────┬────────┘
+                                       │
+                                       ▼
+                              ┌─────────────────┐
+                              │  Landing Page   │
+                              │   (Home.tsx)    │
+                              └────────┬────────┘
+                                       │
+                                       ▼
+                              ┌─────────────────┐
+                              │  Configurator   │
+                              │     Page        │
+                              └────────┬────────┘
+                                       │
+                    ┌──────────────────┼──────────────────┐
+                    │                  │                  │
+                    ▼                  ▼                  ▼
+           ┌───────────────┐  ┌───────────────┐  ┌───────────────┐
+           │  Select View  │  │ Select Wrist  │  │    Browse     │
+           │   2D / 3D     │  │     Size      │  │    Charms     │
+           └───────┬───────┘  └───────┬───────┘  └───────┬───────┘
+                   │                  │                  │
+                   └──────────────────┼──────────────────┘
+                                      │
+                                      ▼
+                              ┌─────────────────┐
+                              │  Filter &amp; Sort  │
+                              │    Products     │
+                              └────────┬────────┘
+                                       │
+                                       ▼
+                              ┌─────────────────┐
+                              │   Add/Remove    │
+                              │     Items       │◀──────────┐
+                              └────────┬────────┘           │
+                                       │                    │
+                                       ▼                    │
+                              ┌─────────────────┐           │
+                              │ Bracelet Full?  │───No──────┘
+                              └────────┬────────┘
+                                       │ Yes
+                                       ▼
+                              ┌─────────────────┐
+                              │ Preview &amp; Rotate│
+                              │   Zoom/Pan      │
+                              └────────┬────────┘
+                                       │
+                                       ▼
+                              ┌─────────────────┐
+                              │   Add to Cart   │
+                              │    Checkout     │
+                              └────────┬────────┘
+                                       │
+                                       ▼
+                              ┌─────────────────┐
+                              │    Shopify      │
+                              │    Checkout     │
+                              └────────┬────────┘
+                                       │
+                                       ▼
+                              ┌─────────────────┐
+                              │ Order Complete  │
+                              │       ✓         │
+                              └─────────────────┘</code></pre>
+<h3 id="component-hierarchy">6.3 Component Hierarchy</h3>
+<pre><code>App.tsx
+│
+├── React Router
+│   │
+│   ├── Home Page (/)
+│   │   └── Hero Section
+│   │       └── CTA → Configurator
+│   │
+│   └── Configurator Page (/design or /models)
+│       │
+│       ├── Header
+│       │   ├── Logo
+│       │   └── Currency Selector
+│       │
+│       ├── Left Panel (Preview Section)
+│       │   │
+│       │   ├── 2D/3D Toggle Button
+│       │   │
+│       │   ├── BraceletPreview3D (when 3D selected)
+│       │   │   ├── Canvas (React Three Fiber)
+│       │   │   │   ├── OrbitControls
+│       │   │   │   ├── Lighting Setup
+│       │   │   │   └── CharmModel3D (for each charm)
+│       │   │   │
+│       │   │   ├── Zoom Controls (Mobile)
+│       │   │   │   ├── Zoom In Button
+│       │   │   │   ├── Zoom Out Button
+│       │   │   │   └── Reset View Button
+│       │   │   │
+│       │   │   └── Auto-Rotate Toggle
+│       │   │
+│       │   ├── BraceletPreview (when 2D selected)
+│       │   │   ├── Charm Slots (Visual)
+│       │   │   └── Drag &amp; Drop Reorder
+│       │   │
+│       │   └── WristSizeSelector
+│       │       └── Size Buttons (XS, S, M, L, XL)
+│       │
+│       ├── Right Panel (Selection Section)
+│       │   │
+│       │   ├── TabSelector
+│       │   │   ├── Charms Tab
+│       │   │   └── Beads Tab
+│       │   │
+│       │   ├── ProductGrid
+│       │   │   ├── Filter/Sort Controls
+│       │   │   └── Product Cards
+│       │   │       ├── Charm3DThumbnail
+│       │   │       ├── Product Info
+│       │   │       └── Add/Remove Buttons
+│       │   │
+│       │   └── PriceSummary (Desktop)
+│       │       ├── Item List (Collapsible)
+│       │       ├── Total Price
+│       │       └── Checkout Button
+│       │
+│       └── Mobile Bottom Bar (Fixed)
+│           ├── Price Display
+│           └── Checkout Button
+│
+└── Contexts
+    ├── CurrencyContext
+    └── Router State</code></pre>
+<h3 id="responsive-layout-flow">6.4 Responsive Layout Flow</h3>
+<pre><code>┌─────────────────────────────────────────────────────────────────────────┐
+│                           MOBILE (&lt; 768px)                               │
+├─────────────────────────────────────────────────────────────────────────┤
+│  ┌───────────────────────────────────────────────────────────────────┐  │
+│  │                         HEADER                                     │  │
+│  └───────────────────────────────────────────────────────────────────┘  │
+│  ┌───────────────────────────────────────────────────────────────────┐  │
+│  │                                                                    │  │
+│  │                     3D PREVIEW (Square)                            │  │
+│  │                                                                    │  │
+│  │    [🔍+]  [🔍-]  [↺]                           [🔄 Auto-Rotate]   │  │
+│  └───────────────────────────────────────────────────────────────────┘  │
+│  ┌───────────────────────────────────────────────────────────────────┐  │
+│  │                     WRIST SIZE SELECTOR                            │  │
+│  └───────────────────────────────────────────────────────────────────┘  │
+│  ┌───────────────────────────────────────────────────────────────────┐  │
+│  │                       TAB SELECTOR                                 │  │
+│  └───────────────────────────────────────────────────────────────────┘  │
+│  ┌───────────────────────────────────────────────────────────────────┐  │
+│  │  ┌─────────────┐  ┌─────────────┐                                 │  │
+│  │  │   Product   │  │   Product   │                                 │  │
+│  │  │    Card     │  │    Card     │        PRODUCT GRID             │  │
+│  │  └─────────────┘  └─────────────┘        (2 Columns)              │  │
+│  │  ┌─────────────┐  ┌─────────────┐                                 │  │
+│  │  │   Product   │  │   Product   │                                 │  │
+│  │  │    Card     │  │    Card     │                                 │  │
+│  │  └─────────────┘  └─────────────┘                                 │  │
+│  └───────────────────────────────────────────────────────────────────┘  │
+│  ┌───────────────────────────────────────────────────────────────────┐  │
+│  │  Total: €XX.XX                              [ Add to Cart ]        │  │
+│  └───────────────────────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────────────────────┘
+
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│                         DESKTOP (≥ 1024px)                               │
+├─────────────────────────────────────────────────────────────────────────┤
+│  ┌───────────────────────────────────────────────────────────────────┐  │
+│  │                           HEADER                                   │  │
+│  └───────────────────────────────────────────────────────────────────┘  │
+│  ┌─────────────────────────────┐  ┌──────────────────────────────────┐  │
+│  │                             │  │         TAB SELECTOR             │  │
+│  │                             │  ├──────────────────────────────────┤  │
+│  │      3D PREVIEW             │  │  ┌────────┐ ┌────────┐ ┌────────┐│  │
+│  │      (Sticky)               │  │  │ Card 1 │ │ Card 2 │ │ Card 3 ││  │
+│  │                             │  │  └────────┘ └────────┘ └────────┘│  │
+│  │                             │  │  ┌────────┐ ┌────────┐ ┌────────┐│  │
+│  │  [Auto-Rotate Toggle]       │  │  │ Card 4 │ │ Card 5 │ │ Card 6 ││  │
+│  │                             │  │  └────────┘ └────────┘ └────────┘│  │
+│  ├─────────────────────────────┤  │                                  │  │
+│  │   WRIST SIZE SELECTOR       │  │      PRODUCT GRID (3-4 cols)     │  │
+│  ├─────────────────────────────┤  │                                  │  │
+│  │                             │  ├──────────────────────────────────┤  │
+│  │   PRICE SUMMARY             │  │                                  │  │
+│  │   ├─ Item 1: €X.XX          │  │                                  │  │
+│  │   ├─ Item 2: €X.XX          │  │                                  │  │
+│  │   └─ Item 3: €X.XX          │  │                                  │  │
+│  │                             │  │                                  │  │
+│  │   Total: €XX.XX             │  │                                  │  │
+│  │   [    Add to Cart    ]     │  │                                  │  │
+│  │                             │  │                                  │  │
+│  └─────────────────────────────┘  └──────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────────────────────┘</code></pre>
+<hr />
+<h2 id="device-compatibility">7. Device Compatibility</h2>
+<h3 id="mobile-devices">7.1 Mobile Devices</h3>
+<table>
+<thead>
+<tr>
+<th>Device Category</th>
+<th>Screen Size</th>
+<th>Touch</th>
+<th>3D View</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>iPhone SE (1st-3rd gen)</td>
+<td>320-375px</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅ Supported</td>
+</tr>
+<tr>
+<td>iPhone 12/13/14/15</td>
+<td>390-430px</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅ Supported</td>
+</tr>
+<tr>
+<td>iPhone Pro Max</td>
+<td>428-430px</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅ Supported</td>
+</tr>
+<tr>
+<td>Android Small</td>
+<td>360-400px</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅ Supported</td>
+</tr>
+<tr>
+<td>Android Standard</td>
+<td>400-450px</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅ Supported</td>
+</tr>
+</tbody>
+</table>
+<h3 id="tablets">7.2 Tablets</h3>
+<table>
+<thead>
+<tr>
+<th>Device</th>
+<th>Screen Size</th>
+<th>Touch</th>
+<th>3D View</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>iPad Mini</td>
+<td>768px</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅ Supported</td>
+</tr>
+<tr>
+<td>iPad / iPad Air</td>
+<td>820-834px</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅ Supported</td>
+</tr>
+<tr>
+<td>iPad Pro</td>
+<td>1024-1366px</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅ Supported</td>
+</tr>
+</tbody>
+</table>
+<h3 id="desktop">7.3 Desktop</h3>
+<table>
+<thead>
+<tr>
+<th>Device</th>
+<th>Screen Size</th>
+<th>3D View</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Laptop</td>
+<td>1280-1440px</td>
+<td>✅</td>
+<td>✅ Supported</td>
+</tr>
+<tr>
+<td>Desktop</td>
+<td>1920px+</td>
+<td>✅</td>
+<td>✅ Supported</td>
+</tr>
+</tbody>
+</table>
+<h3 id="browser-support">7.4 Browser Support</h3>
+<table>
+<thead>
+<tr>
+<th>Browser</th>
+<th>Minimum Version</th>
+<th>WebGL</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chrome</td>
+<td>90+</td>
+<td>✅ WebGL 2.0</td>
+<td>✅ Full Support</td>
+</tr>
+<tr>
+<td>Safari (iOS)</td>
+<td>15+</td>
+<td>✅ WebGL 2.0</td>
+<td>✅ Full Support</td>
+</tr>
+<tr>
+<td>Safari (macOS)</td>
+<td>15+</td>
+<td>✅ WebGL 2.0</td>
+<td>✅ Full Support</td>
+</tr>
+<tr>
+<td>Firefox</td>
+<td>90+</td>
+<td>✅ WebGL 2.0</td>
+<td>✅ Full Support</td>
+</tr>
+<tr>
+<td>Edge</td>
+<td>90+</td>
+<td>✅ WebGL 2.0</td>
+<td>✅ Full Support</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="performance-optimizations">8. Performance Optimizations</h2>
+<h3 id="react-optimizations">8.1 React Optimizations</h3>
+<ul>
+<li><strong>useCallback:</strong> All handler functions wrapped to
+prevent unnecessary re-renders</li>
+<li><strong>useMemo:</strong> Expensive computations memoized (item
+arrays, filtered lists)</li>
+<li><strong>Lazy State Initialization:</strong> SSR-safe state
+initialization with arrow functions</li>
+<li><strong>Functional State Updates:</strong> Using
+<code>setState(prev =&gt; ...)</code> to avoid stale closures</li>
+</ul>
+<h3 id="d-performance">8.2 3D Performance</h3>
+<ul>
+<li><strong>Model Caching:</strong> GLTF models cached after first
+load</li>
+<li><strong>Geometry Analysis Caching:</strong> Model metadata computed
+once and reused</li>
+<li><strong>Adaptive DPR:</strong> Device pixel ratio limited to [1, 2]
+range</li>
+<li><strong>Efficient Cloning:</strong> Scene cloning optimized with
+material reuse</li>
+</ul>
+<h3 id="responsive-performance">8.3 Responsive Performance</h3>
+<ul>
+<li><strong>Debounced Resize:</strong> Window resize handlers use
+efficient comparison</li>
+<li><strong>Conditional Updates:</strong> State only updates when values
+actually change</li>
+<li><strong>CSS-based Responsiveness:</strong> Most adaptations use CSS,
+not JavaScript</li>
+</ul>
+<h3 id="bundle-optimizations">8.4 Bundle Optimizations</h3>
+<ul>
+<li><strong>Tree Shaking:</strong> Unused code eliminated in production
+builds</li>
+<li><strong>Code Splitting:</strong> Route-based lazy loading</li>
+<li><strong>Asset Optimization:</strong> Images and models served from
+CDN</li>
+</ul>
+<hr />
+<h2 id="files-modified">9. Files Modified</h2>
+<h3 id="core-components">Core Components</h3>
+<table>
+<colgroup>
+<col style="width: 40%" />
+<col style="width: 60%" />
+</colgroup>
+<thead>
+<tr>
+<th>File</th>
+<th>Changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ConfiguratorPage.tsx</code></td>
+<td>Responsive layout, useCallback handlers, useEffect state sync</td>
+</tr>
+<tr>
+<td><code>BraceletPreview3D.tsx</code></td>
+<td>Zoom controls, touch gestures, responsive sizing, hints</td>
+</tr>
+<tr>
+<td><code>BraceletPreview.tsx</code></td>
+<td>Responsive hook, dynamic sizing, SSR-safe initialization</td>
+</tr>
+<tr>
+<td><code>ProductGrid.tsx</code></td>
+<td>Responsive grid, thumbnail sizing, touch-friendly buttons</td>
+</tr>
+<tr>
+<td><code>WristSizeSelector.tsx</code></td>
+<td>Responsive buttons, stacked labels on mobile</td>
+</tr>
+<tr>
+<td><code>TabSelector.tsx</code></td>
+<td>Proportional sizing, touch feedback</td>
+</tr>
+</tbody>
+</table>
+<h3 id="configuration-files">Configuration Files</h3>
+<table>
+<colgroup>
+<col style="width: 40%" />
+<col style="width: 60%" />
+</colgroup>
+<thead>
+<tr>
+<th>File</th>
+<th>Changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tailwind.config.ts</code></td>
+<td>Added xs breakpoint (375px), responsive container padding</td>
+</tr>
+<tr>
+<td><code>index.css</code></td>
+<td>Safe area support, touch utilities, accessibility improvements</td>
+</tr>
+<tr>
+<td><code>index.html</code></td>
+<td>Viewport meta tags, mobile web app capabilities</td>
+</tr>
+</tbody>
+</table>
+<h3 id="hooks-utilities">Hooks &amp; Utilities</h3>
+<table>
+<colgroup>
+<col style="width: 40%" />
+<col style="width: 60%" />
+</colgroup>
+<thead>
+<tr>
+<th>File</th>
+<th>Changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>use-mobile.tsx</code></td>
+<td>Added useIsTablet, useIsXs, useBreakpoint, useWindowSize hooks</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="testing-recommendations">10. Testing Recommendations</h2>
+<h3 id="manual-testing-checklist">10.1 Manual Testing Checklist</h3>
+<p><strong>Before deployment, verify the following on each device
+type:</strong></p>
+<h4 id="mobile-phones-ios-android">Mobile Phones (iOS &amp;
+Android)</h4>
+<ul class="task-list">
+<li><label><input type="checkbox" />3D viewer loads and renders
+correctly</label></li>
+<li><label><input type="checkbox" />Pinch-to-zoom works
+smoothly</label></li>
+<li><label><input type="checkbox" />Zoom buttons are accessible and
+functional</label></li>
+<li><label><input type="checkbox" />Auto-rotate toggle
+works</label></li>
+<li><label><input type="checkbox" />Product cards are tappable (not too
+small)</label></li>
+<li><label><input type="checkbox" />Add/remove buttons work
+correctly</label></li>
+<li><label><input type="checkbox" />Bottom bar is visible and not cut
+off</label></li>
+<li><label><input type="checkbox" />Wrist size buttons are
+selectable</label></li>
+<li><label><input type="checkbox" />Tab switching works between
+Charms/Beads</label></li>
+<li><label><input type="checkbox" />Checkout flow initiates
+correctly</label></li>
+</ul>
+<h4 id="tablets-1">Tablets</h4>
+<ul class="task-list">
+<li><label><input type="checkbox" />Layout switches correctly between
+orientations</label></li>
+<li><label><input type="checkbox" />3D viewer aspect ratio is
+correct</label></li>
+<li><label><input type="checkbox" />Grid shows appropriate number of
+columns</label></li>
+<li><label><input type="checkbox" />Touch interactions work at all
+screen areas</label></li>
+</ul>
+<h4 id="desktop-1">Desktop</h4>
+<ul class="task-list">
+<li><label><input type="checkbox" />Two-column layout renders
+correctly</label></li>
+<li><label><input type="checkbox" />Mouse-based zoom works (scroll
+wheel)</label></li>
+<li><label><input type="checkbox" />Hover states are visible on all
+buttons</label></li>
+<li><label><input type="checkbox" />Collapsible price summary
+works</label></li>
+</ul>
+<h3 id="automated-testing-recommended">10.2 Automated Testing
+(Recommended)</h3>
+<ul>
+<li>Playwright or Cypress for E2E testing across viewport sizes</li>
+<li>Visual regression testing with Percy or Chromatic</li>
+<li>Performance testing with Lighthouse CI</li>
+</ul>
+<hr />
+<h2 id="milestone-complete">✅ Milestone Complete</h2>
+<p>This delivery represents a significant enhancement to the mobile user
+experience of the 3D Jewelry Configurator. The application is now fully
+responsive and optimized for all device types, providing customers with
+a seamless bracelet customization experience regardless of how they
+access the site.</p>
+<hr />
+<p><strong>Prepared by:</strong> Development Team<br />
+<strong>Delivered:</strong> January 30, 2026<br />
+<strong>Version:</strong> 2.0</p>
+<hr />
+<p><em>© 2026 Kompsos. All rights reserved.</em></p>
+</body>
+</html>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Charm, Bead } from "@/types/configurator";
 import { Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -25,6 +25,16 @@ function getCharmDefinition(id: string): Charm | undefined {
   return charms.find((c) => c.id === id);
 }
 
+// Get the base values from products.ts for a charm
+function getBaseValues(id: string): { rotation: [number, number, number]; position: [number, number, number]; scale: number } {
+  const charmDef = getCharmDefinition(id);
+  return {
+    rotation: (charmDef?.rotationOffset as [number, number, number]) || [0, 0, 0],
+    position: (charmDef?.positionOffset as [number, number, number]) || [0, 0, 0],
+    scale: charmDef?.scaleMultiplier || 1,
+  };
+}
+
 export function CharmDebugger({
   items,
   selectedCharmId,
@@ -39,6 +49,9 @@ export function CharmDebugger({
     items.find((i) => i.id === id)
   ) as (Charm | Bead)[];
 
+  // Get base values from products.ts
+  const baseValues = selectedCharmId ? getBaseValues(selectedCharmId) : { rotation: [0, 0, 0] as [number, number, number], position: [0, 0, 0] as [number, number, number], scale: 1 };
+
   const currentOverride: DebugOverride =
     (selectedCharmId ? overrides[selectedCharmId] : null) || {
       rotation: [0, 0, 0],
@@ -47,38 +60,59 @@ export function CharmDebugger({
       wireframe: false,
     };
 
-  const [rotX, rotY, rotZ] = currentOverride.rotation.map((r) =>
+  // Calculate FINAL values (base + adjustment) - this is what we display and edit
+  const finalRotation: [number, number, number] = [
+    baseValues.rotation[0] + currentOverride.rotation[0],
+    baseValues.rotation[1] + currentOverride.rotation[1],
+    baseValues.rotation[2] + currentOverride.rotation[2],
+  ];
+  const finalPosition: [number, number, number] = [
+    baseValues.position[0] + currentOverride.position[0],
+    baseValues.position[1] + currentOverride.position[1],
+    baseValues.position[2] + currentOverride.position[2],
+  ];
+  const finalScale = baseValues.scale * currentOverride.scale;
+
+  const [rotX, rotY, rotZ] = finalRotation.map((r) =>
     Math.round((r * 180) / Math.PI),
   );
-  const [posX, posY, posZ] = currentOverride.position;
-  const scale = currentOverride.scale;
+  const [posX, posY, posZ] = finalPosition;
+  const scale = finalScale;
   const isWireframe = !!currentOverride.wireframe;
 
+  // Update rotation - user sets FINAL value, we compute the adjustment needed
   const updateRotation = (idx: 0 | 1 | 2, deg: number) => {
     if (!selectedCharmId) return;
-    const newRot = [...currentOverride.rotation] as [number, number, number];
-    newRot[idx] = (deg * Math.PI) / 180;
+    const newFinalRad = (deg * Math.PI) / 180;
+    const newAdjustment = [...currentOverride.rotation] as [number, number, number];
+    // adjustment = finalValue - baseValue
+    newAdjustment[idx] = newFinalRad - baseValues.rotation[idx];
     onUpdateOverride(selectedCharmId, {
       ...currentOverride,
-      rotation: newRot,
+      rotation: newAdjustment,
     });
   };
 
+  // Update position - user sets FINAL value, we compute the adjustment needed
   const updatePosition = (idx: 0 | 1 | 2, val: number) => {
     if (!selectedCharmId) return;
-    const newPos = [...currentOverride.position] as [number, number, number];
-    newPos[idx] = val;
+    const newAdjustment = [...currentOverride.position] as [number, number, number];
+    // adjustment = finalValue - baseValue
+    newAdjustment[idx] = val - baseValues.position[idx];
     onUpdateOverride(selectedCharmId, {
       ...currentOverride,
-      position: newPos,
+      position: newAdjustment,
     });
   };
 
+  // Update scale - user sets FINAL value, we compute the multiplier needed
   const updateScale = (val: number) => {
     if (!selectedCharmId) return;
+    // adjustment = finalValue / baseValue
+    const newMultiplier = baseValues.scale > 0 ? val / baseValues.scale : 1;
     onUpdateOverride(selectedCharmId, {
       ...currentOverride,
-      scale: val,
+      scale: newMultiplier,
     });
   };
 
@@ -90,6 +124,7 @@ export function CharmDebugger({
     });
   };
 
+  // Reset to base values from products.ts (adjustment = 0)
   const handleReset = () => {
     if (!selectedCharmId) return;
     onUpdateOverride(selectedCharmId, {
