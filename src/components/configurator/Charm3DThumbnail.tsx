@@ -44,7 +44,7 @@ function CommonLighting() {
 }
 
 // Spinning charm model
-const CharmModel = memo(({ modelPath }: { modelPath: string }) => {
+const CharmModel = memo(({ modelPath, enamelColor }: { modelPath: string; enamelColor?: string }) => {
   const { scene } = useGLTF(modelPath);
   const groupRef = useRef<THREE.Group>(null);
 
@@ -65,8 +65,22 @@ const CharmModel = memo(({ modelPath }: { modelPath: string }) => {
       cloned.position.y -= 0.3; // Adjust Y to center properly
     }
 
+    // Apply enamel color to polySurface28 mesh if specified
+    if (enamelColor) {
+      cloned.traverse((child) => {
+        if ((child as THREE.Mesh).isMesh && child.name === "polySurface28") {
+          const mesh = child as THREE.Mesh;
+          if (mesh.material) {
+            const newMaterial = (mesh.material as THREE.MeshStandardMaterial).clone();
+            newMaterial.color = new THREE.Color(enamelColor);
+            mesh.material = newMaterial;
+          }
+        }
+      });
+    }
+
     return cloned;
-  }, [scene, modelPath]);
+  }, [scene, modelPath, enamelColor]);
 
   useFrame((state) => {
     if (groupRef.current) {
@@ -152,7 +166,7 @@ export const Charm3DThumbnail = memo(({ charm, size = 80 }: Charm3DThumbnailProp
         <Suspense fallback={<LoadingSpinner />}>
           {isVisible && (
             <Center>
-              <CharmModel modelPath={charm.model3d} />
+              <CharmModel modelPath={charm.model3d} enamelColor={charm.enamelColor} />
             </Center>
           )}
         </Suspense>

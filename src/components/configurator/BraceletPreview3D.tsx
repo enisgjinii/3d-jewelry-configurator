@@ -98,6 +98,7 @@ function CharmModel({
   charmId,
   rotationOffset,
   scaleMultiplier = 1,
+  enamelColor,
   debugRotation,
   debugPosition,
   debugScale,
@@ -109,6 +110,7 @@ function CharmModel({
   charmId: string;
   rotationOffset?: [number, number, number];
   scaleMultiplier?: number;
+  enamelColor?: string;
   debugRotation?: [number, number, number] | undefined;
   debugPosition?: [number, number, number] | undefined;
   debugScale?: number | undefined;
@@ -148,6 +150,16 @@ function CharmModel({
         child.material = (child.material as THREE.Material).clone();
         (child.material as THREE.MeshStandardMaterial).wireframe = !!debugWireframe;
       }
+      // Apply enamel color to polySurface28 mesh if specified
+      if (enamelColor && child.name === "polySurface28") {
+        if (Array.isArray(child.material)) {
+          child.material.forEach((m) => {
+            if (m) (m as THREE.MeshStandardMaterial).color = new THREE.Color(enamelColor);
+          });
+        } else if (child.material) {
+          (child.material as THREE.MeshStandardMaterial).color = new THREE.Color(enamelColor);
+        }
+      }
     });
     cloned.scale.setScalar(scaleFactor);
 
@@ -168,7 +180,7 @@ function CharmModel({
       clonedScene: cloned,
       holeAxis: (metadata?.holeAxis ?? new THREE.Vector3(1, 0, 0)).clone().normalize(),
     };
-  }, [scene, metadata, scaleMultiplier, debugScale, debugWireframe, disableHoleAlignment]);
+  }, [scene, metadata, scaleMultiplier, debugScale, debugWireframe, disableHoleAlignment, enamelColor]);
 
   // Base rotation: face outward (same behavior as before)
   // Small per-charm manual tweaks (fine adjustments)
@@ -225,6 +237,7 @@ function SafeCharmModel({
   charmId,
   rotationOffset,
   scaleMultiplier,
+  enamelColor,
   debugRotation,
   debugPosition,
   debugScale,
@@ -236,6 +249,7 @@ function SafeCharmModel({
   charmId: string;
   rotationOffset?: [number, number, number];
   scaleMultiplier?: number;
+  enamelColor?: string;
   debugRotation?: [number, number, number] | undefined;
   debugPosition?: [number, number, number] | undefined;
   debugScale?: number | undefined;
@@ -258,6 +272,7 @@ function SafeCharmModel({
           charmId={charmId}
           rotationOffset={rotationOffset}
           scaleMultiplier={scaleMultiplier}
+          enamelColor={enamelColor}
           debugRotation={debugRotation}
           debugPosition={debugPosition}
           debugScale={debugScale}
@@ -408,6 +423,7 @@ function BraceletRing({
               charmId={charm.id}
               rotationOffset={charm.rotationOffset}
               scaleMultiplier={charm.scaleMultiplier}
+              enamelColor={charm.enamelColor}
               debugRotation={debugRotation}
               debugPosition={undefined}
               debugScale={debugScale}

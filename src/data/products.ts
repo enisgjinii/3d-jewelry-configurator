@@ -97,6 +97,7 @@ export const charms: Charm[] = [
     model3d: "/models/Fixed/Flower_Charms_Enamel_v2_Fixed.glb",
     price: 6,
     category: "flowers",
+    enamelColor: "#FFFFFF", // White
   },
   {
     id: "blue-flower",
@@ -105,6 +106,7 @@ export const charms: Charm[] = [
     model3d: "/models/Fixed/Flower_Charms_Enamel_v2_Fixed.glb",
     price: 6,
     category: "flowers",
+    enamelColor: "#3B82F6", // Blue
   },
   {
     id: "pink-flower",
@@ -113,6 +115,7 @@ export const charms: Charm[] = [
     model3d: "/models/Fixed/Flower_Charms_Enamel_v2_Fixed.glb",
     price: 6,
     category: "flowers",
+    enamelColor: "#EC4899", // Pink
   },
   {
     id: "purple-flower",
@@ -121,6 +124,7 @@ export const charms: Charm[] = [
     model3d: "/models/Fixed/Flower_Charms_Enamel_v2_Fixed.glb",
     price: 6,
     category: "flowers",
+    enamelColor: "#8B5CF6", // Purple
   },
   {
     id: "orange-flower",
@@ -129,6 +133,7 @@ export const charms: Charm[] = [
     model3d: "/models/Fixed/Flower_Charms_Enamel_v2_Fixed.glb",
     price: 6,
     category: "flowers",
+    enamelColor: "#F97316", // Orange
   },
   {
     id: "yellow-flower",
@@ -137,6 +142,7 @@ export const charms: Charm[] = [
     model3d: "/models/Fixed/Flower_Charms_Enamel_v2_Fixed.glb",
     price: 6,
     category: "flowers",
+    enamelColor: "#EAB308", // Yellow
   },
   {
     id: "daisy-enamel",
