@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Charm, Bead, WristSize } from "@/types/configurator";
 import { charms, beads, categories, beadTypes } from "@/data/products";
@@ -6,6 +6,30 @@ import { cn } from "@/lib/utils";
 import { Plus, Minus } from "lucide-react";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { Charm3DThumbnail } from "./Charm3DThumbnail";
+
+// Hook for responsive thumbnail sizing
+function useThumbnailSize() {
+  const [size, setSize] = useState(80);
+  
+  useEffect(() => {
+    const updateSize = () => {
+      const width = window.innerWidth;
+      if (width < 400) {
+        setSize(55);
+      } else if (width < 640) {
+        setSize(65);
+      } else {
+        setSize(80);
+      }
+    };
+    
+    updateSize();
+    window.addEventListener('resize', updateSize);
+    return () => window.removeEventListener('resize', updateSize);
+  }, []);
+  
+  return size;
+}
 
 interface ProductGridProps {
   type: "charms" | "beads";
@@ -32,6 +56,7 @@ export const ProductGrid = ({
   const [sortOption, setSortOption] = useState("price-asc");
   const getEffectivePrice = (item) => item.salePrice ?? item.price;
   const [activeFilter, setActiveFilter] = useState("all");
+  const thumbnailSize = useThumbnailSize();
 
   const items = type === "charms" ? charms : beads;
   const filters = type === "charms" ? categories : beadTypes;
@@ -96,30 +121,30 @@ export const ProductGrid = ({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3 sm:space-y-4">
       {/* Warning message if no wrist size selected */}
       {selectedWristSize === null && (
-        <div className="bg-yellow-50 border-2 border-yellow-200 rounded-lg p-4 text-center">
-          <p className="text-yellow-800 font-medium">
+        <div className="bg-yellow-50 border-2 border-yellow-200 rounded-lg p-3 sm:p-4 text-center">
+          <p className="text-yellow-800 font-medium text-xs sm:text-sm md:text-base">
             Please select your wrist size first before adding charms or beads
           </p>
         </div>
       )}
 
       {/* Filter Tabs */}
-      <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide justify-center">
+      <div className="flex gap-1.5 sm:gap-2 overflow-x-auto pb-2 scrollbar-hide px-1">
         {filters.map((filter) => (
           <button
             key={filter.id}
             onClick={() => selectedWristSize !== null && setActiveFilter(filter.id)}
             disabled={selectedWristSize === null}
             className={cn(
-              "px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all duration-300",
+              "px-2.5 sm:px-3 md:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition-all duration-300 flex-shrink-0",
               activeFilter === filter.id
                 ? "bg-[#1a1a4e] text-white"
                 : selectedWristSize === null
                   ? "bg-gray-100 text-gray-400 cursor-not-allowed"
-                  : "bg-gray-100 text-gray-600 hover:bg-gray-200",
+                  : "bg-gray-100 text-gray-600 hover:bg-gray-200 active:bg-gray-300",
             )}
           >
             {filter.name}
@@ -128,24 +153,24 @@ export const ProductGrid = ({
       </div>
 
       {(isFull || isNearFull) && (
-        <div className="text-center text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+        <div className="text-center text-xs sm:text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2 sm:px-3 py-1.5 sm:py-2">
           {isFull
             ? "Bracelet is now full – adding more may affect fit"
             : "Almost full – one more charm will fill the bracelet"}
         </div>
       )}
       {/* Sort Options */}
-      <div className="flex gap-2 justify-center mt-2">
+      <div className="flex gap-1.5 sm:gap-2 justify-center mt-2 flex-wrap">
         <button
           onClick={() => selectedWristSize !== null && setSortOption("price-asc")}
           disabled={selectedWristSize === null}
           className={cn(
-            "px-3 py-1 rounded text-sm",
+            "px-2 sm:px-3 py-1 rounded text-xs sm:text-sm",
             sortOption === "price-asc"
               ? "bg-[#1a1a4e] text-white"
               : selectedWristSize === null
                 ? "bg-gray-100 text-gray-400 cursor-not-allowed"
-                : "bg-gray-100 text-gray-600 hover:bg-gray-200",
+                : "bg-gray-100 text-gray-600 hover:bg-gray-200 active:bg-gray-300",
           )}
         >
           Price ↑
@@ -154,12 +179,12 @@ export const ProductGrid = ({
           onClick={() => selectedWristSize !== null && setSortOption("price-desc")}
           disabled={selectedWristSize === null}
           className={cn(
-            "px-3 py-1 rounded text-sm",
+            "px-2 sm:px-3 py-1 rounded text-xs sm:text-sm",
             sortOption === "price-desc"
               ? "bg-[#1a1a4e] text-white"
               : selectedWristSize === null
                 ? "bg-gray-100 text-gray-400 cursor-not-allowed"
-                : "bg-gray-100 text-gray-600 hover:bg-gray-200",
+                : "bg-gray-100 text-gray-600 hover:bg-gray-200 active:bg-gray-300",
           )}
         >
           Price ↓
@@ -168,12 +193,12 @@ export const ProductGrid = ({
           onClick={() => selectedWristSize !== null && setSortOption("name-asc")}
           disabled={selectedWristSize === null}
           className={cn(
-            "px-3 py-1 rounded text-sm",
+            "px-2 sm:px-3 py-1 rounded text-xs sm:text-sm",
             sortOption === "name-asc"
               ? "bg-[#1a1a4e] text-white"
               : selectedWristSize === null
                 ? "bg-gray-100 text-gray-400 cursor-not-allowed"
-                : "bg-gray-100 text-gray-600 hover:bg-gray-200",
+                : "bg-gray-100 text-gray-600 hover:bg-gray-200 active:bg-gray-300",
           )}
         >
           Name A‑Z
@@ -182,12 +207,12 @@ export const ProductGrid = ({
           onClick={() => selectedWristSize !== null && setSortOption("name-desc")}
           disabled={selectedWristSize === null}
           className={cn(
-            "px-3 py-1 rounded text-sm",
+            "px-2 sm:px-3 py-1 rounded text-xs sm:text-sm",
             sortOption === "name-desc"
               ? "bg-[#1a1a4e] text-white"
               : selectedWristSize === null
                 ? "bg-gray-100 text-gray-400 cursor-not-allowed"
-                : "bg-gray-100 text-gray-600 hover:bg-gray-200",
+                : "bg-gray-100 text-gray-600 hover:bg-gray-200 active:bg-gray-300",
           )}
         >
           Name Z‑A
@@ -195,7 +220,7 @@ export const ProductGrid = ({
       </div>
 
       {/* Product Grid - Individual cards with 3D thumbnails */}
-      <motion.div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4" layout>
+      <motion.div className="grid grid-cols-2 xs:grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-3 md:gap-4" layout>
         <AnimatePresence mode="popLayout">
           {sortedItems.map((item, index) => {
             const count = getSelectedCount(item);
@@ -207,19 +232,19 @@ export const ProductGrid = ({
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.8 }}
-                transition={{ delay: index * 0.03 }}
+                transition={{ delay: index * 0.02 }}
                 className="relative h-full"
               >
                 {/* Count Badge (if selected) */}
                 {count > 0 && (
-                  <div className="absolute -top-2 -right-2 z-10 w-6 h-6 rounded-full bg-[#1a1a4e] text-white flex items-center justify-center text-xs font-bold shadow-md">
+                  <div className="absolute -top-1.5 -right-1.5 sm:-top-2 sm:-right-2 z-10 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#1a1a4e] text-white flex items-center justify-center text-[10px] sm:text-xs font-bold shadow-md">
                     {count}
                   </div>
                 )}
 
                 {/* Add/Remove Button - Changed to pure Add/Remove controls overlay or keep simple */}
                 {!isSoldOut && (
-                  <div className="absolute -top-2 -left-2 z-10 flex gap-1">
+                  <div className="absolute -top-1.5 -left-1.5 sm:-top-2 sm:-left-2 z-10 flex gap-0.5 sm:gap-1">
                     {/* Remove Button (only if count > 0) */}
                     {count > 0 && (
                       <button
@@ -227,9 +252,9 @@ export const ProductGrid = ({
                           e.stopPropagation();
                           onRemoveItem(item);
                         }}
-                        className="w-8 h-8 rounded-full bg-red-500 text-white hover:bg-red-600 flex items-center justify-center shadow-lg transition-colors"
+                        className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-red-500 text-white hover:bg-red-600 active:bg-red-700 flex items-center justify-center shadow-lg transition-colors"
                       >
-                        <Minus className="w-4 h-4" />
+                        <Minus className="w-3 h-3 sm:w-4 sm:h-4" />
                       </button>
                     )}
 
@@ -246,20 +271,20 @@ export const ProductGrid = ({
                           : undefined
                       }
                       className={cn(
-                        "w-8 h-8 rounded-full flex items-center justify-center shadow-lg transition-colors",
+                        "w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shadow-lg transition-colors",
                         canAdd
-                          ? "bg-[#1a1a4e] text-white hover:bg-[#2a2a6e]"
+                          ? "bg-[#1a1a4e] text-white hover:bg-[#2a2a6e] active:bg-[#3a3a7e]"
                           : "bg-gray-300 text-gray-500 cursor-not-allowed",
                       )}
                     >
-                      <Plus className="w-4 h-4" />
+                      <Plus className="w-3 h-3 sm:w-4 sm:h-4" />
                     </button>
                   </div>
                 )}
 
                 {/* Sold Out Badge */}
                 {isSoldOut && (
-                  <div className="absolute top-2 left-1/2 -translate-x-1/2 z-10 bg-[#1a1a4e] text-white text-xs font-bold px-3 py-1 rounded">
+                  <div className="absolute top-1.5 left-1/2 -translate-x-1/2 z-10 bg-[#1a1a4e] text-white text-[9px] sm:text-xs font-bold px-2 sm:px-3 py-0.5 sm:py-1 rounded">
                     SOLD OUT
                   </div>
                 )}
@@ -267,9 +292,9 @@ export const ProductGrid = ({
                 {/* Product Card */}
                 <div
                   className={cn(
-                    "bg-white rounded-2xl border-2 p-4 transition-all duration-300 h-full flex flex-col justify-between cursor-pointer",
+                    "bg-white rounded-xl sm:rounded-2xl border-2 p-2 sm:p-3 md:p-4 transition-all duration-300 h-full flex flex-col justify-between cursor-pointer active:scale-[0.98]",
                     count > 0
-                      ? "border-[#1a1a4e] shadow-xl"
+                      ? "border-[#1a1a4e] shadow-lg sm:shadow-xl"
                       : "border-gray-100 shadow-md hover:shadow-lg",
                     isSoldOut && "opacity-60",
                   )}
@@ -278,35 +303,35 @@ export const ProductGrid = ({
                   }}
                 >
                   {/* Product Image / 3D Model */}
-                  <div className="flex items-center justify-center h-24 mb-3">
+                  <div className="flex items-center justify-center h-16 xs:h-18 sm:h-20 md:h-24 mb-2 sm:mb-3">
                     {type === "charms" && (item as Charm).model3d ? (
-                      <Charm3DThumbnail charm={item as Charm} size={80} />
+                      <Charm3DThumbnail charm={item as Charm} size={thumbnailSize} />
                     ) : (
                       <img
                         src={item.image}
                         alt={item.name}
-                        className="w-full h-full object-contain p-2"
+                        className="w-full h-full object-contain p-1 sm:p-2"
                       />
                     )}
                   </div>
 
                   {/* Product Info */}
                   <div className="text-center">
-                    <p className="text-sm font-medium text-gray-800 mb-1 line-clamp-2">
+                    <p className="text-[11px] xs:text-xs sm:text-sm font-medium text-gray-800 mb-0.5 sm:mb-1 line-clamp-2 leading-tight">
                       {item.name}
                     </p>
-                    <div className="flex items-center justify-center gap-2">
+                    <div className="flex items-center justify-center gap-1 sm:gap-2">
                       {item.salePrice ? (
                         <>
-                          <span className="text-gray-400 line-through text-sm">
+                          <span className="text-gray-400 line-through text-[10px] sm:text-sm">
                             {formatPrice(item.price)}
                           </span>
-                          <span className="text-red-500 font-bold">
+                          <span className="text-red-500 font-bold text-xs sm:text-base">
                             {formatPrice(item.salePrice)}
                           </span>
                         </>
                       ) : (
-                        <span className="text-[#1a1a4e] font-bold">{formatPrice(item.price)}</span>
+                        <span className="text-[#1a1a4e] font-bold text-xs sm:text-base">{formatPrice(item.price)}</span>
                       )}
                     </div>
                   </div>

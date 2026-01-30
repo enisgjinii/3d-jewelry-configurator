@@ -422,21 +422,22 @@ export const BraceletPreview3D = ({
   const [isAutoRotate, setIsAutoRotate] = useState(true);
 
   return (
-    <div className="w-full h-[300px] sm:h-[350px] md:h-[400px] rounded-xl overflow-hidden bg-white border border-gray-200 relative touch-none">
+    <div className="w-full aspect-square sm:aspect-[4/3] md:aspect-[4/3] lg:aspect-[4/3] min-h-[280px] max-h-[500px] rounded-xl overflow-hidden bg-white border border-gray-200 relative touch-manipulation">
       {/* Auto-rotate toggle button */}
       <button
         onClick={() => setIsAutoRotate(!isAutoRotate)}
-        className="absolute top-3 right-3 z-10 bg-white/90 hover:bg-white px-3 py-1.5 rounded-full text-xs font-medium text-gray-700 shadow-md border border-gray-200 flex items-center gap-1.5 transition-all"
+        className="absolute top-2 right-2 sm:top-3 sm:right-3 z-10 bg-white/90 hover:bg-white px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-medium text-gray-700 shadow-md border border-gray-200 flex items-center gap-1 sm:gap-1.5 transition-all active:scale-95"
       >
         {isAutoRotate ? (
           <>
-            <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
-            Auto Rotate
+            <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-green-500 rounded-full animate-pulse"></span>
+            <span className="hidden xs:inline">Auto Rotate</span>
+            <span className="xs:hidden">Auto</span>
           </>
         ) : (
           <>
-            <span className="w-2 h-2 bg-gray-400 rounded-full"></span>
-            Paused
+            <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-gray-400 rounded-full"></span>
+            <span>Paused</span>
           </>
         )}
       </button>

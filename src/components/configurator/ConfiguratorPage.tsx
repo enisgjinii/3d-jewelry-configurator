@@ -229,35 +229,35 @@ export const ConfiguratorPage = ({ defaultView = "3d" }: ConfiguratorPageProps) 
     <Preview3DProvider>
       <div className="min-h-screen bg-[#f8f5f0]">
         {/* Main Content */}
-        <main className="container mx-auto px-2 md:px-4 py-4 md:py-8">
-          <div className="grid lg:grid-cols-2 gap-8">
+        <main className="container mx-auto px-3 sm:px-4 md:px-6 py-3 sm:py-4 md:py-8">
+          <div className="flex flex-col lg:grid lg:grid-cols-2 gap-4 sm:gap-6 lg:gap-8">
             {/* Left Column - Bracelet Preview */}
             <motion.div
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               className="order-1"
             >
-              <div className="bg-white rounded-3xl p-4 md:p-6 shadow-xl sticky top-8">
+              <div className="bg-white rounded-2xl sm:rounded-3xl p-3 sm:p-4 md:p-6 shadow-lg sm:shadow-xl lg:sticky lg:top-8">
                 {/* 3D/2D Toggle */}
-                <div className="flex justify-end mb-4">
-                  <div className="flex bg-gray-100 rounded-lg p-1">
+                <div className="flex justify-end mb-3 sm:mb-4">
+                  <div className="flex bg-gray-100 rounded-lg p-0.5 sm:p-1">
                     <Button
                       variant={!is3DView ? "default" : "ghost"}
                       size="sm"
                       onClick={() => toggleView(false)}
-                      className={`flex items-center gap-1 ${!is3DView ? "bg-[#1a1a4e] text-white" : ""}`}
+                      className={`flex items-center gap-1 text-xs sm:text-sm px-2 sm:px-3 py-1.5 sm:py-2 ${!is3DView ? "bg-[#1a1a4e] text-white" : ""}`}
                     >
-                      <ImageIcon className="w-4 h-4" />
-                      2D
+                      <ImageIcon className="w-3 h-3 sm:w-4 sm:h-4" />
+                      <span className="hidden xs:inline">2D</span>
                     </Button>
                     <Button
                       variant={is3DView ? "default" : "ghost"}
                       size="sm"
                       onClick={() => toggleView(true)}
-                      className={`flex items-center gap-1 ${is3DView ? "bg-[#1a1a4e] text-white" : ""}`}
+                      className={`flex items-center gap-1 text-xs sm:text-sm px-2 sm:px-3 py-1.5 sm:py-2 ${is3DView ? "bg-[#1a1a4e] text-white" : ""}`}
                     >
-                      <Box className="w-4 h-4" />
-                      3D
+                      <Box className="w-3 h-3 sm:w-4 sm:h-4" />
+                      <span className="hidden xs:inline">3D</span>
                     </Button>
                   </div>
                 </div>
@@ -280,7 +280,7 @@ export const ConfiguratorPage = ({ defaultView = "3d" }: ConfiguratorPageProps) 
                 )}
 
                 {/* Wrist Size Selector */}
-                <div className="mt-8 pt-6 border-t border-gray-100">
+                <div className="mt-4 sm:mt-6 md:mt-8 pt-4 sm:pt-6 border-t border-gray-100">
                   <WristSizeSelector selected={selectedWristSize} onSelect={setSelectedWristSize} />
                 </div>
 
@@ -299,7 +299,7 @@ export const ConfiguratorPage = ({ defaultView = "3d" }: ConfiguratorPageProps) 
             <motion.div
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
-              className="order-2 space-y-6"
+              className="order-2 space-y-3 sm:space-y-4 md:space-y-6"
             >
               {/* Tab Selector */}
               <TabSelector activeTab={activeTab} onTabChange={setActiveTab} />
@@ -319,28 +319,36 @@ export const ConfiguratorPage = ({ defaultView = "3d" }: ConfiguratorPageProps) 
           </div>
 
           {/* Fixed Bottom Bar - Mobile/Tablet */}
-          <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 shadow-lg z-50">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <p className="text-sm text-gray-500">Total</p>
-                <p className="text-2xl font-bold text-[#1a1a4e]">{formatPrice(totalPrice)}</p>
-              </div>
-              <div className="flex gap-2">
-                <Button variant="outline" size="icon" onClick={handleReset} className="shrink-0">
-                  <RotateCcw className="w-4 h-4" />
-                </Button>
-                <Button
-                  className="bg-[#1a1a4e] hover:bg-[#2a2a6e] text-white px-8"
-                  disabled={!isComplete || loading}
-                  onClick={handleCheckout}
-                >
-                  {loading ? (
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  ) : (
-                    <ShoppingBag className="w-4 h-4 mr-2" />
-                  )}
-                  Add to Cart
-                </Button>
+          <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg z-50 safe-area-bottom">
+            <div className="px-3 sm:px-4 py-3 sm:py-4">
+              <div className="flex items-center justify-between gap-2 sm:gap-4">
+                <div className="flex-shrink-0">
+                  <p className="text-xs sm:text-sm text-gray-500">Total</p>
+                  <p className="text-lg sm:text-2xl font-bold text-[#1a1a4e]">{formatPrice(totalPrice)}</p>
+                </div>
+                <div className="flex gap-1.5 sm:gap-2 flex-shrink-0">
+                  <Button 
+                    variant="outline" 
+                    size="icon" 
+                    onClick={handleReset} 
+                    className="shrink-0 w-9 h-9 sm:w-10 sm:h-10"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  </Button>
+                  <Button
+                    className="bg-[#1a1a4e] hover:bg-[#2a2a6e] text-white px-4 sm:px-6 md:px-8 text-sm sm:text-base h-9 sm:h-10"
+                    disabled={!isComplete || loading}
+                    onClick={handleCheckout}
+                  >
+                    {loading ? (
+                      <Loader2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5 sm:mr-2 animate-spin" />
+                    ) : (
+                      <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5 sm:mr-2" />
+                    )}
+                    <span className="hidden xs:inline">Add to Cart</span>
+                    <span className="xs:hidden">Add</span>
+                  </Button>
+                </div>
               </div>
             </div>
           </div>
@@ -422,7 +430,7 @@ export const ConfiguratorPage = ({ defaultView = "3d" }: ConfiguratorPageProps) 
         </main>
 
         {/* Add padding for fixed bottom bar on mobile */}
-        <div className="lg:hidden h-24" />
+        <div className="lg:hidden h-20 sm:h-24" />
       </div>
     </Preview3DProvider>
   );

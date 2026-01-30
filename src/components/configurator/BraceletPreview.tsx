@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Charm, Bead, WristSize } from "@/types/configurator";
 import { Minus } from "lucide-react";
@@ -14,6 +14,30 @@ interface BraceletPreviewProps {
   maxSlots: number;
 }
 
+// Custom hook for responsive sizing
+function useResponsiveSizes() {
+  const [sizes, setSizes] = useState({ ringRadius: 140, charmSize: 68 });
+  
+  useEffect(() => {
+    const updateSizes = () => {
+      const width = window.innerWidth;
+      if (width < 400) {
+        setSizes({ ringRadius: 100, charmSize: 48 });
+      } else if (width < 640) {
+        setSizes({ ringRadius: 115, charmSize: 54 });
+      } else {
+        setSizes({ ringRadius: 140, charmSize: 68 });
+      }
+    };
+    
+    updateSizes();
+    window.addEventListener('resize', updateSizes);
+    return () => window.removeEventListener('resize', updateSizes);
+  }, []);
+  
+  return sizes;
+}
+
 export const BraceletPreview = ({
   items,
   wristSize,
@@ -24,11 +48,12 @@ export const BraceletPreview = ({
   const { formatPrice } = useCurrency();
   const containerRef = useRef<HTMLDivElement>(null);
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+  const { ringRadius: RING_RADIUS, charmSize: CHARM_SIZE } = useResponsiveSizes();
 
   // Combine Kompsos with user items
   // Kompsos is visual-only in this array? Or do we manage it?
   // Easier to prepend it for rendering logic.
-  const allDisplayItems = [
+  const allDisplayItems = useMemo(() => [
     { ...KOMPSOS_CHARM, type: "charm" as const, isKompsos: true, originalIndex: -1 },
     ...items.map((item, i) => ({
       ...item,
@@ -38,7 +63,7 @@ export const BraceletPreview = ({
       isKompsos: false,
       scaleMultiplier: (item as Charm).scaleMultiplier,
     })),
-  ];
+  ], [items]);
 
   // Logic to calculate slot position
   const getSlotPosition = (index: number, total: number) => {
@@ -172,16 +197,16 @@ export const BraceletPreview = ({
   };
 
   return (
-    <div className="relative flex flex-col items-center justify-center py-8">
+    <div className="relative flex flex-col items-center justify-center py-4 sm:py-6 md:py-8">
       {/* Header */}
-      <div className="text-center mb-4">
-        <h2 className="text-2xl font-black text-[#1a1a4e] uppercase tracking-wide">
+      <div className="text-center mb-2 sm:mb-4">
+        <h2 className="text-lg sm:text-xl md:text-2xl font-black text-[#1a1a4e] uppercase tracking-wide">
           Do It Your Way
         </h2>
-        <p className="text-lg font-bold text-[#1a1a4e]">3D Customizer</p>
+        <p className="text-sm sm:text-base md:text-lg font-bold text-[#1a1a4e]">3D Customizer</p>
 
         {wristSize && (
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-xs sm:text-sm text-gray-500 mt-1">
             Starting price · Price adjusts while selecting charms
           </p>
         )}
@@ -192,17 +217,14 @@ export const BraceletPreview = ({
         ref={containerRef}
         initial={{ scale: 0.8, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        className="relative w-[320px] h-[320px] scale-[0.85] sm:scale-100 origin-center flex items-center justify-center"
-      >
+        className="relative w-[240px] h-[240px] xs:w-[270px] xs:h-[270px] sm:w-[320px] sm:h-[320px] scale-100 origin-center flex items-center justify-center">
         {/* Ring Visualization - Advanced Slot-Based Positioning */}
         {(() => {
           // ============================================
           // ADVANCED SLOT-BASED POSITIONING ALGORITHM
           // ============================================
 
-          // Visual parameters
-          const RING_RADIUS = 140; // Bracelet ring radius in pixels
-          const CHARM_SIZE = 68; // Increased charm size for better visibility
+          // Use responsive values from hook
 
           // Calculate total slots based on wrist size
           // Kompsos takes slot 0, user charms fill slots 1 to N
@@ -323,9 +345,9 @@ export const BraceletPreview = ({
         })()}
       </motion.div>
 
-      <div className="mt-6 text-center space-y-1">
-        <p className="text-sm text-gray-500">Drag charms to reorder</p>
-        <p className="text-sm text-gray-500">Fills Left to Right</p>
+      <div className="mt-3 sm:mt-4 md:mt-6 text-center space-y-0.5 sm:space-y-1">
+        <p className="text-xs sm:text-sm text-gray-500">Drag charms to reorder</p>
+        <p className="text-xs sm:text-sm text-gray-500">Fills Left to Right</p>
       </div>
     </div>
   );
