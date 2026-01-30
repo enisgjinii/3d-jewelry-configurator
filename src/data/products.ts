@@ -40,8 +40,8 @@ export const KOMPSOS_CHARM: Charm = {
   price: 0, // Included in base price
   category: "symbols",
   scaleMultiplier: 1,
-  rotationOffset: [Math.PI, 0, 0],
-  positionOffset: [0, 0, -0.15],
+  rotationOffset: [0, 0, 0],
+  positionOffset: [0, 0, 0.1],
 };
 
 export const wristSizes: WristSize[] = [
