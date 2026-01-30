@@ -41,7 +41,7 @@ export const KOMPSOS_CHARM: Charm = {
   category: "symbols",
   scaleMultiplier: 1,
   rotationOffset: [0, 0, 0],
-  positionOffset: [0, 0, -0.15],
+  positionOffset: [0, 0, 0.1],
 };
 
 export const wristSizes: WristSize[] = [
