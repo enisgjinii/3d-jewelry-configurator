@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { TabSelector } from "./TabSelector";
 import { ProductGrid } from "./ProductGrid";
@@ -63,7 +63,7 @@ export const ConfiguratorPage = ({ defaultView = "3d" }: ConfiguratorPageProps) 
   // Set initial view based on prop
   const [is3DView, setIs3DView] = useState(defaultView === "3d");
 
-  const toggleView = (is3d: boolean) => {
+  const toggleView = useCallback((is3d: boolean) => {
     setIs3DView(is3d);
     // Navigate to the appropriate route while preserving state
     const targetPath = is3d ? "/models" : "/design";
@@ -74,7 +74,7 @@ export const ConfiguratorPage = ({ defaultView = "3d" }: ConfiguratorPageProps) 
       },
       replace: true, // Use replace to avoid cluttered history when toggling
     });
-  };
+  }, [navigate, selectedItems, selectedWristSize]);
 
   const maxItems = selectedWristSize?.maxSlots || DEFAULT_MAX_ITEMS;
   const totalItems = selectedItems.length;
@@ -85,51 +85,58 @@ export const ConfiguratorPage = ({ defaultView = "3d" }: ConfiguratorPageProps) 
   );
   const selectedBeads = selectedItems.filter((i): i is Bead => (i as Bead).type !== undefined);
 
-  const handleAddItem = (item: Charm | Bead) => {
-    if (totalItems < maxItems) {
-      setSelectedItems([...selectedItems, item]);
-    }
-  };
+  const handleAddItem = useCallback((item: Charm | Bead) => {
+    setSelectedItems(prev => {
+      if (prev.length < maxItems) {
+        return [...prev, item];
+      }
+      return prev;
+    });
+  }, [maxItems]);
 
   // Truncate items if wrist size changes to smaller limit
   // This ensures the bracelet doesn't have more items than the new size allows
   // The user items are removed from the end.
-  const [prevMaxItems, setPrevMaxItems] = useState(maxItems);
-
-  if (maxItems !== prevMaxItems) {
-    setPrevMaxItems(maxItems);
-    if (selectedItems.length > maxItems) {
-      setSelectedItems(selectedItems.slice(0, maxItems));
-    }
-  }
-
-  const handleRemoveItem = (item: Charm | Bead) => {
-    // Remove last instance of this item ID
-    let index = -1;
-    for (let i = selectedItems.length - 1; i >= 0; i--) {
-      if (selectedItems[i].id === item.id) {
-        index = i;
-        break;
+  const prevMaxItemsRef = useRef(maxItems);
+  
+  useEffect(() => {
+    if (maxItems !== prevMaxItemsRef.current) {
+      prevMaxItemsRef.current = maxItems;
+      if (selectedItems.length > maxItems) {
+        setSelectedItems(prev => prev.slice(0, maxItems));
       }
     }
+  }, [maxItems, selectedItems.length]);
 
-    if (index !== -1) {
-      handleRemoveByIndex(index);
-    }
-  };
+  const handleRemoveItem = useCallback((item: Charm | Bead) => {
+    setSelectedItems(prev => {
+      // Remove last instance of this item ID
+      let index = -1;
+      for (let i = prev.length - 1; i >= 0; i--) {
+        if (prev[i].id === item.id) {
+          index = i;
+          break;
+        }
+      }
+      if (index !== -1) {
+        return prev.filter((_, i) => i !== index);
+      }
+      return prev;
+    });
+  }, []);
 
-  const handleRemoveByIndex = (index: number) => {
-    setSelectedItems(selectedItems.filter((_, i) => i !== index));
-  };
+  const handleRemoveByIndex = useCallback((index: number) => {
+    setSelectedItems(prev => prev.filter((_, i) => i !== index));
+  }, []);
 
-  const handleReorderItems = (newOrder: (Charm | Bead)[]) => {
+  const handleReorderItems = useCallback((newOrder: (Charm | Bead)[]) => {
     setSelectedItems(newOrder);
-  };
+  }, []);
 
-  const handleReset = () => {
+  const handleReset = useCallback(() => {
     setSelectedItems([]);
     setSelectedWristSize(null);
-  };
+  }, []);
 
   // Calculate total price
   const totalPrice =

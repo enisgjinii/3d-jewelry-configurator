@@ -7,23 +7,38 @@ import { Plus, Minus } from "lucide-react";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { Charm3DThumbnail } from "./Charm3DThumbnail";
 
-// Hook for responsive thumbnail sizing
+// Helper function to calculate thumbnail size based on width
+const calculateThumbnailSize = (width: number) => {
+  if (width < 400) return 55;
+  if (width < 640) return 65;
+  return 80;
+};
+
+// Hook for responsive thumbnail sizing - with stable initialization
 function useThumbnailSize() {
-  const [size, setSize] = useState(80);
+  const [size, setSize] = useState(() => {
+    // Safe SSR-compatible initialization
+    if (typeof window !== 'undefined') {
+      return calculateThumbnailSize(window.innerWidth);
+    }
+    return 80;
+  });
   
   useEffect(() => {
     const updateSize = () => {
-      const width = window.innerWidth;
-      if (width < 400) {
-        setSize(55);
-      } else if (width < 640) {
-        setSize(65);
-      } else {
-        setSize(80);
-      }
+      const newSize = calculateThumbnailSize(window.innerWidth);
+      setSize(prev => {
+        // Only update if value changed to prevent unnecessary re-renders
+        if (prev !== newSize) {
+          return newSize;
+        }
+        return prev;
+      });
     };
     
+    // Run once on mount to ensure correct initial value
     updateSize();
+    
     window.addEventListener('resize', updateSize);
     return () => window.removeEventListener('resize', updateSize);
   }, []);

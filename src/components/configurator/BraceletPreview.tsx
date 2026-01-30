@@ -1,4 +1,4 @@
-import { useState, useRef, useMemo, useEffect } from "react";
+import { useState, useRef, useMemo, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Charm, Bead, WristSize } from "@/types/configurator";
 import { Minus } from "lucide-react";
@@ -14,23 +14,41 @@ interface BraceletPreviewProps {
   maxSlots: number;
 }
 
-// Custom hook for responsive sizing
+// Helper function to calculate sizes based on width
+const calculateSizes = (width: number) => {
+  if (width < 400) {
+    return { ringRadius: 100, charmSize: 48 };
+  } else if (width < 640) {
+    return { ringRadius: 115, charmSize: 54 };
+  }
+  return { ringRadius: 140, charmSize: 68 };
+};
+
+// Custom hook for responsive sizing - with stable initialization
 function useResponsiveSizes() {
-  const [sizes, setSizes] = useState({ ringRadius: 140, charmSize: 68 });
+  const [sizes, setSizes] = useState(() => {
+    // Safe SSR-compatible initialization
+    if (typeof window !== 'undefined') {
+      return calculateSizes(window.innerWidth);
+    }
+    return { ringRadius: 140, charmSize: 68 };
+  });
   
   useEffect(() => {
     const updateSizes = () => {
-      const width = window.innerWidth;
-      if (width < 400) {
-        setSizes({ ringRadius: 100, charmSize: 48 });
-      } else if (width < 640) {
-        setSizes({ ringRadius: 115, charmSize: 54 });
-      } else {
-        setSizes({ ringRadius: 140, charmSize: 68 });
-      }
+      const newSizes = calculateSizes(window.innerWidth);
+      setSizes(prev => {
+        // Only update if values changed to prevent unnecessary re-renders
+        if (prev.ringRadius !== newSizes.ringRadius || prev.charmSize !== newSizes.charmSize) {
+          return newSizes;
+        }
+        return prev;
+      });
     };
     
+    // Run once on mount to ensure correct initial value
     updateSizes();
+    
     window.addEventListener('resize', updateSizes);
     return () => window.removeEventListener('resize', updateSizes);
   }, []);
