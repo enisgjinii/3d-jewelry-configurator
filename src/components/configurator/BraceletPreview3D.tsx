@@ -7,6 +7,7 @@ import {
   useEffect,
   useCallback,
   Fragment,
+  useRef,
 } from "react";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, useGLTF, Environment, Center, Html } from "@react-three/drei";
@@ -420,31 +421,110 @@ export const BraceletPreview3D = ({
   debugOverrides,
 }: BraceletPreview3DProps) => {
   const [isAutoRotate, setIsAutoRotate] = useState(true);
+  const controlsRef = useRef<React.ElementRef<typeof OrbitControls>>(null);
+
+  // Zoom control functions for mobile
+  const handleZoomIn = useCallback(() => {
+    if (controlsRef.current) {
+      const camera = controlsRef.current.object;
+      const minDistance = controlsRef.current.minDistance;
+      const currentDistance = camera.position.length();
+      const newDistance = Math.max(minDistance, currentDistance - 0.8);
+      const scale = newDistance / currentDistance;
+      camera.position.multiplyScalar(scale);
+      controlsRef.current.update();
+    }
+  }, []);
+
+  const handleZoomOut = useCallback(() => {
+    if (controlsRef.current) {
+      const camera = controlsRef.current.object;
+      const maxDistance = controlsRef.current.maxDistance;
+      const currentDistance = camera.position.length();
+      const newDistance = Math.min(maxDistance, currentDistance + 0.8);
+      const scale = newDistance / currentDistance;
+      camera.position.multiplyScalar(scale);
+      controlsRef.current.update();
+    }
+  }, []);
+
+  const handleResetView = useCallback(() => {
+    if (controlsRef.current) {
+      controlsRef.current.reset();
+    }
+  }, []);
 
   return (
-    <div className="w-full aspect-square sm:aspect-[4/3] md:aspect-[4/3] lg:aspect-[4/3] min-h-[280px] max-h-[500px] rounded-xl overflow-hidden bg-white border border-gray-200 relative touch-manipulation">
-      {/* Auto-rotate toggle button */}
-      <button
-        onClick={() => setIsAutoRotate(!isAutoRotate)}
-        className="absolute top-2 right-2 sm:top-3 sm:right-3 z-10 bg-white/90 hover:bg-white px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-medium text-gray-700 shadow-md border border-gray-200 flex items-center gap-1 sm:gap-1.5 transition-all active:scale-95"
-      >
-        {isAutoRotate ? (
-          <>
-            <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-green-500 rounded-full animate-pulse"></span>
-            <span className="hidden xs:inline">Auto Rotate</span>
-            <span className="xs:hidden">Auto</span>
-          </>
-        ) : (
-          <>
-            <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-gray-400 rounded-full"></span>
-            <span>Paused</span>
-          </>
-        )}
-      </button>
+    <div className="w-full aspect-square sm:aspect-[4/3] md:aspect-[4/3] lg:aspect-[4/3] min-h-[280px] max-h-[500px] rounded-xl overflow-hidden bg-white border border-gray-200 relative">
+      {/* Control buttons container */}
+      <div className="absolute top-2 right-2 sm:top-3 sm:right-3 z-10 flex flex-col gap-1.5 sm:gap-2">
+        {/* Auto-rotate toggle button */}
+        <button
+          onClick={() => setIsAutoRotate(!isAutoRotate)}
+          className="bg-white/90 hover:bg-white px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-medium text-gray-700 shadow-md border border-gray-200 flex items-center gap-1 sm:gap-1.5 transition-all active:scale-95"
+        >
+          {isAutoRotate ? (
+            <>
+              <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-green-500 rounded-full animate-pulse"></span>
+              <span className="hidden xs:inline">Auto Rotate</span>
+              <span className="xs:hidden">Auto</span>
+            </>
+          ) : (
+            <>
+              <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-gray-400 rounded-full"></span>
+              <span>Paused</span>
+            </>
+          )}
+        </button>
+      </div>
+
+      {/* Mobile Zoom Controls - Left side */}
+      <div className="absolute left-2 top-1/2 -translate-y-1/2 z-10 flex flex-col gap-1.5 sm:gap-2">
+        <button
+          onClick={handleZoomIn}
+          className="w-8 h-8 sm:w-10 sm:h-10 bg-white/90 hover:bg-white rounded-full shadow-md border border-gray-200 flex items-center justify-center text-gray-700 transition-all active:scale-95 active:bg-gray-100"
+          aria-label="Zoom in"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="sm:w-5 sm:h-5">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            <line x1="11" y1="8" x2="11" y2="14"/>
+            <line x1="8" y1="11" x2="14" y2="11"/>
+          </svg>
+        </button>
+        <button
+          onClick={handleZoomOut}
+          className="w-8 h-8 sm:w-10 sm:h-10 bg-white/90 hover:bg-white rounded-full shadow-md border border-gray-200 flex items-center justify-center text-gray-700 transition-all active:scale-95 active:bg-gray-100"
+          aria-label="Zoom out"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="sm:w-5 sm:h-5">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            <line x1="8" y1="11" x2="14" y2="11"/>
+          </svg>
+        </button>
+        <button
+          onClick={handleResetView}
+          className="w-8 h-8 sm:w-10 sm:h-10 bg-white/90 hover:bg-white rounded-full shadow-md border border-gray-200 flex items-center justify-center text-gray-700 transition-all active:scale-95 active:bg-gray-100"
+          aria-label="Reset view"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="sm:w-4 sm:h-4">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+        </button>
+      </div>
+
+      {/* Touch hint for mobile users */}
+      <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-10 sm:hidden">
+        <p className="text-[9px] text-gray-400 bg-white/80 px-2 py-0.5 rounded-full">
+          Drag to rotate • Pinch to zoom
+        </p>
+      </div>
 
       <Canvas
         camera={{ position: [0, 3.2, 4.8], fov: 50 }}
-        style={{ width: "100%", height: "100%", background: "#ffffff" }}
+        style={{ width: "100%", height: "100%", background: "#ffffff", touchAction: "none" }}
         dpr={[1, 2]}
         gl={{
           antialias: true,
@@ -471,6 +551,7 @@ export const BraceletPreview3D = ({
         </Suspense>
 
         <OrbitControls
+          ref={controlsRef}
           enableZoom={true}
           enablePan={false}
           minDistance={2.5}
@@ -478,11 +559,15 @@ export const BraceletPreview3D = ({
           autoRotate={isAutoRotate}
           autoRotateSpeed={0.5}
           touches={{
-            ONE: 1, // ROTATE
-            TWO: 2, // DOLLY_PAN
+            ONE: THREE.TOUCH.ROTATE,
+            TWO: THREE.TOUCH.DOLLY_ROTATE,
           }}
           enableDamping={true}
           dampingFactor={0.1}
+          rotateSpeed={0.8}
+          zoomSpeed={1.2}
+          minPolarAngle={Math.PI / 6}
+          maxPolarAngle={Math.PI / 1.5}
         />
       </Canvas>
     </div>
