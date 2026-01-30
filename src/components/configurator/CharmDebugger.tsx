@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Charm, Bead } from "@/types/configurator";
 import { Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { charms, KOMPSOS_CHARM } from "@/data/products";
 
 export type DebugOverride = {
   rotation: [number, number, number];
@@ -16,6 +17,12 @@ interface CharmDebuggerProps {
   onSelectCharm: (id: string) => void;
   overrides: Record<string, DebugOverride>;
   onUpdateOverride: (id: string, override: DebugOverride) => void;
+}
+
+// Helper to get charm definition from products.ts
+function getCharmDefinition(id: string): Charm | undefined {
+  if (id === "kompsos-charm") return KOMPSOS_CHARM;
+  return charms.find((c) => c.id === id);
 }
 
 export function CharmDebugger({
@@ -95,13 +102,35 @@ export function CharmDebugger({
 
   const handleCopy = () => {
     if (!selectedCharmId) return;
+    
+    // Get the charm's base values from products.ts
+    const charmDef = getCharmDefinition(selectedCharmId);
+    const baseRotation = charmDef?.rotationOffset || [0, 0, 0];
+    const basePosition = charmDef?.positionOffset || [0, 0, 0];
+    const baseScale = charmDef?.scaleMultiplier || 1;
+    
+    // Calculate FINAL values (base + debug adjustment) - matches BraceletPreview3D logic
+    const finalRotation: [number, number, number] = [
+      baseRotation[0] + currentOverride.rotation[0],
+      baseRotation[1] + currentOverride.rotation[1],
+      baseRotation[2] + currentOverride.rotation[2],
+    ];
+    const finalPosition: [number, number, number] = [
+      basePosition[0] + currentOverride.position[0],
+      basePosition[1] + currentOverride.position[1],
+      basePosition[2] + currentOverride.position[2],
+    ];
+    const finalScale = baseScale * currentOverride.scale;
+    
+    const finalDegrees = finalRotation.map((r) => Math.round((r * 180) / Math.PI));
+    
     const config = JSON.stringify(
       {
         id: selectedCharmId,
-        rotationOffset: currentOverride.rotation, // In radians
-        degrees: [rotX, rotY, rotZ],
-        positionOffset: currentOverride.position,
-        scaleMultiplier: currentOverride.scale,
+        rotationOffset: finalRotation, // In radians - FINAL value
+        degrees: finalDegrees,
+        positionOffset: finalPosition, // FINAL value
+        scaleMultiplier: finalScale,   // FINAL value
       },
       null,
       2,
