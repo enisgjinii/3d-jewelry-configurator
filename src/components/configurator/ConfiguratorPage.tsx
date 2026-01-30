@@ -286,7 +286,7 @@ export const ConfiguratorPage = ({ defaultView = "3d" }: ConfiguratorPageProps) 
 
                 {/* Debugger Tool */}
                 <CharmDebugger
-                  items={selectedItems}
+                  items={[KOMPSOS_CHARM, ...selectedItems]}
                   selectedCharmId={debugSelectedCharmId}
                   onSelectCharm={setDebugSelectedCharmId}
                   overrides={debugOverrides}
