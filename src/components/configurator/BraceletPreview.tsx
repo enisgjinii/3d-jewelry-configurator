@@ -36,6 +36,7 @@ export const BraceletPreview = ({
       type: (item as Charm).category ? "charm" : "bead",
       originalIndex: i, // Index in the `items` array
       isKompsos: false,
+      scaleMultiplier: (item as Charm).scaleMultiplier,
     })),
   ];
 

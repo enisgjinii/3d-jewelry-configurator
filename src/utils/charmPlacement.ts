@@ -169,9 +169,11 @@ function detectThroughHole(scene: THREE.Object3D, box: THREE.Box3) {
     const geom = obj.geometry as BVHGeometry;
     if (!geom) return;
     if (!geom.boundsTree) {
-      geom.computeBoundsTree = computeBoundsTree;
-      geom.disposeBoundsTree = disposeBoundsTree;
-      geom.computeBoundsTree();
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (geom as any).computeBoundsTree = computeBoundsTree;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (geom as any).disposeBoundsTree = disposeBoundsTree;
+      computeBoundsTree.call(geom);
     }
   });
 
