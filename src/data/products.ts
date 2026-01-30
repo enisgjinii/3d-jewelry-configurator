@@ -222,7 +222,7 @@ export const charms: Charm[] = [
     price: 6,
     category: "symbols",
     rotationOffset: [0.05235987755982996, -1.5009831567151233, 0],
-    positionOffset: [-0.05, 0.01, 0.03],
+    positionOffset: [0.04, 0, -0.02],
     scaleMultiplier: 0.7,
   },
   {
@@ -260,7 +260,7 @@ export const charms: Charm[] = [
     model3d: "/models/Fixed/Hamsa_V2_Fixed.glb",
     price: 6,
     category: "symbols",
-    rotationOffset: [0.05235987755982996, -1.5009831567151233, 0],
+    rotationOffset: [-0.034906585039886584, -1.5009831567151233, 0],
     positionOffset: [-0.05, 0.01, 0.03],
     scaleMultiplier: 0.7,
   },

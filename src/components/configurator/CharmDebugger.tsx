@@ -138,25 +138,7 @@ export function CharmDebugger({
   const handleCopy = () => {
     if (!selectedCharmId) return;
     
-    // Get the charm's base values from products.ts
-    const charmDef = getCharmDefinition(selectedCharmId);
-    const baseRotation = charmDef?.rotationOffset || [0, 0, 0];
-    const basePosition = charmDef?.positionOffset || [0, 0, 0];
-    const baseScale = charmDef?.scaleMultiplier || 1;
-    
-    // Calculate FINAL values (base + debug adjustment) - matches BraceletPreview3D logic
-    const finalRotation: [number, number, number] = [
-      baseRotation[0] + currentOverride.rotation[0],
-      baseRotation[1] + currentOverride.rotation[1],
-      baseRotation[2] + currentOverride.rotation[2],
-    ];
-    const finalPosition: [number, number, number] = [
-      basePosition[0] + currentOverride.position[0],
-      basePosition[1] + currentOverride.position[1],
-      basePosition[2] + currentOverride.position[2],
-    ];
-    const finalScale = baseScale * currentOverride.scale;
-    
+    // Use the already-computed final values
     const finalDegrees = finalRotation.map((r) => Math.round((r * 180) / Math.PI));
     
     const config = JSON.stringify(
@@ -227,11 +209,16 @@ export function CharmDebugger({
                 </div>
               </div>
 
+              {/* Base Values Info */}
+              <div className="bg-blue-50 p-2 rounded border border-blue-100 text-xs text-blue-700">
+                <strong>Base from products.ts:</strong> rot=({baseValues.rotation.map(r => Math.round(r * 180 / Math.PI)).join(", ")}°) pos=({baseValues.position.map(p => p.toFixed(2)).join(", ")}) scale={baseValues.scale.toFixed(2)}
+              </div>
+
               {/* Rotation */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-                    Rotation ({currentOverride.rotation.map((r) => Math.round((r * 180) / Math.PI)).join(", ")})
+                    Rotation (Final: {rotX}°, {rotY}°, {rotZ}°)
                   </h4>
                   <Button
                     size="sm"
@@ -286,7 +273,7 @@ export function CharmDebugger({
               <div className="space-y-3 pt-3 border-t border-gray-100">
                 <div className="flex items-center justify-between">
                   <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-                    Position ({currentOverride.position.map((p) => p.toFixed(2)).join(", ")})
+                    Position (Final: {posX.toFixed(2)}, {posY.toFixed(2)}, {posZ.toFixed(2)})
                   </h4>
                   <Button
                     size="sm"
@@ -335,7 +322,7 @@ export function CharmDebugger({
               <div className="space-y-3 pt-3 border-t border-gray-100">
                 <div className="flex items-center justify-between">
                   <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-                    Scale
+                    Scale (Final: {scale.toFixed(2)})
                   </h4>
                   <Button
                     size="sm"
